@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0d11">
+  <meta name="description" content="GOLDEN AI Advertising Studio — create professional product posters, advertising copy and video ads in your browser. Rule-based creative engine, no API key required.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>GOLDEN AI Advertising Studio — GOLDEN DIGITAL</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%23101014' stroke='%23e7bd65' stroke-width='1.6'/%3E%3Ctext x='16' y='23' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='700' fill='%23e7bd65' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#studio-main">Skip to the studio</a>
+
+  <header class="ad-header">
+    <a class="brand" href="index.html" aria-label="GOLDEN DIGITAL home">
+      <span class="brand-mark">G</span>
+      <span>GOLDEN<span class="gold"> DIGITAL</span></span>
+    </a>
+    <button class="menu-toggle" id="studioMenuToggle" aria-label="Open studio menu" aria-controls="studioNav" aria-expanded="false">☰</button>
+    <nav id="studioNav" aria-label="Advertising Studio sections">
+      <a href="#studio-workspace">Create</a>
+      <a href="#departments">Departments</a>
+      <a href="#director">Director</a>
+      <a href="#video">Video</a>
+      <a href="#voice">Voice</a>
+      <a href="#plans">Plans</a>
+      <a class="nav-back" href="index.html">Main site ↗</a>
+    </nav>
+  </header>
+
+  <main id="studio-main">
+    <section class="studio-hero" id="studio-home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> GOLDEN AI ADVERTISING STUDIO · VERSION 1.0</p>
+        <h1>Advertising that looks<br><span class="gold">ready to publish.</span></h1>
+        <p class="hero-lede">Create product posters, advertising copy, campaign scripts and multi-scene video ads for twelve industries — in your browser, with no account and no API key.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#studio-workspace">Start creating <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="#director">Meet the Creative Director</a>
+        </div>
+        <ul class="status-chips" aria-label="What this build does">
+          <li>Works on your device</li>
+          <li>Rule-based engine</li>
+          <li>No paid AI connected</li>
+          <li>Downloads included</li>
+        </ul>
+      </div>
+      <aside class="hero-card" aria-label="Honest capability summary">
+        <h2>What is real in this build</h2>
+        <ul class="check-list">
+          <li>Poster generation in four formats</li>
+          <li>Twelve industry departments</li>
+          <li>Copy, scripts and campaign variations</li>
+          <li>Image enhancement and plain-background removal</li>
+          <li>Multi-scene WebM video export</li>
+          <li>Browser voice preview and subtitle files</li>
+        </ul>
+        <h2>What is not connected</h2>
+        <ul class="cross-list">
+          <li>Paid AI text, image or video models</li>
+          <li>AI presenters or virtual models</li>
+          <li>Neural voice-over embedded in the video</li>
+          <li>Accounts, storage, payments or subscriptions</li>
+        </ul>
+        <p class="micro-note">Every unconnected feature is labelled. Nothing here claims to be operational when it is not.</p>
+      </aside>
+    </section>
+
+    <section class="section departments-section" id="departments" aria-labelledby="departments-title">
+      <div class="section-heading">
+        <p class="eyebrow">TWELVE ADVERTISING DEPARTMENTS</p>
+        <h2 id="departments-title">Choose the world<br><span class="gold">you are advertising in.</span></h2>
+        <p>Each department carries its own palette, audience language, creative styles and compliance notes. Selecting one tailors the whole workspace.</p>
+      </div>
+      <div class="department-grid" id="departmentGrid">
+        <noscript>
+          <p class="notice">JavaScript is needed to build posters and video. The twelve departments are Fashion, Food, Beauty, Technology, Automotive, Real Estate, Luxury, Business, Entertainment, Travel, Education and Healthcare.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section workspace-section" id="studio-workspace" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <p class="eyebrow">THE WORKSPACE</p>
+        <h2 id="workspace-title">Build your advertisement.</h2>
+        <p>Fill in what you know. The engine fills the gaps with department-appropriate wording, and you can edit every line before you download.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <form class="panel form-panel" id="studioForm" novalidate>
+          <fieldset>
+            <legend><span>1</span> Department and format</legend>
+            <label for="departmentSelect">Advertising department</label>
+            <select id="departmentSelect" name="department"></select>
+            <p class="hint" id="departmentHint">Choose the industry closest to your product.</p>
+
+            <span class="field-label">Poster format</span>
+            <div class="format-group" id="formatGroup" role="radiogroup" aria-label="Poster format"></div>
+
+            <label for="templateSelect">Poster template</label>
+            <select id="templateSelect" name="template"></select>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>2</span> Product</legend>
+            <label for="productPhoto">Product photo <span class="optional">(optional but recommended)</span></label>
+            <input type="file" id="productPhoto" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="photoHint">
+            <p class="hint" id="photoHint">JPG, PNG, WebP or GIF up to 12 MB. The photo is processed on your device and is never uploaded.</p>
+            <div class="upload-preview" id="photoPreviewWrap" hidden>
+              <img id="photoPreview" alt="Preview of the uploaded product photo" width="160" height="120">
+              <div>
+                <p class="file-name" id="photoName">No photo selected</p>
+                <button type="button" class="text-button" id="removePhoto">Remove photo</button>
+              </div>
+            </div>
+
+            <label for="productName">Product or business name <span class="required">required</span></label>
+            <input type="text" id="productName" maxlength="80" placeholder="e.g. Golden Leather Tote" autocomplete="off">
+
+            <div class="two-column">
+              <div>
+                <label for="productCategory">Category</label>
+                <input type="text" id="productCategory" maxlength="60" placeholder="e.g. leather bag" autocomplete="off">
+              </div>
+              <div>
+                <label for="currencySelect">Price currency</label>
+                <select id="currencySelect"></select>
+              </div>
+            </div>
+
+            <label for="productPrice">Price or offer <span class="optional">(optional)</span></label>
+            <input type="text" id="productPrice" maxlength="40" placeholder="e.g. 25000 or 25% off" autocomplete="off">
+
+            <label for="productBenefit">Main benefit</label>
+            <input type="text" id="productBenefit" maxlength="90" placeholder="e.g. everyday confidence" autocomplete="off">
+
+            <label for="productAudience">Who is it for?</label>
+            <input type="text" id="productAudience" maxlength="90" placeholder="e.g. people who dress with intention" autocomplete="off">
+
+            <label for="productDescription">What makes it special?</label>
+            <textarea id="productDescription" rows="4" maxlength="600" placeholder="Add the detail, materials, service or offer you want customers to know."></textarea>
+
+            <div class="two-column">
+              <div>
+                <label for="productContact">Contact</label>
+                <input type="text" id="productContact" maxlength="80" placeholder="Phone or social handle" autocomplete="off">
+              </div>
+              <div>
+                <label for="productWebsite">Website</label>
+                <input type="text" id="productWebsite" maxlength="80" placeholder="example.com" autocomplete="off">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>3</span> Brand identity</legend>
+            <label for="brandName">Brand name</label>
+            <input type="text" id="brandName" maxlength="60" placeholder="Your brand or shop name" autocomplete="organization">
+
+            <label for="brandTagline">Tagline <span class="optional">(optional)</span></label>
+            <input type="text" id="brandTagline" maxlength="90" placeholder="e.g. Made to be kept" autocomplete="off">
+
+            <div class="two-column">
+              <div>
+                <label for="brandPrimary">Primary colour</label>
+                <input type="color" id="brandPrimary" value="#e7bd65">
+              </div>
+              <div>
+                <label for="brandAccent">Accent colour</label>
+                <input type="color" id="brandAccent" value="#f7d995">
+              </div>
+            </div>
+
+            <label for="brandLogo">Logo <span class="optional">(optional)</span></label>
+            <input type="file" id="brandLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <p class="hint" id="logoHint">PNG or SVG with a transparent background works best. Used as the brand mark in the poster.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>4</span> Image tools</legend>
+            <label class="switch-row" for="enhanceToggle">
+              <span>Enhance product photo</span>
+              <input type="checkbox" id="enhanceToggle">
+            </label>
+
+            <div class="slider-grid">
+              <div>
+                <label for="brightness">Brightness</label>
+                <input type="range" id="brightness" min="70" max="140" value="100" step="1">
+                <output for="brightness" id="brightnessValue">100%</output>
+              </div>
+              <div>
+                <label for="contrast">Contrast</label>
+                <input type="range" id="contrast" min="70" max="140" value="100" step="1">
+                <output for="contrast" id="contrastValue">100%</output>
+              </div>
+              <div>
+                <label for="saturation">Saturation</label>
+                <input type="range" id="saturation" min="0" max="160" value="100" step="1">
+                <output for="saturation" id="saturationValue">100%</output>
+              </div>
+            </div>
+
+            <label class="switch-row" for="removeBg">
+              <span>Remove plain background</span>
+              <input type="checkbox" id="removeBg">
+            </label>
+            <p class="hint">Works best on a plain, even background. This is a colour-based cutout, not an AI model.</p>
+
+            <label for="tolerance">Cutout tolerance</label>
+            <input type="range" id="tolerance" min="0" max="100" value="30" step="1">
+            <output for="tolerance" id="toleranceValue">30</output>
+
+            <label for="backgroundSelect">Product panel background</label>
+            <select id="backgroundSelect">
+              <option value="gradient">Brand gradient</option>
+              <option value="solid">Solid colour</option>
+              <option value="image">My background image</option>
+              <option value="transparent">Transparent (cutout only)</option>
+            </select>
+
+            <label for="solidColor">Solid background colour</label>
+            <input type="color" id="solidColor" value="#1b1218">
+
+            <label for="backgroundImage">Background image <span class="optional">(optional)</span></label>
+            <input type="file" id="backgroundImage" accept="image/png,image/jpeg,image/webp">
+
+            <label for="productScale">Product size</label>
+            <input type="range" id="productScale" min="55" max="110" value="92" step="1">
+            <output for="productScale" id="productScaleValue">92%</output>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="button" class="button button-primary" id="generateBtn">Generate advertisement <span aria-hidden="true">✦</span></button>
+            <button type="button" class="button button-quiet" id="variationBtn">New variations</button>
+            <button type="button" class="text-button" id="resetBtn">Reset workspace</button>
+          </div>
+          <p class="status" id="studioStatus" role="status" aria-live="polite">Ready. Choose a department and add your product details.</p>
+        </form>
+
+        <div class="panel preview-panel">
+          <div class="preview-top">
+            <div>
+              <span class="panel-dot" aria-hidden="true"></span>
+              <strong>LIVE PREVIEW</strong>
+            </div>
+            <span class="preview-meta" id="previewMeta">Portrait · 4:5</span>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="posterCanvas" width="1080" height="1350" aria-label="Advertisement poster preview" role="img"></canvas>
+          </div>
+
+          <div class="download-grid">
+            <button type="button" class="button button-primary" id="downloadPoster" disabled>Download poster (PNG)</button>
+            <button type="button" class="button button-quiet" id="downloadCopy" disabled>Download copy (.txt)</button>
+            <button type="button" class="button button-quiet" id="downloadJson" disabled>Campaign file (.json)</button>
+            <button type="button" class="button button-quiet" id="downloadSrt" disabled>Subtitles (.srt)</button>
+          </div>
+
+          <div class="draft-row">
+            <button type="button" class="text-button" id="saveDraft">Save draft on this device</button>
+            <button type="button" class="text-button" id="restoreDraft">Restore saved draft</button>
+            <button type="button" class="text-button" id="clearDraft">Delete saved draft</button>
+          </div>
+          <p class="micro-note">Drafts are stored only in this browser. Photos are not saved with the draft.</p>
+          <p class="status" id="downloadStatus" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section output-section" id="output" aria-labelledby="output-title">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR CAMPAIGN</p>
+        <h2 id="output-title">Copy, script and variations.</h2>
+        <p>Generated by the rule-based engine from your words and the department template. Edit anything before publishing.</p>
+      </div>
+
+      <div class="output-grid">
+        <article class="output-card output-main">
+          <div class="output-head">
+            <h3>Headline</h3>
+            <button type="button" class="copy-button" data-copy-target="outputHeadline">Copy</button>
+          </div>
+          <p class="output-headline" id="outputHeadline">Your headline will appear here.</p>
+
+          <div class="output-head">
+            <h3>Subheadline</h3>
+            <button type="button" class="copy-button" data-copy-target="outputSubheadline">Copy</button>
+          </div>
+          <p id="outputSubheadline">Your subheadline will appear here.</p>
+
+          <div class="output-head">
+            <h3>Product description</h3>
+            <button type="button" class="copy-button" data-copy-target="outputDescription">Copy</button>
+          </div>
+          <p id="outputDescription">Your product description will appear here.</p>
+
+          <div class="output-head">
+            <h3>Call to action</h3>
+            <button type="button" class="copy-button" data-copy-target="outputCta">Copy</button>
+          </div>
+          <p id="outputCta">Your call to action will appear here.</p>
+
+          <div class="output-head">
+            <h3>Hashtags</h3>
+            <button type="button" class="copy-button" data-copy-target="outputHashtags">Copy</button>
+          </div>
+          <p class="hashtags" id="outputHashtags">#GOLDENDIGITAL</p>
+        </article>
+
+        <article class="output-card">
+          <div class="output-head">
+            <h3>Commercial script</h3>
+            <button type="button" class="copy-button" data-copy-target="outputScript">Copy</button>
+          </div>
+          <p id="outputScript">Your commercial script will appear here.</p>
+          <p class="micro-note" id="outputReadTime"></p>
+
+          <h3>Storyboard</h3>
+          <ol class="storyboard" id="outputStoryboard">
+            <li>Generate an advertisement to see the scene plan.</li>
+          </ol>
+        </article>
+
+        <article class="output-card">
+          <h3>Compliance review</h3>
+          <p class="micro-note">Automated checks are not legal approval. Review every claim before publishing.</p>
+          <ul class="compliance-list" id="outputCompliance">
+            <li>Department guidance will appear here.</li>
+          </ul>
+          <h3>Claim warnings</h3>
+          <ul class="warning-list" id="outputClaims">
+            <li>No claims have been checked yet.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 class="subhead">Alternative variations</h3>
+      <div class="variation-grid" id="variationsGrid">
+        <p class="notice">Generate an advertisement, then create variations to compare angles and templates.</p>
+      </div>
+    </section>
+
+    <section class="section director-section" id="director" aria-labelledby="director-title">
+      <div class="section-heading">
+        <p class="eyebrow">RULE-BASED CREATIVE DIRECTOR</p>
+        <h2 id="director-title">Let GOLDEN plan<br><span class="gold">how to advertise it.</span></h2>
+        <p>The Director analyses the product information and photo you provide, then recommends benefits, audiences, styles, strategy and campaign concepts using built-in rules. It does not call an AI model.</p>
+      </div>
+
+      <div class="director-panel">
+        <div class="director-controls">
+          <p class="badge-label">RULE-BASED · NO AI SERVICE CONNECTED</p>
+          <button type="button" class="button button-primary" id="analyseBtn">Analyse my product</button>
+          <p class="status" id="directorStatus" role="status" aria-live="polite">Add product details in the workspace, then analyse.</p>
+          <p class="micro-note">Photo analysis reads colour, brightness and background evenness on your device. The image is not uploaded.</p>
+          <div class="integration-note">
+            <strong>AI integration point</strong>
+            <p>A server-side AI provider can be connected later behind a key proxy. Until a provider is approved and tested, this panel stays rule-based.</p>
+          </div>
+        </div>
+        <div class="director-results" id="directorResults">
+          <p class="notice">Your creative direction will appear here after analysis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section video-section" id="video" aria-labelledby="video-title">
+      <div class="section-heading">
+        <p class="eyebrow">VIDEO ADVERTISING</p>
+        <h2 id="video-title">Turn the campaign<br><span class="gold">into a moving advertisement.</span></h2>
+        <p>Five scenes, animated text, transitions, captions and an optional generated music bed. Export is a WebM file rendered in your browser.</p>
+      </div>
+
+      <div class="video-grid">
+        <div class="panel video-controls">
+          <div class="two-column">
+            <div>
+              <label for="videoFormat">Video format</label>
+              <select id="videoFormat"></select>
+            </div>
+            <div>
+              <label for="videoTransition">Transition</label>
+              <select id="videoTransition">
+                <option value="slide">Slide</option>
+                <option value="fade">Fade</option>
+                <option value="zoom">Zoom</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="videoDuration">Duration: <output for="videoDuration" id="videoDurationValue">12</output> seconds</label>
+          <input type="range" id="videoDuration" min="6" max="20" value="12" step="1">
+
+          <label class="switch-row" for="captionsToggle">
+            <span>Burn captions into the video</span>
+            <input type="checkbox" id="captionsToggle" checked>
+          </label>
+          <label class="switch-row" for="musicToggle">
+            <span>Add generated music bed</span>
+            <input type="checkbox" id="musicToggle" checked>
+          </label>
+          <label class="switch-row" for="sfxToggle">
+            <span>Add transition sound effects</span>
+            <input type="checkbox" id="sfxToggle" checked>
+          </label>
+
+          <label for="musicVolume">Music volume: <output for="musicVolume" id="musicVolumeValue">35</output>%</label>
+          <input type="range" id="musicVolume" min="0" max="100" value="35" step="1">
+
+          <p class="hint">The generated bed is a simple synthesised tone bed, free of licensing. Upload your own music in the Voice &amp; Audio section for a professional track.</p>
+
+          <button type="button" class="button button-primary" id="createVideoBtn">Create video advertisement <span aria-hidden="true">✦</span></button>
+          <p class="status" id="videoStatus" role="status" aria-live="polite">Ready to render. Video export uses your browser's MediaRecorder.</p>
+        </div>
+
+        <div class="panel video-preview-panel">
+          <div class="preview-top">
+            <div><span class="panel-dot" aria-hidden="true"></span><strong>VIDEO PREVIEW</strong></div>
+            <span class="preview-meta" id="videoMeta">Vertical · 9:16</span>
+          </div>
+          <canvas id="videoCanvas" width="720" height="1280" aria-label="Video advertisement preview" role="img"></canvas>
+          <video id="videoPreview" controls playsinline hidden aria-label="Rendered video advertisement"></video>
+          <div class="download-grid">
+            <button type="button" class="button button-primary" id="downloadVideo" disabled>Download video (WebM)</button>
+            <button type="button" class="button button-quiet" id="downloadVideoSrt" disabled>Download subtitles (.srt)</button>
+          </div>
+          <p class="micro-note">WebM plays in Chrome, Edge and Firefox. Safari and iOS may not play or export WebM; use the poster download there.</p>
+        </div>
+      </div>
+
+      <div class="capability-grid">
+        <article class="capability-card">
+          <h3>Implemented in this build</h3>
+          <ul class="check-list">
+            <li>Multi-scene canvas animation</li>
+            <li>Vertical, square and horizontal formats</li>
+            <li>Slide, fade and zoom transitions</li>
+            <li>Burned-in captions and SRT export</li>
+            <li>Generated music bed and transition effects</li>
+            <li>WebM download with an audio track</li>
+          </ul>
+        </article>
+        <article class="capability-card">
+          <h3>Prepared, not connected</h3>
+          <ul class="cross-list">
+            <li>AI video generation</li>
+            <li>Realistic presenters and virtual models</li>
+            <li>Cinematic generated scenes</li>
+            <li>Neural voice-over embedded in the export</li>
+            <li>MP4/H.264 server-side rendering</li>
+          </ul>
+          <p class="micro-note">These require a paid provider or server-side rendering. They are integration points, not working features.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section voice-section" id="voice" aria-labelledby="voice-title">
+      <div class="section-heading">
+        <p class="eyebrow">VOICE AND AUDIO</p>
+        <h2 id="voice-title">Narration, music<br><span class="gold">and subtitles.</span></h2>
+        <p>Preview narration with the voices installed on your device, prepare a music track and export subtitle files. Browser voices vary by device and language.</p>
+      </div>
+
+      <div class="voice-grid">
+        <div class="panel">
+          <h3>Narration</h3>
+          <label for="voiceLanguage">Language</label>
+          <select id="voiceLanguage"></select>
+
+          <label for="voiceSelect">Voice</label>
+          <select id="voiceSelect"></select>
+          <p class="hint" id="voiceHint">Voices are provided by your browser and operating system. Availability is not guaranteed.</p>
+
+          <div class="slider-grid">
+            <div>
+              <label for="voiceRate">Rate</label>
+              <input type="range" id="voiceRate" min="0.6" max="1.6" value="1" step="0.05">
+              <output for="voiceRate" id="voiceRateValue">1.00×</output>
+            </div>
+            <div>
+              <label for="voicePitch">Pitch</label>
+              <input type="range" id="voicePitch" min="0.6" max="1.4" value="1" step="0.05">
+              <output for="voicePitch" id="voicePitchValue">1.00</output>
+            </div>
+            <div>
+              <label for="voiceVolume">Volume</label>
+              <input type="range" id="voiceVolume" min="0" max="1" value="1" step="0.05">
+              <output for="voiceVolume" id="voiceVolumeValue">100%</output>
+            </div>
+          </div>
+
+          <label for="narrationText">Narration script</label>
+          <textarea id="narrationText" rows="5" placeholder="Generate a campaign to fill this script, or write your own."></textarea>
+
+          <div class="button-row">
+            <button type="button" class="button button-primary" id="speakBtn">Preview narration</button>
+            <button type="button" class="button button-quiet" id="stopSpeakBtn">Stop</button>
+          </div>
+          <p class="status" id="voiceStatus" role="status" aria-live="polite">Browser narration is previewed live. It is not embedded in the exported video.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Music and sound</h3>
+          <label for="musicFile">Upload a music track <span class="optional">(optional)</span></label>
+          <input type="file" id="musicFile" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm">
+          <p class="hint" id="musicHint">MP3, WAV, OGG or M4A up to 20 MB. The track is used only in your exported video on this device. Use music you have the right to publish.</p>
+          <p class="file-name" id="musicFileName">No music uploaded. The generated tone bed will be used.</p>
+          <button type="button" class="text-button" id="removeMusic">Remove uploaded music</button>
+
+          <h3>Subtitles</h3>
+          <p class="micro-note">Subtitles follow the five video scenes and their exact timings.</p>
+          <textarea id="subtitleText" rows="7" readonly aria-label="Generated subtitle file"></textarea>
+          <div class="button-row">
+            <button type="button" class="button button-quiet" id="downloadSubtitle">Download .srt</button>
+          </div>
+
+          <div class="integration-note">
+            <strong>What is prepared for later</strong>
+            <p>Male and female neural voices, multiple languages, licensed music libraries and automatic word-level subtitles can be connected through a server-side provider. Browser narration and generated tone beds are the only audio features working now.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section plans-section" id="plans" aria-labelledby="plans-title">
+      <div class="section-heading">
+        <p class="eyebrow">BUSINESS MODEL · ARCHITECTURE ONLY</p>
+        <h2 id="plans-title">Plans are designed.<br><span class="gold">Nothing is on sale.</span></h2>
+        <p>The plan structure exists so the product can grow. No subscription, credit, checkout or payment provider is active, and no price has been set.</p>
+      </div>
+
+      <div class="plan-toolbar">
+        <label for="planCurrency">Display currency</label>
+        <select id="planCurrency"></select>
+        <span class="hint" id="planCurrencyNote">Display only. No exchange rate or charge is applied.</span>
+      </div>
+
+      <div class="plan-grid" id="plansGrid"></div>
+      <p class="notice">Plan status: NOT ACTIVE. Founder decisions D-001 (definition of one AI use) and D-002 (revenue model) are still open. No paid service may be activated before they are recorded.</p>
+    </section>
+  </main>
+
+  <footer class="ad-footer">
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><span>GOLDEN<span class="gold"> DIGITAL</span></span></a>
+    <p>GOLDEN AI Advertising Studio v1.0 · Founded by Godwin Jonathan</p>
+    <p class="micro-note">Rule-based creative tools. No paid AI, no accounts, no payments. Review every advertisement before publishing.</p>
+    <a href="index.html">Back to GOLDEN DIGITAL ↑</a>
+  </footer>
+
+  <script src="studio-data.js"></script>
+  <script src="studio-copy.js"></script>
+  <script src="studio-render.js"></script>
+  <script src="studio-app.js"></script>
+</body>
+</html>
