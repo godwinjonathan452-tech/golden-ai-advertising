@@ -35,6 +35,8 @@ This index separates what is working today from what is approved for later phase
 | [`QUALITY_AND_TEST_STRATEGY.md`](QUALITY_AND_TEST_STRATEGY.md) | Future test pyramid, media validation and release gates |
 | [`ROADMAP.md`](ROADMAP.md) | Phased delivery plan and acceptance criteria |
 | [`EXTERNAL_SERVICES.md`](EXTERNAL_SERVICES.md) | Provider boundaries and approval gates |
+| [`CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md`](CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md) | Proposed support, complaint, outage, backup, deletion and security-incident procedures; nothing implemented |
+| [`LOCAL_DEVELOPMENT_PLAN.md`](LOCAL_DEVELOPMENT_PLAN.md) | Proposed local-only Docker Compose skeleton, fixtures, testing and recovery plan; not started |
 
 ## 3. Reading order for a new contributor
 
@@ -45,6 +47,8 @@ This index separates what is working today from what is approved for later phase
 5. `docs/SECURITY.md` — privacy and consent obligations.
 6. The blueprint for the phase being proposed.
 7. `docs/DECISIONS.md` — confirm no founder decision is missing.
+8. `docs/LOCAL_DEVELOPMENT_PLAN.md` — confirm the local-only boundaries before building.
+9. `docs/CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md` — confirm support and incident duties before public launch.
 
 ## 4. Status language
 

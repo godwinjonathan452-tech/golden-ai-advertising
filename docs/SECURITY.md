@@ -93,6 +93,8 @@ The destination repository is currently public. The founder should decide whethe
 
 Report a security concern to the founder. Do not open a public issue containing personal data, credentials or an exploitable detail.
 
+The proposed support, complaint, outage, backup, deletion and security-incident procedures are in [`CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md`](CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md). They must be approved and staffed before public launch; no support desk or incident system exists today.
+
 ---
 
 ## 11. Future platform data classes
@@ -326,5 +328,6 @@ No Phase 1 public deployment until:
 6. Backup and restore are tested, including re-applying deletion after restore.
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
 8. Retention and privacy copy are approved.
-9. All 68 existing checks still pass.
-10. The founder explicitly approves deployment.
+9. The proposed customer-support and incident-response plan is approved and staffed.
+10. All 68 existing checks still pass.
+11. The founder explicitly approves deployment.

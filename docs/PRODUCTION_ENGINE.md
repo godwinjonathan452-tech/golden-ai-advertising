@@ -59,7 +59,7 @@ No step may silently skip the approval gate. A render may be repeated from the s
 ### 4.1 Gallery upload
 
 - Accept phone or desktop video through a file input.
-- Initial limits are a founder decision. A safe pilot is 15–120 seconds, up to 500 MB, with a server-side duration and dimension check.
+- The limit is open in O-016. The Phase 1 contract proposes **1 GB / 10 minutes**; a 15–120 second / 500 MB fixture is a local test subset, not an approved production limit. Do not treat either as approved until O-016 is recorded.
 - Validate the container and codec with `ffprobe`; do not trust the filename or browser MIME type.
 - Reject unsupported, corrupt, encrypted or decompression-bomb inputs.
 - Store the original under a private object key with a SHA-256 checksum.
@@ -131,6 +131,8 @@ The original source is retained for the seller's retention window. Deletion is e
 
 The EDL is the canonical edit. It is a versioned JSON document with source references and time ranges. It must be reproducible.
 
+The canonical schema is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §8.1. The example below is illustrative and uses older camelCase field names; where the two differ, the contract controls.
+
 Illustrative shape:
 
 ```json
@@ -158,9 +160,17 @@ Illustrative shape:
   "audio": {
     "keepOriginal": true,
     "denoise": true,
-    "loudnessTargetLufs": -16,
+    "loudnessTargetLufs": -14,
     "musicAssetId": null,
-    "voiceAssetId": null
+    "narration": {
+      "mode": "none",
+      "assetId": null,
+      "voiceId": null,
+      "language": "en",
+      "gender": null,
+      "synthetic": false,
+      "consentRecordId": null
+    }
   },
   "captions": {
     "mode": "burn-in",
@@ -244,7 +254,7 @@ approved EDL + immutable source + approved assets
   -> audio graph:
        original audio / denoise / voice-over / music / SFX
        -> gain / ducking / limiter / loudness normalisation
-  -> encode H.264 + AAC MP4 (or WebM VP9 + Opus where required)
+  -> encode H.264 + AAC MP4 (Phase 1); WebM VP9 + Opus is a future optional path, not an approved Phase 1 export
   -> faststart / metadata
   -> ffprobe validation
   -> thumbnail + preview
@@ -481,7 +491,9 @@ Do not claim that heavyweight generative video runs on an ordinary phone. It doe
 
 ---
 
-## 16. Phase-1 acceptance criteria
+## 16. Phase-1 milestone summary (formal gate is the contract)
+
+This 12-point checklist is a milestone summary. The formal Phase 1 release gate is the **13-criterion contract** in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14. Where they differ, the contract controls.
 
 Phase 1 is complete only when all of the following have been demonstrated on real, consent-cleared test footage:
 

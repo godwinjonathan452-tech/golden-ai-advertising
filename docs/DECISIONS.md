@@ -39,7 +39,7 @@
 | O-005 | Is the five-free-AI-use offer approved, and what are the eligibility rules? | Required before any acquisition claim. |
 | O-006 | Which AI providers are approved, and what is the monthly cost cap? | Required before any paid AI integration. |
 | O-007 | Should GOLDEN DIGITAL link, embed or share identity with this application? | Required before integration work. |
-| O-008 | When may the first push and public deployment happen? | No push or deploy has been performed. |
+| O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
 | O-009 | Where will the backend run, and in which data region? | Required before storing seller footage, faces or voices. |
 | O-010 | Should the backend live in this repository or a separate private service repository? | Affects access control, deployment and commercial-source exposure. |
 | O-011 | Which account provider is approved: Supabase Auth, FastAPI-Users, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
@@ -57,6 +57,48 @@
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
 | O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
+
+### Open decision dependency classification
+
+The classes below describe when a decision becomes necessary. They do **not** rank importance and do **not** approve any option.
+
+| Class | Meaning |
+|---|---|
+| **A** | Blocks local development |
+| **B** | Blocks private testing with synthetic or sample data |
+| **C** | Blocks accepting real customer data |
+| **D** | Blocks public deployment |
+| **E** | Can safely wait until a later phase |
+
+| ID | Primary class | Reasoning |
+|---|---|---|
+| O-001 | **C** | Repository visibility must be settled before customer data is placed in a repository that could expose it; public deployment may also force it. It does not block a local synthetic-data build. |
+| O-002 | **E** | The definition of one AI use is a pricing/credit input. No AI credit or paid use is active in Phase 1. |
+| O-003 | **E** | Plan prices and currencies are commercial decisions. Plan cards remain display-only. |
+| O-004 | **E** | Payment provider and refunds are not needed until checkout is approved. |
+| O-005 | **E** | The five-free-use offer is an acquisition decision. It must wait until a use is defined and abuse controls exist. |
+| O-006 | **E** | Paid AI providers are outside Phase 1. Local CPU components continue without this decision. |
+| O-007 | **E** | GOLDEN DIGITAL identity/embedding is an integration decision, not a Phase 1 dependency. |
+| O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
+| O-009 | **C** | Hosting and region must be approved before real footage, faces or voices are stored. Local synthetic tests can run without a hosted region. |
+| O-010 | **A** | The backend repository location determines access control and where the local skeleton is developed; a temporary folder does not remove the need to decide before real code is committed. |
+| O-011 | **A** | The auth provider determines accounts, sessions and tenant-isolation design, so it blocks the local backend skeleton's account layer. |
+| O-012 | **A** | The storage backend determines the upload and object-key design. A local adapter is still needed for the skeleton. |
+| O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
+| O-014 | **E** | Synthetic presenters are a later-phase feature and are not part of Phase 1. |
+| O-015 | **D** | H.264/AAC patent posture must be reviewed before public paid delivery. Local tests can use the codec under a development posture. |
+| O-016 | **A** | Upload validation and quota code need the byte and duration limits. The contract proposes 1 GB / 10 minutes, but O-016 is not yet recorded. |
+| O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
+| O-018 | **B** | Oracle staging affects private hosted testing. Local Compose does not depend on it. |
+| O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
+| O-020 | **C** | Backup destination and restore testing are required before accepting real customer media. |
+| O-021 | **C** | Retention and deletion policy must be approved before real customer data and a privacy notice. |
+| O-022 | **E** | French beta can wait until English acceptance and a named reviewer exist. |
+| O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
+| O-024 | **D** | Domain and CDN are public-launch decisions. |
+| O-025 | **E** | Watermark policy matters when a free/pilot tier is shown. If a free tier is part of the first public pilot, it becomes **D**. |
+
+`C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the 10 GB workspace quota, 160 GB pilot disk and later 100–500 GB tier. It is classified **A** because the local quota and capacity checks need the model, while purchase of any storage remains a separate founder spending decision.
 
 ## Phase 1 decision records — recommendations, not activation
 

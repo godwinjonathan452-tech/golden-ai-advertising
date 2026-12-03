@@ -143,3 +143,21 @@ The original GOLDEN DIGITAL site suites `check_site.py`, `check_canvas_text.js` 
 ## Evidence log
 
 Run the commands above and record the final output in the release report. A test is not marked PASS from memory; it must be executed against the current files.
+
+## Documentation preparation pass — 3 Dec 2026
+
+**Scope:** documentation only; no runtime, backend, deployment or paid service.
+
+| Check | Result |
+|---|---|
+| Six cross-document inconsistencies reviewed | 6/6 reconciled in documentation |
+| Customer-support and incident-response document | Added; proposed only |
+| Local-development plan | Added; not started |
+| Open decision A-E classification | Added for O-001–O-025 plus C-01 note |
+| Existing application tests | 68/68 pass |
+| Documentation links | 52/52 external reachable; 0 missing relative |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Deployment or paid activation | None |
+
+**Honesty note:** this pass does not prove a support desk, incident-response capability, backup restore, Docker stack or Phase 1 backend exists.

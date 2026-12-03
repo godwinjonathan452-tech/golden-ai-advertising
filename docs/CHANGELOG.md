@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — decision preparation and operational plan
+
+**Goal:** prepare Phase 1 for founder review without implementing or activating anything.
+
+### Fixed
+
+- Reconciled six cross-document inconsistencies:
+  - T1 cost estimate is labelled unconstrained; the Phase 1 $50 cap controls.
+  - Production Engine upload limits now point to O-016 and the contract proposal.
+  - Production Engine loudness target is -14 LUFS.
+  - Production Engine EDL narration now uses the contract narration object; WebM is labelled future-only.
+  - Production Engine 12-point checklist is labelled a milestone summary; the contract's 13 criteria are the formal gate.
+  - O-008 now distinguishes a documentation branch/PR from a public deployment.
+
+### Added
+
+- `docs/CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md`: proposed complaint, failed-processing, upload/download, data-exposure, account-compromise, deletion, outage, restore, investigation, notification and incident-record procedures. Nothing is implemented.
+- `docs/LOCAL_DEVELOPMENT_PLAN.md`: proposed local Docker Compose services, synthetic-fixture rules, testing strategy and recovery procedures. No service is started.
+- A-E dependency classification for every open founder decision in `docs/DECISIONS.md`.
+
+### Preserved
+
+- All four production methods.
+- All 15 approved features.
+- All 12 existing departments.
+- All 68 existing checks and the existing static studio.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No backend, deployment, merge, paid service or production customer data.
+
 ## Unreleased — documentation corrections (audit follow-up)
 
 **Goal:** correct issues found in the independent PR #3 review without changing the implementation scope.

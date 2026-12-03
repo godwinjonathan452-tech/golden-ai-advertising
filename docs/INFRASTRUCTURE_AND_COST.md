@@ -12,7 +12,7 @@ The founder has a zero-naira starting budget. The architecture therefore separat
 | Tier | What it enables | Planning cost | Paid activation |
 |---|---|---:|---|
 | T0 — current | Existing browser-only studio: posters, copy, browser video, device voice | **$0/month** | None |
-| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$15–80/month** | None; free/open-source stack |
+| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$15–$40/month planning; $50 hard cap** | None; free/open-source stack |
 | T2 — photo and campaign | Background removal, product photography, campaign versions, more storage | **$80–250/month** | None, unless GPU image generation is enabled |
 | T3 — GPU generation | Wan/Cog/FLUX/presenter experiments, queued and capped | **$0.30–$1.50 per GPU-hour** + storage/egress | Requires founder cap |
 | T4 — commercial scale | Multiple workers, CDN, monitoring, support | Usage-based | Requires pricing and payment decisions |
@@ -162,7 +162,9 @@ A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour
 
 ## 5. Monthly planning envelopes
 
-### T1 — real video pilot
+### T1 — unconstrained component estimate (not the Phase 1 budget)
+
+The component range below is an unconstrained estimate and is **not** spending authorization. Phase 1 is capped at **$50/month**. If high-end components are required, the founder must reduce or defer items rather than exceed the cap.
 
 | Item | Low | High |
 |---|---:|---:|
@@ -170,7 +172,7 @@ A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour
 | Database | $3 | $15 |
 | Object storage | $1 | $10 |
 | Backups / monitoring | $1 | $10 |
-| **Total** | **$15** | **$80** |
+| **Total** | **$15** | **$80 unconstrained; Phase 1 cap $50** |
 
 Assumptions: one small region; about 180–240 source-minute equivalents across all workspaces on a 160 GB pilot after overhead; a single workspace is capped at 10 GB (about 20 source-minute equivalents); later 100–500 GB shared storage is a separate cost; no CDN, no paid AI, no 24/7 GPU.
 

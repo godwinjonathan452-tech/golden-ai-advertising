@@ -1052,7 +1052,7 @@ Language support is evaluated **per component**. A language is not â€œsupportedâ
 
 ### 12.2 Budget policy
 
-**Recommendation:** a **$50/month hard ceiling** for the Phase 1 pilot, with a **$25 warning**.
+**Recommendation:** a **$50/month hard ceiling** for the Phase 1 pilot, with a **$25 warning**. The component-level T1 table in [`INFRASTRUCTURE_AND_COST.md`](INFRASTRUCTURE_AND_COST.md) is an unconstrained estimate; the $50 cap controls.
 
 - Fixed VPS/domain/backup costs must fit inside the ceiling before launch.
 - No auto-scaling and no GPU.
