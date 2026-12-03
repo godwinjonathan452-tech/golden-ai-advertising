@@ -83,7 +83,7 @@ Only Caddy should be reachable from the host browser. Database, queue, auth inte
 
 - No paid provider key in `.env`, Compose or the browser.
 - Use placeholders and a local `.env.example`; never commit `.env`.
-- Keep the existing `site/` application separate from the future backend.
+- Keep the existing `site/` application separate from the future backend. **A-027:** the backend will live in a separate private service repository; no backend repository exists yet.
 - Use a dedicated local volume for Postgres and another for object storage.
 - Bind services to `127.0.0.1` where possible.
 - Do not expose the stack to the public internet or a public tunnel.

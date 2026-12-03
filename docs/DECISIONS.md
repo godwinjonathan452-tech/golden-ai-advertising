@@ -30,6 +30,7 @@
 | A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
+| A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -43,7 +44,6 @@
 | O-006 | Which AI providers are approved, and what is the monthly cost cap? | Required before any paid AI integration. |
 | O-007 | Should GOLDEN DIGITAL link, embed or share identity with this application? | Required before integration work. |
 | O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
-| O-010 | Should the backend live in this repository or a separate private service repository? | Affects access control, deployment and commercial-source exposure. |
 | O-011 | Which account provider is approved: Supabase Auth, FastAPI-Users, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
 | O-012 | Which object-storage backend is approved for the first deployment: SeaweedFS or Cloudflare R2? | Required before upload and storage implementation. |
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
@@ -81,7 +81,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-006 | **E** | Paid AI providers are outside Phase 1. Local CPU components continue without this decision. |
 | O-007 | **E** | GOLDEN DIGITAL identity/embedding is an integration decision, not a Phase 1 dependency. |
 | O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
-| O-010 | **A** | The backend repository location determines access control and where the local skeleton is developed; a temporary folder does not remove the need to decide before real code is committed. |
 | O-011 | **A** | The auth provider determines accounts, sessions and tenant-isolation design, so it blocks the local backend skeleton's account layer. |
 | O-012 | **A** | The storage backend determines the upload and object-key design. A local adapter is still needed for the skeleton. |
 | O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
@@ -99,7 +98,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the 10 GB workspace quota, 160 GB pilot disk and later 100–500 GB tier. It is classified **A** because the local quota and capacity checks need the model, while purchase of any storage remains a separate founder spending decision.
 
-O-009 and O-018 are no longer open decisions. They are recorded as decided in **A-024** and **A-025**.
+O-009, O-018 and O-010 are no longer open decisions. They are recorded as decided in **A-024**, **A-025** and **A-027**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -298,6 +297,14 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 **Implications:** local development may use free/open-source components only. Any paid service, account, hosting, email, GPU, API or payment path requires a separate founder decision. Estimates in planning documents are not spending authorization.
 
 **Record:** this policy controls all development until the founder changes it in writing.
+
+### A-027 — O-010 backend repository boundary (founder-approved)
+
+**Decision:** the public frontend, documentation and existing tests remain in the `golden-ai-advertising` repository. The backend API, video-processing workers, database migrations, backend tests, deployment configuration and API contracts will live in a separate private service repository. This separates the public browser application from private server code.
+
+**Implications:** frontend and backend are developed and released independently. The API boundary is versioned. The public `site/` is never used to publish backend code or secrets. The exact backend repository name, owner, access rules and secret-management configuration require separate founder approval; this decision does not create a repository. A private repository is not a security guarantee: access control, 2FA, secret management and server-side authorization remain mandatory. GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
+
+**Record:** O-010 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

@@ -58,6 +58,8 @@ docs/                     architecture, features, security, decisions and proven
 .github/workflows/        verification and manual Pages deployment
 ```
 
+The backend API, workers, migrations and backend tests are **not** in this repository. A-027 records that they will live in a separate private service repository; no backend repository has been created.
+
 ---
 
 ## 3. Commands

@@ -179,3 +179,22 @@ Run the commands above and record the final output in the release report. A test
 | Real customer data | None |
 
 **Honesty note:** this pass records decisions. It does not create a backend, start local containers, test a host, open an Oracle account, buy a VPS or deploy anything.
+
+## O-010 backend repository boundary decision pass
+
+**Scope:** documentation only. No repository was created or changed; no implementation or service activation.
+
+| Check | Result |
+|---|---|
+| O-010 recorded as A-027 | Pass |
+| O-010 removed from open table and A-E classification | Pass |
+| Public frontend remains in `golden-ai-advertising` | Pass |
+| Backend designated for separate private repository | Pass |
+| Exact repository name/access rules left for separate founder approval | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Repository creation or visibility change | None |
+| Accounts/services/spending/deployment | None |
+
+**Honesty note:** this pass records a decision. It does not create the backend repository, configure access, create secrets, start a backend, modify the frontend or deploy anything.

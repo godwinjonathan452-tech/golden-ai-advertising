@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased — O-010 backend repository boundary approved
+
+**Goal:** record the founder’s approval of Option A without creating a repository, changing visibility or starting implementation.
+
+### Recorded
+
+- **A-027 / O-010:** the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository.
+- The exact backend repository name, owner, access rules and secret-management configuration require separate founder approval.
+- No backend repository was created; no repository visibility was changed.
+- A private repository is not a security guarantee; access control, 2FA, secret management and server-side authorization remain mandatory.
+- GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
+
+### Reconciled
+
+- Removed O-010 from the open decision table and A–E classification.
+- Updated architecture, security, roadmap, local-development and AGENTS references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No repository, account, hosting, API, GPU, subscription, email, payment or deployment activated.
+
 ## Unreleased — founder-approved zero-budget hosting decisions
 
 **Goal:** record the founder’s zero-budget hosting decisions without starting implementation or activating anything.

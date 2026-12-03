@@ -233,7 +233,7 @@ A render is final only after an approved EDL and a passed quality inspection. Pa
 
 1. **Keep the static app.** The existing `site/` pages remain the free, local-first entry point.
 2. **Do not rewrite the engine.** Reuse `studio-copy.js`, `studio-intel.js`, `studio-render.js` and `studio-video.js` where they solve the problem.
-3. **Add the backend separately.** A future `server/` or separate service repository can own API, workers and storage. It is not part of the published `site/`.
+3. **Add the backend separately.** A-027 decides that the backend API, workers, migrations and backend tests live in a separate private service repository. They are not part of the published `site/`.
 4. **Feature-flag the connection.** The static app must detect the absence of a backend and fall back to local tools.
 5. **Do not loosen CSP globally.** Add only the approved API origin; keep `script-src 'self'`.
 6. **Do not migrate local data silently.** If accounts arrive, offer an explicit import with consent.
@@ -280,8 +280,9 @@ See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, sig
 
 ## 12. Architecture decisions still open
 
+Backend repository boundary is decided in **A-027**: the public frontend remains in this repository; the backend will live in a separate private service repository. The exact backend repository name and access configuration remain open.
+
 - Hosting provider and data region.
-- Whether the backend lives in this repository or a separate private service repository.
 - Account provider and session model (Supabase Auth vs FastAPI-Users).
 - Object storage backend (SeaweedFS vs R2), backup destination and retention.
 - GPU provider and monthly cap.
