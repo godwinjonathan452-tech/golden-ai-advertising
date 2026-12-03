@@ -1,0 +1,12 @@
+# Local development artifacts
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.agent_tmp/
+node_modules/
+*.log
+
+# Local test artifacts
+/tmp/
+/artifacts/

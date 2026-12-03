@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0d11">
+  <meta name="description" content="GOLDEN AI Advertising Studio dashboard. Open your local campaign draft, brand memory, learning loop and studio tools. No account required.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Dashboard — GOLDEN AI Advertising Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%23101014' stroke='%23e7bd65' stroke-width='1.6'/%3E%3Ctext x='16' y='23' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='700' fill='%23e7bd65' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+</head>
+<body class="app-page">
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <header class="ad-header">
+    <a class="brand" href="index.html" aria-label="GOLDEN AI ADVERTISING STUDIO home">
+      <span class="brand-mark">G</span>
+      <span>GOLDEN<span class="gold"> AI STUDIO</span></span>
+    </a>
+    <button class="menu-toggle" id="appMenuToggle" aria-label="Open menu" aria-controls="appNav" aria-expanded="false">☰</button>
+    <nav id="appNav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="studio.html">Studio</a>
+      <a href="studio.html#intelligence">Intelligence</a>
+      <a href="studio.html#video">Video</a>
+      <a class="nav-back" href="studio.html">New campaign ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="dashboard-hero">
+      <div>
+        <p class="eyebrow"><span class="pulse"></span> LOCAL WORKSPACE</p>
+        <h1>Your advertising<br><span class="gold">dashboard.</span></h1>
+        <p class="app-lede">No account is required. Drafts, brand memory and campaign ratings stay in this browser. Nothing is uploaded to a server.</p>
+        <div class="app-actions">
+          <a class="button button-primary" href="studio.html">Start a new campaign <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="index.html">Back to overview</a>
+        </div>
+      </div>
+      <aside class="local-note">
+        <span class="local-badge">THIS DEVICE ONLY</span>
+        <h2>Local-first by design</h2>
+        <p>Product photos are processed in the browser. The draft, brand and learning records use <code>localStorage</code> and can be deleted at any time.</p>
+        <p class="micro-note">Clearing browser data removes these records. There is no cloud backup.</p>
+      </aside>
+    </section>
+
+    <section class="section dashboard-section" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <p class="eyebrow">WORKSPACE STATUS</p>
+        <h2 id="workspace-title">What is waiting<br><span class="gold">for you.</span></h2>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="dash-card">
+          <div class="dash-head">
+            <span class="dash-icon" aria-hidden="true">▤</span>
+            <div><p class="dash-label">Saved draft</p><h3 id="draftSummary">No draft saved</h3></div>
+          </div>
+          <p id="draftDetails" class="dash-copy">Start a campaign, then choose “Save draft on this device” in the studio.</p>
+          <div class="dash-actions">
+            <a class="button button-primary" href="studio.html">Open studio</a>
+            <button class="button button-quiet" type="button" id="clearDraft" hidden>Delete draft</button>
+          </div>
+        </article>
+
+        <article class="dash-card">
+          <div class="dash-head">
+            <span class="dash-icon" aria-hidden="true">◇</span>
+            <div><p class="dash-label">Brand Memory</p><h3 id="brandSummary">No brand saved</h3></div>
+          </div>
+          <p id="brandDetails" class="dash-copy">Save a brand name, tagline, palette and logo in the studio to reuse them next time.</p>
+          <div class="dash-actions">
+            <a class="button button-primary" href="studio.html#studio-workspace">Open brand settings</a>
+          </div>
+        </article>
+
+        <article class="dash-card">
+          <div class="dash-head">
+            <span class="dash-icon" aria-hidden="true">◎</span>
+            <div><p class="dash-label">Campaign Learning</p><h3 id="learningSummary">No ratings yet</h3></div>
+          </div>
+          <p id="learningDetails" class="dash-copy">Rate a generated campaign from 1 to 5 in the studio. The local loop remembers the preferred template.</p>
+          <div class="dash-actions">
+            <a class="button button-primary" href="studio.html#intelligence">Open intelligence</a>
+          </div>
+        </article>
+
+        <article class="dash-card dash-card-muted">
+          <div class="dash-head">
+            <span class="dash-icon" aria-hidden="true">◇</span>
+            <div><p class="dash-label">Account and credits</p><h3>Not connected</h3></div>
+          </div>
+          <p class="dash-copy">Customer registration, five free AI uses for eligible new accounts, GOLDEN Credits and payment records are prepared in the architecture but not active.</p>
+          <div class="dash-actions">
+            <a class="button button-quiet" href="index.html#plans">Read the commercial position</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section dashboard-section" aria-labelledby="map-title">
+      <div class="section-heading">
+        <p class="eyebrow">WORKSPACE MAP</p>
+        <h2 id="map-title">Go straight<br><span class="gold">to the tool.</span></h2>
+      </div>
+      <div class="workspace-map">
+        <a class="workspace-link" href="studio.html#studio-workspace"><span>01</span><strong>Create</strong><small>Product, brand, image tools and poster</small></a>
+        <a class="workspace-link" href="studio.html#output"><span>02</span><strong>Copy and script</strong><small>Headline, description, storyboard and variations</small></a>
+        <a class="workspace-link" href="studio.html#director"><span>03</span><strong>Creative Director</strong><small>Concepts, audience, strategy and CTAs</small></a>
+        <a class="workspace-link" href="studio.html#intelligence"><span>04</span><strong>Intelligence</strong><small>Workforce, quality gate, market, coach and learning</small></a>
+        <a class="workspace-link" href="studio.html#video"><span>05</span><strong>Video</strong><small>Scenes, camera, lighting, captions and export</small></a>
+        <a class="workspace-link" href="studio.html#voice"><span>06</span><strong>Voice and audio</strong><small>Browser narration, music, effects and subtitles</small></a>
+        <a class="workspace-link" href="studio.html#plans"><span>07</span><strong>Plans</strong><small>Display-only commercial foundation</small></a>
+        <a class="workspace-link" href="index.html#departments"><span>08</span><strong>Departments</strong><small>All twelve advertising industries</small></a>
+      </div>
+    </section>
+
+    <section class="section dashboard-section" aria-labelledby="start-title">
+      <div class="section-heading">
+        <p class="eyebrow">QUICK START</p>
+        <h2 id="start-title">Four things to do<br><span class="gold">first.</span></h2>
+      </div>
+      <ol class="step-grid">
+        <li class="step-card"><span>1</span><h3>Pick a department</h3><p>Fashion, Food, Beauty, Technology, Automotive, Real Estate, Luxury, Business, Entertainment, Travel, Education or Healthcare.</p></li>
+        <li class="step-card"><span>2</span><h3>Upload one photo</h3><p>JPG, PNG, WebP or GIF up to 12 MB. It stays on your device.</p></li>
+        <li class="step-card"><span>3</span><h3>Generate the campaign</h3><p>Use One-Click Campaign, then read the Quality Gate before downloading.</p></li>
+        <li class="step-card"><span>4</span><h3>Save the draft</h3><p>Save it on this device so you can return without an account.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="ad-footer">
+    <a class="brand" href="index.html" aria-label="GOLDEN AI ADVERTISING STUDIO home"><span class="brand-mark">G</span><span>GOLDEN<span class="gold"> AI STUDIO</span></span></a>
+    <p>GOLDEN AI Advertising Studio v1.2 · Founded by Godwin Jonathan</p>
+    <p class="micro-note">A GOLDEN DIGITAL product. Local-first workspace. No paid AI, accounts or payments are active.</p>
+    <a href="studio.html">Open studio ↗</a>
+  </footer>
+
+  <script src="integration.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

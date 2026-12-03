@@ -1,6 +1,6 @@
 /*
- * GOLDEN DIGITAL — Advertising Studio copy engine
- * Version 1.0 · Founder: Godwin Jonathan
+ * GOLDEN AI ADVERTISING STUDIO — copy engine
+ * Version 1.2 · Founder: Godwin Jonathan
  *
  * RULE-BASED ONLY. This module composes headlines, descriptions, scripts and
  * creative direction from approved templates and the user's own words.
@@ -21,7 +21,7 @@
         return {
             department: department,
             productName: String(source.productName || "").trim() || "Your product",
-            brandName: String(source.brandName || "").trim() || "GOLDEN DIGITAL",
+            brandName: String(source.brandName || "").trim() || "YOUR BRAND",
             category: String(source.category || "").trim() || department.category,
             description: String(source.description || "").trim(),
             benefit: String(source.benefit || "").trim(),

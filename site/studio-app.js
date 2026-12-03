@@ -1,6 +1,6 @@
 /*
- * GOLDEN DIGITAL — Advertising Studio application
- * Version 1.0 · Founder: Godwin Jonathan
+ * GOLDEN AI ADVERTISING STUDIO — application controller
+ * Version 1.2 · Founder: Godwin Jonathan
  *
  * UI wiring, local image handling, downloads, video export, browser
  * narration, generated audio and on-device drafts. No server calls.
@@ -15,10 +15,10 @@
     const INTEL = window.GOLDEN_STUDIO_INTEL;
     const U = DATA.utils;
 
-    const DRAFT_KEY = "goldenStudioDraftV1";
-    const BRAND_KEY = "goldenStudioBrandV1";
-    const LEARNING_KEY = "goldenStudioLearningV1";
-    const LOW_DATA_KEY = "goldenStudioLowDataV1";
+    const DRAFT_KEY = "goldenAdvertisingDraftV1";
+    const BRAND_KEY = "goldenAdvertisingBrandV1";
+    const LEARNING_KEY = "goldenAdvertisingLearningV1";
+    const LOW_DATA_KEY = "goldenAdvertisingLowDataV1";
     const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
     const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 
@@ -689,7 +689,7 @@
 
     function brandObject() {
         return {
-            name: els.brandName.value.trim() || "GOLDEN DIGITAL",
+            name: els.brandName.value.trim() || "YOUR BRAND",
             tagline: els.brandTagline.value.trim(),
             primary: els.brandPrimary.value,
             accent: els.brandAccent.value,
@@ -1295,7 +1295,7 @@
 
     function buildCopyText(campaign) {
         return [
-            "GOLDEN DIGITAL — ADVERTISING CAMPAIGN",
+            "GOLDEN AI ADVERTISING STUDIO — ADVERTISING CAMPAIGN",
             "Department: " + campaign.departmentName,
             "Product: " + campaign.productName,
             "Brand: " + campaign.brandName,
@@ -1965,7 +1965,7 @@
         els.outputSubheadline.textContent = "Your subheadline will appear here.";
         els.outputDescription.textContent = "Your product description will appear here.";
         els.outputCta.textContent = "Your call to action will appear here.";
-        els.outputHashtags.textContent = "#GOLDENDIGITAL";
+        els.outputHashtags.textContent = "#YourBrand";
         els.outputScript.textContent = "Your commercial script will appear here.";
         els.outputReadTime.textContent = "";
         els.outputStoryboard.textContent = "";

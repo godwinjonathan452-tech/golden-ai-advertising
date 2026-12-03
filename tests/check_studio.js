@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * GOLDEN DIGITAL — Advertising Studio engine test.
+ * GOLDEN AI ADVERTISING STUDIO — engine test.
  *
  * Loads the real studio-data.js, studio-copy.js and studio-render.js files
  * into a sandbox and exercises the rule-based engine, compliance checks,
@@ -474,7 +474,7 @@ check("no generated copy contains unresolved template markers", () => {
 const failed = results.filter(([, ok]) => !ok);
 const width = Math.max(...results.map(([name]) => name.length)) + 2;
 
-console.log("\nGOLDEN DIGITAL — Advertising Studio engine\n" + "=".repeat(width + 30));
+console.log("\nGOLDEN AI ADVERTISING STUDIO — engine\n" + "=".repeat(width + 30));
 for (const [name, ok, message] of results) {
     console.log(`${ok ? "PASS" : "FAIL"}  ${name.padEnd(width)}  ${message}`);
 }
