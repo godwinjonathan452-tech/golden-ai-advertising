@@ -41,7 +41,7 @@ The original GOLDEN DIGITAL site suites `check_site.py`, `check_canvas_text.js` 
 ## Limitations
 
 - Automated checks do not prove advertising compliance, creative quality or real campaign performance.
-- Browser voice availability depends on the device and operating system.
+- Browser voice availability depends on the device and operating system. Headless Chromium exposed the speech API but reported zero voices, so audible narration is **UNVERIFIED**; only the control and the honest status text were checked.
 - WebM export depends on `MediaRecorder` support.
 - Background removal is a plain-background heuristic.
 - No paid AI or payment service is tested because none is connected.
