@@ -24,6 +24,8 @@
 - Default advertiser fallback is `YOUR BRAND`, not the product name.
 - Poster and video watermarks identify the product, not the GOLDEN DIGITAL website.
 - Browser storage keys are namespaced with `goldenAdvertising`.
+- Runtime data and intelligence version identifiers now report `1.2.0`.
+- Static checks now reject the misspelled product name and stale runtime versions.
 - Studio page links to the independent home and dashboard.
 
 ### Preserved

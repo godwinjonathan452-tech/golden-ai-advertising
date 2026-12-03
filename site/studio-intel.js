@@ -580,7 +580,7 @@
     }
 
     global.GOLDEN_STUDIO_INTEL = {
-        version: "1.1.0",
+        version: "1.2.0",
         workforceRoles: WORKFORCE_ROLES,
         markets: MARKETS,
         formatLimits: FORMAT_LIMITS,

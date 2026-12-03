@@ -259,6 +259,36 @@ def storage_is_namespaced() -> tuple[bool, str]:
     return not missing and not stale, "browser storage keys are namespaced" if not missing and not stale else f"missing {missing}; stale {stale}"
 
 
+def identity_spelling() -> tuple[bool, str]:
+    patterns = [
+        re.compile("goll" + "den", re.IGNORECASE),
+        re.compile("golden" + "-advertising", re.IGNORECASE),
+        re.compile("golden" + "_ai_advertising", re.IGNORECASE),
+    ]
+    hits = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file() or ".git" in path.parts or "node_modules" in path.parts:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for line_number, line in enumerate(text.splitlines(), 1):
+            if any(pattern.search(line) for pattern in patterns):
+                hits.append(f"{path.relative_to(ROOT)}:{line_number}")
+    return not hits, "product and repository identifiers are spelled correctly" if not hits else "found " + ", ".join(hits)
+
+
+def version_consistency() -> tuple[bool, str]:
+    checks = {
+        "studio-data.js": 'const VERSION = "1.2.0";',
+        "studio-intel.js": 'version: "1.2.0",',
+        "integration.js": 'version: "1.2.0",',
+    }
+    problems = [name for name, needle in checks.items() if needle not in (SITE / name).read_text(encoding="utf-8")]
+    return not problems, "runtime version identifiers are 1.2.0" if not problems else f"stale version in {problems}"
+
+
 def integration_descriptor() -> tuple[bool, str]:
     text = (SITE / "integration.js").read_text(encoding="utf-8")
     required = [
@@ -321,6 +351,8 @@ CHECKS = [
     ("dashboard_is_local_first", dashboard_is_local_first),
     ("studio_links", studio_links),
     ("storage_is_namespaced", storage_is_namespaced),
+    ("identity_spelling", identity_spelling),
+    ("version_consistency", version_consistency),
     ("integration_descriptor", integration_descriptor),
     ("workflows_are_safe", workflows_are_safe),
     ("javascript_syntax", js_syntax),
