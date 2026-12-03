@@ -16,6 +16,11 @@
         return Math.min(max, Math.max(min, value));
     }
 
+    function pseudo(index) {
+        const value = Math.sin(index * 12.9898 + 78.233) * 43758.5453;
+        return value - Math.floor(value);
+    }
+
     function hexToRgba(hex, alpha) {
         const clean = String(hex || "#000000").replace("#", "");
         const value = clean.length === 3
@@ -1126,36 +1131,145 @@
         const accent = accentColor(spec);
         const unit = Math.min(width, height);
         const shift = Math.sin(elapsed * 0.5) * 0.06;
-        const gradient = ctx.createLinearGradient(0, 0, width * (0.9 + shift), height);
-        gradient.addColorStop(0, department.palette.bg1);
-        gradient.addColorStop(1, department.palette.bg2);
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+        const environment = spec.environment || "studio";
+        let gradient;
 
-        const glow = ctx.createRadialGradient(
-            width * (0.7 + shift), height * 0.2, 0,
-            width * (0.7 + shift), height * 0.2, unit * 0.9
-        );
-        glow.addColorStop(0, hexToRgba(accent, 0.3));
-        glow.addColorStop(1, hexToRgba(accent, 0));
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
+        if (environment === "sunset") {
+            gradient = ctx.createLinearGradient(0, 0, width * (0.9 + shift), height);
+            gradient.addColorStop(0, "#2a1608");
+            gradient.addColorStop(0.55, department.palette.bg2);
+            gradient.addColorStop(1, "#120b08");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            const sun = ctx.createRadialGradient(width * 0.72, height * 0.24, 0, width * 0.72, height * 0.24, unit * 0.55);
+            sun.addColorStop(0, hexToRgba(accent, 0.72));
+            sun.addColorStop(0.45, hexToRgba(accent, 0.18));
+            sun.addColorStop(1, hexToRgba(accent, 0));
+            ctx.fillStyle = sun;
+            ctx.fillRect(0, 0, width, height);
+        } else if (environment === "night") {
+            gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, "#070a12");
+            gradient.addColorStop(0.6, department.palette.bg1);
+            gradient.addColorStop(1, "#0b1320");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = hexToRgba(department.palette.ink, 0.5);
+            for (let star = 0; star < 42; star += 1) {
+                const x = pseudo(star * 3 + 1) * width;
+                const y = pseudo(star * 3 + 2) * height * 0.7;
+                const radius = unit * (0.0012 + pseudo(star * 3 + 3) * 0.0022);
+                ctx.globalAlpha = 0.25 + pseudo(star + 11) * 0.55;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            const moon = ctx.createRadialGradient(width * 0.78, height * 0.18, 0, width * 0.78, height * 0.18, unit * 0.42);
+            moon.addColorStop(0, hexToRgba(accent, 0.28));
+            moon.addColorStop(1, hexToRgba(accent, 0));
+            ctx.fillStyle = moon;
+            ctx.fillRect(0, 0, width, height);
+        } else if (environment === "editorial") {
+            ctx.fillStyle = "#17181c";
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = hexToRgba(accent, 0.12);
+            ctx.fillRect(width * 0.62, 0, width * 0.38, height);
+            ctx.strokeStyle = hexToRgba(department.palette.ink, 0.08);
+            ctx.lineWidth = Math.max(1, unit * 0.002);
+            for (let line = 1; line < 6; line += 1) {
+                ctx.beginPath();
+                ctx.moveTo((width / 6) * line, 0);
+                ctx.lineTo((width / 6) * line, height);
+                ctx.stroke();
+            }
+        } else if (environment === "luxury") {
+            gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, "#08080a");
+            gradient.addColorStop(0.6, "#15110b");
+            gradient.addColorStop(1, "#090806");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            const beam = ctx.createLinearGradient(0, 0, width, height);
+            beam.addColorStop(0, hexToRgba(accent, 0));
+            beam.addColorStop(0.42, hexToRgba(accent, 0.16));
+            beam.addColorStop(0.58, hexToRgba(accent, 0.05));
+            beam.addColorStop(1, hexToRgba(accent, 0));
+            ctx.fillStyle = beam;
+            ctx.fillRect(0, 0, width, height);
+        } else {
+            gradient = ctx.createLinearGradient(0, 0, width * (0.9 + shift), height);
+            gradient.addColorStop(0, department.palette.bg1);
+            gradient.addColorStop(1, department.palette.bg2);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
 
-        ctx.strokeStyle = hexToRgba(accent, 0.16);
-        ctx.lineWidth = Math.max(1, unit * 0.003);
-        for (let ring = 0; ring < 3; ring += 1) {
-            ctx.beginPath();
-            ctx.arc(width * 0.82, height * 0.14, unit * (0.16 + ring * 0.1) + Math.sin(elapsed + ring) * unit * 0.01, 0, Math.PI * 2);
-            ctx.stroke();
+            const glow = ctx.createRadialGradient(
+                width * (0.7 + shift), height * 0.2, 0,
+                width * (0.7 + shift), height * 0.2, unit * 0.9
+            );
+            glow.addColorStop(0, hexToRgba(accent, 0.3));
+            glow.addColorStop(1, hexToRgba(accent, 0));
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = hexToRgba(accent, 0.16);
+            ctx.lineWidth = Math.max(1, unit * 0.003);
+            for (let ring = 0; ring < 3; ring += 1) {
+                ctx.beginPath();
+                ctx.arc(width * 0.82, height * 0.14, unit * (0.16 + ring * 0.1) + Math.sin(elapsed + ring) * unit * 0.01, 0, Math.PI * 2);
+                ctx.stroke();
+            }
         }
     }
 
-    function drawVideoHeader(ctx, width, height, spec) {
+    function drawCinematicLighting(ctx, width, height, spec, elapsed) {
+        const unit = Math.min(width, height);
+        const accent = accentColor(spec);
+        const sweep = (Math.sin(elapsed * 0.6) + 1) / 2;
+        const light = ctx.createLinearGradient(0, 0, width, height * 0.9);
+        light.addColorStop(0, hexToRgba(accent, 0));
+        light.addColorStop(0.35 + sweep * 0.25, hexToRgba(accent, 0.08));
+        light.addColorStop(1, hexToRgba(accent, 0));
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, width, height);
+
+        const vignette = ctx.createRadialGradient(width / 2, height * 0.48, unit * 0.25, width / 2, height * 0.48, unit * 0.95);
+        vignette.addColorStop(0, "rgba(0,0,0,0)");
+        vignette.addColorStop(1, "rgba(0,0,0,0.42)");
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawMotionGraphics(ctx, width, height, spec, elapsed) {
+        const unit = Math.min(width, height);
+        const accent = accentColor(spec);
+        ctx.save();
+        for (let dot = 0; dot < 16; dot += 1) {
+            const baseX = pseudo(dot * 5 + 2) * width;
+            const baseY = pseudo(dot * 5 + 4) * height;
+            const drift = Math.sin(elapsed * 0.8 + dot) * unit * 0.012;
+            const radius = unit * (0.0018 + pseudo(dot + 9) * 0.0032);
+            ctx.fillStyle = hexToRgba(accent, 0.12 + pseudo(dot + 21) * 0.18);
+            ctx.beginPath();
+            ctx.arc(baseX + drift, baseY - drift * 0.6, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawVideoHeader(ctx, width, height, spec, elapsed) {
         const department = spec.department;
         const unit = Math.min(width, height);
         const pad = unit * 0.055;
         const mark = unit * 0.075;
+        const pulse = 1 + Math.sin((elapsed || 0) * 2.4) * 0.035;
+        ctx.save();
+        ctx.translate(pad + mark / 2, pad + mark / 2);
+        ctx.scale(pulse, pulse);
+        ctx.translate(-(pad + mark / 2), -(pad + mark / 2));
         drawBrandMark(ctx, pad, pad, mark, spec);
+        ctx.restore();
 
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
@@ -1250,6 +1364,11 @@
         const y = height * 0.28 + (1 - enter) * unit * 0.04;
         const scale = 0.92 + enter * 0.08;
 
+        const photoZoom = 1 + 0.045 * clamp(elapsed / 3.2, 0, 1);
+        ctx.save();
+        ctx.translate(width / 2, y + size / 2);
+        ctx.scale(photoZoom, photoZoom);
+        ctx.translate(-width / 2, -(y + size / 2));
         ctx.save();
         ctx.beginPath();
         ctx.arc(width / 2, y + size / 2, (size / 2) * scale, 0, Math.PI * 2);
@@ -1260,6 +1379,7 @@
         ctx.stroke();
         ctx.clip();
         drawProduct(ctx, x + size * 0.12, y + size * 0.12, size * 0.76, size * 0.76, spec);
+        ctx.restore();
         ctx.restore();
 
         drawFitted(ctx, campaign.productName || "Your product", width / 2, y + size + unit * 0.11, {
@@ -1384,6 +1504,31 @@
         ctx.globalAlpha = 1;
     }
 
+    function cameraFor(spec, scene, elapsed, sceneLength, width, height) {
+        const mode = spec.cameraMode || "auto";
+        const move = mode === "auto" ? ((scene && scene.camera) || "push") : mode;
+        const unit = Math.min(width, height);
+        const progress = clamp(elapsed / Math.max(0.1, sceneLength), 0, 1);
+        const eased = easeOut(progress);
+        let scale = 1;
+        let x = 0;
+        let y = 0;
+
+        if (move === "push") {
+            scale = 1 + 0.065 * eased;
+        } else if (move === "pan") {
+            scale = 1.04;
+            x = (eased - 0.5) * unit * 0.045;
+        } else if (move === "drift") {
+            scale = 1.035;
+            y = (eased - 0.5) * unit * 0.035;
+        } else if (move === "pull") {
+            scale = 1.06 - 0.06 * eased;
+        }
+
+        return { move: move, scale: scale, x: x, y: y, progress: progress };
+    }
+
     function drawVideoFrame(ctx, spec, elapsed) {
         const format = spec.videoFormat || { width: 720, height: 1280 };
         const width = format.width;
@@ -1397,7 +1542,9 @@
         }) || scenes[scenes.length - 1];
 
         paintVideoBackground(ctx, width, height, spec, time);
-        drawVideoHeader(ctx, width, height, spec);
+        drawCinematicLighting(ctx, width, height, spec, time);
+        drawMotionGraphics(ctx, width, height, spec, time);
+        drawVideoHeader(ctx, width, height, spec, time);
 
         const local = time - scene.start;
         const sceneLength = Math.max(0.1, scene.end - scene.start);
@@ -1420,6 +1567,11 @@
         } else {
             ctx.globalAlpha = alpha;
         }
+
+        const camera = cameraFor(spec, scene, local, sceneLength, width, height);
+        ctx.translate(width / 2 + camera.x, height / 2 + camera.y);
+        ctx.scale(camera.scale, camera.scale);
+        ctx.translate(-width / 2, -height / 2);
 
         if (scene.index === 0) drawSceneOne(ctx, width, height, spec, scene, local, enter);
         else if (scene.index === 1) drawSceneTwo(ctx, width, height, spec, scene, local, enter);
@@ -1454,6 +1606,7 @@
         removeBackground: removeBackground,
         scenePlan: scenePlan,
         toSRT: toSRT,
+        cameraFor: cameraFor,
         drawVideoFrame: drawVideoFrame
     };
 })(typeof window !== "undefined" ? window : globalThis);

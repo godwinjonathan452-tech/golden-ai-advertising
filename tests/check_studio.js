@@ -27,7 +27,24 @@ function makeContext() {
             const factor = fontWeight === "bold" || fontWeight === "800" || fontWeight === "700" ? 0.58 : 0.52;
             return { width: String(text).length * fontSize * factor };
         },
-        fillText() {}
+        fillText() {},
+        fillRect() {},
+        beginPath() {},
+        moveTo() {},
+        lineTo() {},
+        quadraticCurveTo() {},
+        closePath() {},
+        fill() {},
+        stroke() {},
+        clip() {},
+        save() {},
+        restore() {},
+        translate() {},
+        scale() {},
+        drawImage() {},
+        arc() {},
+        createLinearGradient() { return { addColorStop() {} }; },
+        createRadialGradient() { return { addColorStop() {} }; }
     };
     Object.defineProperty(context, "font", {
         get() {
@@ -78,13 +95,14 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 
-for (const file of ["studio-data.js", "studio-copy.js", "studio-render.js"]) {
+for (const file of ["studio-data.js", "studio-copy.js", "studio-intel.js", "studio-render.js"]) {
     vm.runInContext(fs.readFileSync(path.join(site, file), "utf8"), sandbox, { filename: file });
 }
 
 const DATA = sandbox.GOLDEN_STUDIO_DATA;
 const COPY = sandbox.GOLDEN_STUDIO_COPY;
 const RENDER = sandbox.GOLDEN_STUDIO_RENDER;
+const INTEL = sandbox.GOLDEN_STUDIO_INTEL;
 const U = DATA.utils;
 
 const results = [];
@@ -307,6 +325,144 @@ check("Creative Director returns a full rule-based plan", () => {
     assert(result.ctas.length >= 3, "no calls to action");
     assert(result.alternatives.length >= 2, "no alternative campaigns");
     assert(result.productionNotes.some((note) => /background/i.test(note)), "no background advice");
+});
+
+check("video environment and camera data are complete", () => {
+    assert(DATA.videoEnvironments.length >= 5, `expected 5 environments, got ${DATA.videoEnvironments.length}`);
+    assert(DATA.cameraMoves.length >= 5, `expected 5 camera moves, got ${DATA.cameraMoves.length}`);
+    for (const environment of DATA.videoEnvironments) {
+        assert(environment.id && environment.label && environment.description, "environment is incomplete");
+    }
+    for (const camera of DATA.cameraMoves) {
+        assert(camera.id && camera.label && camera.description, "camera move is incomplete");
+    }
+});
+
+check("storyboard carries shot direction and camera movement", () => {
+    const campaign = COPY.generateCampaign(sampleInput);
+    for (const scene of campaign.storyboard) {
+        assert(scene.shot, `scene ${scene.title} has no shot`);
+        assert(["push", "pan", "drift", "hold", "pull"].includes(scene.camera), `scene ${scene.title} has bad camera`);
+    }
+});
+
+check("camera engine moves, pans, drifts, pulls and holds", () => {
+    const width = 720;
+    const height = 1280;
+    const scene = { camera: "push" };
+    const start = RENDER.cameraFor({ cameraMode: "auto" }, scene, 0, 4, width, height);
+    const end = RENDER.cameraFor({ cameraMode: "auto" }, scene, 4, 4, width, height);
+    assert(end.scale > start.scale, "push-in does not scale up");
+    const pan = RENDER.cameraFor({ cameraMode: "pan" }, scene, 4, 4, width, height);
+    assert(Math.abs(pan.x) > 0, "pan does not move horizontally");
+    const drift = RENDER.cameraFor({ cameraMode: "drift" }, scene, 4, 4, width, height);
+    assert(Math.abs(drift.y) > 0, "drift does not move vertically");
+    const pullStart = RENDER.cameraFor({ cameraMode: "pull" }, scene, 0, 4, width, height);
+    const pullEnd = RENDER.cameraFor({ cameraMode: "pull" }, scene, 4, 4, width, height);
+    assert(pullEnd.scale < pullStart.scale, "pull-back does not scale down");
+    const hold = RENDER.cameraFor({ cameraMode: "hold" }, scene, 2, 4, width, height);
+    assert(hold.scale === 1 && hold.x === 0 && hold.y === 0, "hold camera moved");
+});
+
+check("video frame renders every environment without throwing", () => {
+    const campaign = COPY.generateCampaign(sampleInput);
+    for (const environment of DATA.videoEnvironments) {
+        const spec = {
+            campaign,
+            department: DATA.departmentById("fashion"),
+            brand: { name: "G&D Creation", primary: "#e8b4b8" },
+            product: { name: "Golden Leather Tote", price: "NGN 25,000", contact: "+234 800 000 0000" },
+            videoFormat: DATA.videoFormats[0],
+            duration: 10,
+            transition: "slide",
+            environment: environment.id,
+            cameraMode: "auto",
+            captions: true,
+            scenes: RENDER.scenePlan({ campaign, duration: 10 })
+        };
+        const ctx = makeContext();
+        RENDER.drawVideoFrame(ctx, spec, 3.2);
+    }
+});
+
+check("product intelligence scores completeness and photo notes", () => {
+    const withPhoto = INTEL.productIntelligence(sampleInput, {
+        width: 1200,
+        height: 900,
+        orientation: "landscape",
+        brightness: 0.52,
+        contrast: 0.41,
+        uniformity: 0.2,
+        dominant: [{ hex: "#332211", share: 0.4 }]
+    });
+    assert(withPhoto.score === 100, `expected 100, got ${withPhoto.score}`);
+    assert(withPhoto.imageNotes.some((note) => /background/i.test(note)), "no background note");
+    const withoutPhoto = INTEL.productIntelligence({ departmentId: "food" }, null);
+    assert(withoutPhoto.score < 60, "empty product should score low");
+    assert(withoutPhoto.risks.length > 0, "empty product has no risks");
+});
+
+check("workforce brief contains seven specialist roles", () => {
+    const campaign = COPY.generateCampaign(sampleInput);
+    const analysis = COPY.analyseProduct(sampleInput, null);
+    const quality = INTEL.qualityJudge(sampleInput, campaign, { imageStats: null, formatId: "portrait", captions: true });
+    const roles = INTEL.workforceBrief(sampleInput, campaign, analysis, quality, INTEL.markets[0]);
+    assert(roles.length === 7, `expected 7 roles, got ${roles.length}`);
+    for (const role of roles) {
+        assert(role.title && role.output.length >= 2, `${role.id} is incomplete`);
+    }
+});
+
+check("quality judge rewards complete copy and blocks unsafe claims", () => {
+    const campaign = COPY.generateCampaign(sampleInput);
+    const good = INTEL.qualityJudge(sampleInput, campaign, {
+        imageStats: { brightness: 0.5, contrast: 0.4 },
+        formatId: "portrait",
+        captions: true
+    });
+    assert(good.score >= 95, `complete campaign scored ${good.score}`);
+    assert(good.verdict === "Ready for human review", `unexpected verdict ${good.verdict}`);
+    assert(good.blockers.length === 0, "complete campaign has blockers");
+
+    const riskyInput = Object.assign({}, sampleInput, { description: "Guaranteed results and 100% risk-free." });
+    const risky = COPY.generateCampaign(riskyInput);
+    const bad = INTEL.qualityJudge(riskyInput, risky, { imageStats: null, formatId: "portrait", captions: true });
+    assert(bad.verdict === "Needs work", `unsafe campaign verdict ${bad.verdict}`);
+    assert(bad.blockers.length > 0, "unsafe campaign has no blockers");
+});
+
+check("market, competitor, sales and coach engines work", () => {
+    const market = INTEL.globalIntelligence("food", "NG");
+    assert(market.market.code === "NG" && market.currency === "NGN", "market not resolved");
+    assert(market.channels.includes("WhatsApp"), "Nigeria channels incomplete");
+
+    const rival = INTEL.competitorIntelligence("The cheapest granola. 100% natural.", sampleInput);
+    assert(!rival.empty && rival.claims.some((item) => item.term === "100%"), "competitor claim not found");
+    assert(rival.gaps.length > 0, "no competitor gaps found");
+
+    const campaign = COPY.generateCampaign(sampleInput);
+    const sales = INTEL.salesReadiness(sampleInput, campaign);
+    assert(sales.readiness === 100, `complete funnel scored ${sales.readiness}`);
+    const funnel = INTEL.funnelCalculator({ impressions: 1000, clicks: 50, enquiries: 10, sales: 2 });
+    assert(Math.abs(funnel.ctr - 0.05) < 0.0001, "CTR is wrong");
+    assert(Math.abs(funnel.conversionRate - 0.2) < 0.0001, "sale rate is wrong");
+
+    const quality = INTEL.qualityJudge(sampleInput, campaign, { imageStats: null, formatId: "portrait", captions: true });
+    const coach = INTEL.advertisingCoach(sampleInput, campaign, quality, { imageStats: null });
+    assert(coach.length >= 1, "coach has no steps");
+});
+
+check("adaptation and marketplace drafts are honest and complete", () => {
+    const campaign = COPY.generateCampaign(sampleInput);
+    const plan = INTEL.adaptationPlan(campaign);
+    assert(plan.length === 4, `expected 4 formats, got ${plan.length}`);
+    for (const item of plan) {
+        assert(item.headline.length > 0 && item.headline.length <= 90, `${item.label} headline length ${item.headline.length}`);
+        assert(item.note, `${item.label} has no note`);
+    }
+    const draft = INTEL.marketplaceDraft(sampleInput, campaign);
+    assert(draft.status.includes("NOT SUBMITTED"), "marketplace draft is not labelled");
+    assert(draft.requirements.length >= 4, "marketplace requirements are incomplete");
 });
 
 check("no generated copy contains unresolved template markers", () => {

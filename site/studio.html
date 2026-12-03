@@ -23,6 +23,7 @@
       <a href="#studio-workspace">Create</a>
       <a href="#departments">Departments</a>
       <a href="#director">Director</a>
+      <a href="#intelligence">Intelligence</a>
       <a href="#video">Video</a>
       <a href="#voice">Voice</a>
       <a href="#plans">Plans</a>
@@ -368,6 +369,145 @@
       </div>
     </section>
 
+    <section class="section intelligence-section" id="intelligence" aria-labelledby="intelligence-title">
+      <div class="section-heading">
+        <p class="eyebrow">GOLDEN INTELLIGENCE</p>
+        <h2 id="intelligence-title">A workforce,<br><span class="gold">a memory and a judge.</span></h2>
+        <p>Seven rule-based roles review the product, market, competitor text and campaign, then hand you a quality gate, a sales-readiness check and the next useful action. No model is called and no customer data leaves the browser.</p>
+      </div>
+
+      <div class="intel-toolbar">
+        <button type="button" class="button button-primary" id="oneClickBtn">One-Click Campaign <span aria-hidden="true">✦</span></button>
+        <button type="button" class="button button-quiet" id="refreshIntelBtn">Refresh intelligence</button>
+        <label class="switch-row intel-switch" for="lowDataToggle">
+          <span>Low-Data Mode</span>
+          <input type="checkbox" id="lowDataToggle">
+        </label>
+        <p class="status" id="intelStatus" role="status" aria-live="polite">Generate a campaign to unlock the full review.</p>
+      </div>
+
+      <div class="intel-grid">
+        <article class="panel intel-card">
+          <h3>Product intelligence</h3>
+          <div id="productIntelResults">
+            <p class="notice">Product completeness, photo quality and the strongest selling point will appear here.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>AI Advertising Workforce</h3>
+          <p class="micro-note">Seven rule-based specialist roles. They are a structured review, not autonomous agents.</p>
+          <div class="workforce-grid" id="workforceGrid">
+            <p class="notice">Generate a campaign to brief the workforce.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>GOLDEN Brand Memory</h3>
+          <p class="micro-note">Save the brand name, tagline, colours and logo in this browser. Nothing is uploaded.</p>
+          <div class="button-row">
+            <button type="button" class="button button-quiet" id="saveBrandBtn">Remember brand</button>
+            <button type="button" class="button button-quiet" id="loadBrandBtn">Load brand</button>
+            <button type="button" class="text-button" id="clearBrandBtn">Forget brand</button>
+          </div>
+          <p class="status" id="brandMemoryStatus" role="status" aria-live="polite">No brand memory saved yet.</p>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Global Advertising Intelligence</h3>
+          <label for="marketSelect">Market</label>
+          <select id="marketSelect"></select>
+          <button type="button" class="button button-quiet" id="applyMarketBtn">Apply market language and currency</button>
+          <div id="marketResults">
+            <p class="notice">Choose a market to see channel, language and cultural notes.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Competitor Intelligence</h3>
+          <label for="competitorInput">Paste competitor headlines, claims or offers</label>
+          <textarea id="competitorInput" rows="4" maxlength="1200" placeholder="One competitor line per line, for example: &quot;The cheapest bag in Lagos.&quot;"></textarea>
+          <button type="button" class="button button-quiet" id="competitorBtn">Compare text</button>
+          <div id="competitorResults">
+            <p class="notice">This analyses text you paste. It does not browse the web or contact a competitor.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Ad Quality Judge</h3>
+          <button type="button" class="button button-primary" id="qualityBtn">Judge this advertisement</button>
+          <div id="qualityResults">
+            <p class="notice">The judge scores completeness, photo quality, claim safety and format fit.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Ad-to-Sales Intelligence</h3>
+          <div id="salesReadiness">
+            <p class="notice">The funnel readiness check appears after a campaign is generated.</p>
+          </div>
+          <div class="two-column funnel-inputs">
+            <div><label for="funnelImpressions">Impressions</label><input type="number" id="funnelImpressions" min="0" step="1" placeholder="0"></div>
+            <div><label for="funnelClicks">Clicks</label><input type="number" id="funnelClicks" min="0" step="1" placeholder="0"></div>
+            <div><label for="funnelEnquiries">Enquiries</label><input type="number" id="funnelEnquiries" min="0" step="1" placeholder="0"></div>
+            <div><label for="funnelSales">Sales</label><input type="number" id="funnelSales" min="0" step="1" placeholder="0"></div>
+          </div>
+          <button type="button" class="button button-quiet" id="funnelBtn">Calculate my funnel</button>
+          <div id="funnelResults">
+            <p class="micro-note">Enter real numbers from your own campaign. No benchmark or forecast is applied.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Product Protection</h3>
+          <div id="protectionResults">
+            <p class="notice">Claim, image-rights and price-accuracy checks appear here.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Advertising Coach</h3>
+          <div id="coachResults">
+            <p class="notice">The coach lists the next actions that will improve this advertisement.</p>
+          </div>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Campaign Learning Loop</h3>
+          <p class="micro-note">Rate the campaign. The next One-Click Campaign starts with the best-rated template on this device.</p>
+          <div class="rating-row" id="learningButtons" role="group" aria-label="Rate this campaign from one to five"></div>
+          <p class="status" id="learningSummary" role="status" aria-live="polite">No ratings yet.</p>
+          <button type="button" class="text-button" id="clearLearningBtn">Reset learning</button>
+        </article>
+
+        <article class="panel intel-card">
+          <h3>Advertising Marketplace</h3>
+          <div id="marketplaceResults">
+            <p class="notice">Marketplace listing, accounts, payments and moderation are not active. You can prepare a local draft only.</p>
+          </div>
+          <button type="button" class="button button-quiet" id="marketplaceDraftBtn" disabled>Prepare listing draft (.json)</button>
+        </article>
+      </div>
+
+      <div class="panel autopilot-panel">
+        <h3>One-Click Campaign and Campaign Autopilot</h3>
+        <p>Autopilot generates the campaign, poster, quality review, coach steps and a four-format adaptation sheet. Video rendering is optional because it takes real time.</p>
+        <label class="switch-row" for="autopilotVideo">
+          <span>Render the video during autopilot (adds about 12 seconds)</span>
+          <input type="checkbox" id="autopilotVideo">
+        </label>
+        <div class="button-row">
+          <button type="button" class="button button-primary" id="autopilotBtn">Run campaign autopilot <span aria-hidden="true">✦</span></button>
+          <button type="button" class="button button-quiet" id="adaptationBtn">Build adaptation sheet</button>
+          <button type="button" class="button button-quiet" id="downloadAdaptation" disabled>Download adaptation sheet (PNG)</button>
+        </div>
+        <p class="status" id="autopilotStatus" role="status" aria-live="polite">Ready.</p>
+        <ol class="autopilot-steps" id="autopilotSteps"></ol>
+        <div class="adaptation-grid" id="adaptationGrid"></div>
+        <canvas id="adaptationCanvas" width="1600" height="1200" aria-label="Four-format advertising adaptation sheet" role="img" hidden></canvas>
+      </div>
+    </section>
+
     <section class="section video-section" id="video" aria-labelledby="video-title">
       <div class="section-heading">
         <p class="eyebrow">VIDEO ADVERTISING</p>
@@ -392,6 +532,18 @@
             </div>
           </div>
 
+          <div class="two-column">
+            <div>
+              <label for="videoEnvironment">Cinematic environment</label>
+              <select id="videoEnvironment"></select>
+            </div>
+            <div>
+              <label for="cameraMove">Camera movement</label>
+              <select id="cameraMove"></select>
+            </div>
+          </div>
+          <p class="hint">Camera moves and lighting are rendered on canvas. They are not generated by an AI video model.</p>
+
           <label for="videoDuration">Duration: <output for="videoDuration" id="videoDurationValue">12</output> seconds</label>
           <input type="range" id="videoDuration" min="6" max="20" value="12" step="1">
 
@@ -410,6 +562,9 @@
 
           <label for="musicVolume">Music volume: <output for="musicVolume" id="musicVolumeValue">35</output>%</label>
           <input type="range" id="musicVolume" min="0" max="100" value="35" step="1">
+
+          <label for="sfxVolume">Sound-effect volume: <output for="sfxVolume" id="sfxVolumeValue">60</output>%</label>
+          <input type="range" id="sfxVolume" min="0" max="100" value="60" step="1">
 
           <p class="hint">The generated bed is a simple synthesised tone bed, free of licensing. Upload your own music in the Voice &amp; Audio section for a professional track.</p>
 
@@ -439,6 +594,11 @@
             <li>Multi-scene canvas animation</li>
             <li>Vertical, square and horizontal formats</li>
             <li>Slide, fade and zoom transitions</li>
+            <li>Per-scene camera moves and shot direction</li>
+            <li>Five cinematic environments with animated lighting</li>
+            <li>Animated brand mark, particles and kinetic text</li>
+            <li>Same product photo and brand mark across every scene</li>
+            <li>Separate music and sound-effect volume controls</li>
             <li>Burned-in captions and SRT export</li>
             <li>Generated music bed and transition effects</li>
             <li>WebM download with an audio track</li>
@@ -553,6 +713,7 @@
 
   <script src="studio-data.js"></script>
   <script src="studio-copy.js"></script>
+  <script src="studio-intel.js"></script>
   <script src="studio-render.js"></script>
   <script src="studio-app.js"></script>
 </body>

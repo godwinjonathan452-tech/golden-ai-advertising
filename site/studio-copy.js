@@ -116,6 +116,8 @@
         const storyboard = [
             {
                 title: "Opening",
+                shot: "Wide establishing",
+                camera: "push",
                 visual: "Brand mark and headline animate into a clean brand-coloured frame.",
                 onScreen: headline,
                 caption: headline,
@@ -123,6 +125,8 @@
             },
             {
                 title: "Product reveal",
+                shot: "Medium product",
+                camera: "pan",
                 visual: "The product photo scales into a spotlight card with a soft glow.",
                 onScreen: context.productName,
                 caption: context.productName + " — " + benefit + ".",
@@ -130,6 +134,8 @@
             },
             {
                 title: "Benefit",
+                shot: "Close-up detail",
+                camera: "drift",
                 visual: "A close detail of the product while the main benefit is stated.",
                 onScreen: U.capitalise(benefit),
                 caption: U.ensureStop(proof),
@@ -137,6 +143,8 @@
             },
             {
                 title: "Offer",
+                shot: "Medium offer",
+                camera: "hold",
                 visual: "Price or availability badge animates in beside the product.",
                 onScreen: context.price || "Available now",
                 caption: context.price ? "Available at " + context.price + "." : "Available now.",
@@ -144,6 +152,8 @@
             },
             {
                 title: "Call to action",
+                shot: "Wide call to action",
+                camera: "pull",
                 visual: "Contact details and call to action fill the frame.",
                 onScreen: cta,
                 caption: cta + (context.contact ? " · " + context.contact : ""),

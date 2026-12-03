@@ -494,6 +494,23 @@
         { id: "horizontal", label: "Horizontal 16:9", width: 1280, height: 720, use: "YouTube, website, presentations" }
     ];
 
+    const VIDEO_ENVIRONMENTS = [
+        { id: "studio", label: "Clean studio", description: "Soft light, brand colour and a clean product stage." },
+        { id: "sunset", label: "Golden sunset", description: "Warm light, long shadows and a premium glow." },
+        { id: "night", label: "Night city", description: "Deep contrast, cool highlights and small light points." },
+        { id: "editorial", label: "Editorial set", description: "Neutral set, strong geometry and magazine restraint." },
+        { id: "luxury", label: "Luxury atelier", description: "Dark stage, restrained gold light and generous space." }
+    ];
+
+    const CAMERA_MOVES = [
+        { id: "auto", label: "Auto per scene", description: "Uses the shot direction planned for each scene." },
+        { id: "push", label: "Slow push in", description: "Moves closer to the product for emphasis." },
+        { id: "pan", label: "Side pan", description: "Slides across the frame to reveal detail." },
+        { id: "drift", label: "Vertical drift", description: "A slow rise or fall for a cinematic feel." },
+        { id: "pull", label: "Pull back", description: "Starts close and reveals the full frame." },
+        { id: "hold", label: "Locked camera", description: "No camera movement; the text and product do the work." }
+    ];
+
     const TEMPLATES = [
         {
             id: "spotlight",
@@ -607,6 +624,8 @@
         { code: "GHS", name: "Ghanaian cedi", locale: "en-GH" },
         { code: "ZAR", name: "South African rand", locale: "en-ZA" },
         { code: "INR", name: "Indian rupee", locale: "en-IN" },
+        { code: "BRL", name: "Brazilian real", locale: "pt-BR" },
+        { code: "JPY", name: "Japanese yen", locale: "ja-JP" },
         { code: "CAD", name: "Canadian dollar", locale: "en-CA" },
         { code: "AUD", name: "Australian dollar", locale: "en-AU" },
         { code: "AED", name: "UAE dirham", locale: "ar-AE" }
@@ -616,6 +635,7 @@
         { code: "en-US", name: "English (United States)" },
         { code: "en-GB", name: "English (United Kingdom)" },
         { code: "en-NG", name: "English (Nigeria)" },
+        { code: "en-ZA", name: "English (South Africa)" },
         { code: "fr-FR", name: "French" },
         { code: "es-ES", name: "Spanish" },
         { code: "pt-BR", name: "Portuguese (Brazil)" },
@@ -780,6 +800,8 @@
         departments: DEPARTMENTS,
         formats: FORMATS,
         videoFormats: VIDEO_FORMATS,
+        videoEnvironments: VIDEO_ENVIRONMENTS,
+        cameraMoves: CAMERA_MOVES,
         templates: TEMPLATES,
         plans: PLANS,
         currencies: CURRENCIES,

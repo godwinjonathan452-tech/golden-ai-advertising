@@ -12,9 +12,13 @@
     const DATA = window.GOLDEN_STUDIO_DATA;
     const COPY = window.GOLDEN_STUDIO_COPY;
     const RENDER = window.GOLDEN_STUDIO_RENDER;
+    const INTEL = window.GOLDEN_STUDIO_INTEL;
     const U = DATA.utils;
 
     const DRAFT_KEY = "goldenStudioDraftV1";
+    const BRAND_KEY = "goldenStudioBrandV1";
+    const LEARNING_KEY = "goldenStudioLearningV1";
+    const LOW_DATA_KEY = "goldenStudioLowDataV1";
     const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
     const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 
@@ -41,7 +45,13 @@
         videoBlob: null,
         videoUrl: "",
         voices: [],
-        busy: false
+        busy: false,
+        marketCode: "GLOBAL",
+        lastAnalysis: null,
+        lastQuality: null,
+        learning: [],
+        adaptationUrl: "",
+        lowData: false
     };
 
     function el(tag, className, text) {
@@ -62,6 +72,599 @@
         if (!button) return;
         button.classList.toggle("is-busy", busy);
         button.disabled = busy;
+    }
+
+    function getImageStats() {
+        if (!state.imageSource) return null;
+        try {
+            return RENDER.analyseImage(state.imageSource);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function setIntelStatus(message, statusState) {
+        setStatus(els.intelStatus, message, statusState);
+    }
+
+    function percent(value) {
+        return (Number(value || 0) * 100).toFixed(1) + "%";
+    }
+
+    function renderIntelList(node, items, emptyText) {
+        const list = el("ul", "intel-list");
+        (items && items.length ? items : [emptyText || "Nothing to report."]).forEach(function (item) {
+            list.appendChild(el("li", "", item));
+        });
+        node.appendChild(list);
+    }
+
+    function renderProductIntel(result) {
+        const node = els.productIntelResults;
+        if (!node) return;
+        node.textContent = "";
+        const row = el("div", "score-row");
+        row.appendChild(el("span", "score-value", String(result.score)));
+        const verdict = el("div");
+        verdict.appendChild(el("p", "score-verdict", result.summary));
+        verdict.appendChild(el("p", "micro-note", "Completeness and photo review only."));
+        row.appendChild(verdict);
+        node.appendChild(row);
+        const bar = el("div", "score-bar");
+        const fill = el("span");
+        fill.style.width = result.score + "%";
+        bar.appendChild(fill);
+        node.appendChild(bar);
+        if (result.risks.length) {
+            node.appendChild(el("p", "micro-note", "Missing: " + result.risks.join(" ")));
+        }
+        renderIntelList(node, result.imageNotes, "No photo notes.");
+    }
+
+    function renderWorkforce(roles) {
+        const node = els.workforceGrid;
+        if (!node) return;
+        node.textContent = "";
+        roles.forEach(function (role) {
+            const card = el("article", "workforce-card");
+            card.appendChild(el("h4", "", role.title));
+            card.appendChild(el("span", "role-focus", role.focus));
+            const list = el("ul");
+            role.output.forEach(function (line) {
+                list.appendChild(el("li", "", line));
+            });
+            card.appendChild(list);
+            node.appendChild(card);
+        });
+    }
+
+    function renderQuality(result) {
+        const node = els.qualityResults;
+        if (!node) return;
+        state.lastQuality = result;
+        node.textContent = "";
+        const row = el("div", "score-row");
+        row.appendChild(el("span", "score-value", String(result.score)));
+        const verdict = el("div");
+        verdict.appendChild(el("p", "score-verdict", result.verdict));
+        verdict.appendChild(el("p", "micro-note", result.blockers.length ? result.blockers.length + " blocker(s)." : "No automatic blockers."));
+        row.appendChild(verdict);
+        node.appendChild(row);
+        const bar = el("div", "score-bar");
+        const fill = el("span");
+        fill.style.width = result.score + "%";
+        bar.appendChild(fill);
+        node.appendChild(bar);
+        const list = el("ul", "quality-list");
+        result.checks.forEach(function (check) {
+            const item = el("li", "quality-item " + check.status);
+            item.appendChild(el("span", "quality-badge", check.status));
+            const detail = el("span");
+            detail.appendChild(el("strong", "", check.label + ": "));
+            detail.appendChild(document.createTextNode(check.detail));
+            item.appendChild(detail);
+            list.appendChild(item);
+        });
+        node.appendChild(list);
+        node.appendChild(el("p", "micro-note", result.note));
+    }
+
+    function renderSales(result) {
+        const node = els.salesReadiness;
+        if (!node) return;
+        node.textContent = "";
+        const row = el("div", "score-row");
+        row.appendChild(el("span", "score-value", result.readiness + "%"));
+        const verdict = el("div");
+        verdict.appendChild(el("p", "score-verdict", "Funnel readiness"));
+        verdict.appendChild(el("p", "micro-note", result.note));
+        row.appendChild(verdict);
+        node.appendChild(row);
+        const bar = el("div", "score-bar");
+        const fill = el("span");
+        fill.style.width = result.readiness + "%";
+        bar.appendChild(fill);
+        node.appendChild(bar);
+        const list = el("ul", "quality-list");
+        result.stages.forEach(function (stage) {
+            const item = el("li", "quality-item " + stage.status);
+            item.appendChild(el("span", "quality-badge", stage.status));
+            const detail = el("span");
+            detail.appendChild(el("strong", "", stage.stage + ": "));
+            detail.appendChild(document.createTextNode(stage.detail));
+            item.appendChild(detail);
+            list.appendChild(item);
+        });
+        node.appendChild(list);
+    }
+
+    function renderCoach(steps) {
+        const node = els.coachResults;
+        if (!node) return;
+        node.textContent = "";
+        const list = el("ul", "quality-list");
+        steps.forEach(function (step) {
+            const item = el("li", "quality-item " + (step.priority === "Now" ? "fail" : "warn"));
+            item.appendChild(el("span", "quality-badge", step.priority));
+            const detail = el("span");
+            detail.appendChild(el("strong", "", step.title + ": "));
+            detail.appendChild(document.createTextNode(step.detail));
+            item.appendChild(detail);
+            list.appendChild(item);
+        });
+        node.appendChild(list);
+    }
+
+    function renderProtection(input, campaign) {
+        const node = els.protectionResults;
+        if (!node) return;
+        const claims = campaign.claimWarnings || [];
+        const hasTestimonial = /testimonial|reviewed|review|rated/i.test(input.description || "");
+        const items = [
+            {
+                status: claims.length ? "fail" : "pass",
+                label: "Claims",
+                detail: claims.length
+                    ? claims.map(function (item) { return item.term; }).join(", ") + " must be removed or qualified."
+                    : "No absolute claim patterns found."
+            },
+            {
+                status: "warn",
+                label: "Image rights",
+                detail: state.imageSource
+                    ? "Confirm you have the right to use the product photo and any people shown."
+                    : "No product photo supplied, so product accuracy cannot be checked."
+            },
+            {
+                status: "warn",
+                label: "Price accuracy",
+                detail: input.price
+                    ? "Check the price, currency and availability immediately before publishing."
+                    : "No price stated; make sure the offer is still clear."
+            },
+            {
+                status: hasTestimonial ? "warn" : "pass",
+                label: "Testimonials",
+                detail: hasTestimonial
+                    ? "Confirm written permission and keep the exact wording."
+                    : "No testimonial language detected."
+            },
+            {
+                status: state.brandLogo ? "warn" : "pass",
+                label: "Logo rights",
+                detail: state.brandLogo
+                    ? "Confirm the logo is yours or licensed for this use."
+                    : "No logo uploaded."
+            },
+            {
+                status: "pass",
+                label: "Department guidance",
+                detail: (campaign.compliance || []).join(" ")
+            }
+        ];
+        node.textContent = "";
+        const list = el("ul", "quality-list");
+        items.forEach(function (item) {
+            const row = el("li", "quality-item " + item.status);
+            row.appendChild(el("span", "quality-badge", item.status));
+            const detail = el("span");
+            detail.appendChild(el("strong", "", item.label + ": "));
+            detail.appendChild(document.createTextNode(item.detail));
+            row.appendChild(detail);
+            list.appendChild(row);
+        });
+        node.appendChild(list);
+    }
+
+    function renderGlobal() {
+        const node = els.marketResults;
+        if (!node) return;
+        const result = INTEL.globalIntelligence(state.departmentId, els.marketSelect.value);
+        state.marketCode = result.market.code;
+        node.textContent = "";
+        node.appendChild(el("h4", "", result.market.name + " · " + result.department));
+        node.appendChild(el("p", "micro-note", "Language " + result.language + " · Currency " + result.currency + " · " + result.channels.join(", ")));
+        renderIntelList(node, result.notes.concat(result.adjustments), "No market notes.");
+        node.appendChild(el("p", "micro-note", result.formatAdvice));
+        const compliance = el("ul", "intel-list");
+        result.compliance.forEach(function (note) {
+            compliance.appendChild(el("li", "", note));
+        });
+        node.appendChild(compliance);
+    }
+
+    function renderCompetitor() {
+        const node = els.competitorResults;
+        if (!node) return;
+        const result = INTEL.competitorIntelligence(els.competitorInput.value, readInputs());
+        node.textContent = "";
+        if (result.empty) {
+            node.appendChild(el("p", "notice", result.summary));
+            return;
+        }
+        node.appendChild(el("p", "score-verdict", result.summary));
+        if (result.claims.length) {
+            node.appendChild(el("p", "micro-note", "Absolute claims in the competitor text: " + result.claims.map(function (item) { return item.term; }).join(", ") + "."));
+        }
+        if (result.gaps.length) {
+            node.appendChild(el("p", "micro-note", "Benefit gaps you can own: " + result.gaps.join("; ") + "."));
+        }
+        renderIntelList(node, result.recommendations, "No recommendations.");
+    }
+
+    function renderMarketplace() {
+        const node = els.marketplaceResults;
+        if (!node) return;
+        const draft = INTEL.marketplaceDraft(readInputs(), currentCampaign());
+        node.textContent = "";
+        node.appendChild(el("p", "badge-label", draft.status));
+        node.appendChild(el("p", "score-verdict", draft.listing.title + " · " + draft.listing.brand));
+        node.appendChild(el("p", "micro-note", draft.note));
+        renderIntelList(node, draft.requirements, "No requirements listed.");
+        if (els.marketplaceDraftBtn) {
+            els.marketplaceDraftBtn.disabled = !els.productName.value.trim();
+        }
+    }
+
+    function renderFunnel(result) {
+        const node = els.funnelResults;
+        if (!node) return;
+        node.textContent = "";
+        node.appendChild(el("p", "score-verdict", "Click-through " + percent(result.ctr) + " · Enquiry rate " + percent(result.enquiryRate) + " · Sale rate " + percent(result.conversionRate) + "."));
+        node.appendChild(el("p", "micro-note", result.note));
+    }
+
+    function refreshIntel() {
+        if (!els.productIntelResults) return;
+        if (!els.productName.value.trim()) {
+            setIntelStatus("Add a product name to unlock the review.", "warn");
+            return;
+        }
+        const input = readInputs();
+        const stats = getImageStats();
+        const campaign = currentCampaign();
+        const analysis = COPY.analyseProduct(input, stats);
+        state.lastAnalysis = analysis;
+        const product = INTEL.productIntelligence(input, stats);
+        const quality = INTEL.qualityJudge(input, campaign, {
+            imageStats: stats,
+            formatId: state.formatId,
+            captions: els.captionsToggle.checked
+        });
+        renderProductIntel(product);
+        renderQuality(quality);
+        renderSales(INTEL.salesReadiness(input, campaign));
+        renderCoach(INTEL.advertisingCoach(input, campaign, quality, analysis));
+        renderWorkforce(INTEL.workforceBrief(input, campaign, analysis, quality, INTEL.marketByCode(els.marketSelect.value)));
+        renderProtection(input, campaign);
+        renderGlobal();
+        renderMarketplace();
+        setIntelStatus("Intelligence refreshed. Rule-based review only; human approval still required.", "ok");
+    }
+
+    function preferredTemplate() {
+        const scores = {};
+        state.learning.forEach(function (entry) {
+            if (!entry.templateId) return;
+            if (!scores[entry.templateId]) scores[entry.templateId] = { total: 0, count: 0 };
+            scores[entry.templateId].total += Number(entry.rating) || 0;
+            scores[entry.templateId].count += 1;
+        });
+        let best = "";
+        let bestScore = 0;
+        Object.keys(scores).forEach(function (id) {
+            const average = scores[id].total / scores[id].count;
+            if (average > bestScore) {
+                bestScore = average;
+                best = id;
+            }
+        });
+        return best;
+    }
+
+    function saveLearning() {
+        try {
+            localStorage.setItem(LEARNING_KEY, JSON.stringify(state.learning.slice(-40)));
+        } catch (error) {
+            /* storage may be blocked */
+        }
+    }
+
+    function renderLearning() {
+        const node = els.learningButtons;
+        if (!node) return;
+        node.textContent = "";
+        [1, 2, 3, 4, 5].forEach(function (rating) {
+            const button = el("button", "rating-button", String(rating));
+            button.type = "button";
+            button.setAttribute("aria-label", "Rate this campaign " + rating + " out of 5");
+            button.addEventListener("click", function () {
+                if (!state.campaign) generate(false);
+                state.learning.push({
+                    rating: rating,
+                    templateId: state.templateId,
+                    departmentId: state.departmentId,
+                    cta: state.campaign ? state.campaign.cta : "",
+                    at: new Date().toISOString()
+                });
+                saveLearning();
+                renderLearning();
+                setStatus(els.learningSummary, "Rated " + rating + "/5. The next One-Click Campaign will prefer the best-rated template.", "ok");
+            });
+            node.appendChild(button);
+        });
+        if (!state.learning.length) {
+            els.learningSummary.textContent = "No ratings yet.";
+            return;
+        }
+        const average = state.learning.reduce(function (total, entry) { return total + (Number(entry.rating) || 0); }, 0) / state.learning.length;
+        const best = preferredTemplate();
+        els.learningSummary.textContent = state.learning.length + " rating(s) · average " + average.toFixed(1) + "/5" + (best ? " · preferred template: " + best : "") + ".";
+    }
+
+    function clearLearning() {
+        state.learning = [];
+        try { localStorage.removeItem(LEARNING_KEY); } catch (error) { /* ignore */ }
+        renderLearning();
+        setStatus(els.learningSummary, "Learning reset on this device.", "ok");
+    }
+
+    function logoDataUrl() {
+        if (!state.brandLogo) return "";
+        try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(state.brandLogo, 0, 0, 180, 180);
+            const data = canvas.toDataURL("image/png");
+            return data.length <= 180000 ? data : "";
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function saveBrandMemory() {
+        const payload = {
+            name: els.brandName.value.trim(),
+            tagline: els.brandTagline.value.trim(),
+            primary: els.brandPrimary.value,
+            accent: els.brandAccent.value,
+            audience: els.productAudience.value.trim(),
+            logo: logoDataUrl(),
+            savedAt: new Date().toISOString()
+        };
+        try {
+            localStorage.setItem(BRAND_KEY, JSON.stringify(payload));
+            setStatus(els.brandMemoryStatus, "Brand remembered on this device." + (state.brandLogo && !payload.logo ? " The logo was too large to store." : ""), "ok");
+        } catch (error) {
+            setStatus(els.brandMemoryStatus, "This browser blocked local storage, so the brand could not be saved.", "warn");
+        }
+    }
+
+    function loadBrandMemory() {
+        try {
+            const raw = localStorage.getItem(BRAND_KEY);
+            if (!raw) {
+                setStatus(els.brandMemoryStatus, "No brand memory found in this browser.", "warn");
+                return;
+            }
+            const brand = JSON.parse(raw);
+            if (brand.name) els.brandName.value = brand.name;
+            if (brand.tagline) els.brandTagline.value = brand.tagline;
+            if (brand.primary) els.brandPrimary.value = brand.primary;
+            if (brand.accent) els.brandAccent.value = brand.accent;
+            if (brand.audience) els.productAudience.value = brand.audience;
+            if (brand.logo) {
+                const image = new Image();
+                image.onload = function () {
+                    state.brandLogo = image;
+                    schedulePreview();
+                };
+                image.src = brand.logo;
+            }
+            state.colorsTouched = true;
+            schedulePreview();
+            setStatus(els.brandMemoryStatus, "Brand loaded from this device.", "ok");
+        } catch (error) {
+            setStatus(els.brandMemoryStatus, "The saved brand could not be read.", "error");
+        }
+    }
+
+    function clearBrandMemory() {
+        try { localStorage.removeItem(BRAND_KEY); } catch (error) { /* ignore */ }
+        setStatus(els.brandMemoryStatus, "Brand memory deleted from this browser.", "ok");
+    }
+
+    function applyLowData() {
+        state.lowData = Boolean(els.lowDataToggle.checked);
+        document.body.classList.toggle("low-data", state.lowData);
+        try {
+            localStorage.setItem(LOW_DATA_KEY, state.lowData ? "1" : "0");
+        } catch (error) {
+            /* storage may be blocked */
+        }
+        setIntelStatus(state.lowData
+            ? "Low-Data Mode on. Poster updates are slower and the video preview is paused; downloads are unchanged."
+            : "Low-Data Mode off. Live previews are active.", state.lowData ? "warn" : "ok");
+        updateVideoMeta();
+    }
+
+    function applyMarket() {
+        const result = INTEL.globalIntelligence(state.departmentId, els.marketSelect.value);
+        const currencyOption = Array.prototype.find.call(els.currencySelect.options, function (option) {
+            return option.value === result.currency;
+        });
+        if (currencyOption) els.currencySelect.value = result.currency;
+        const languageOption = Array.prototype.find.call(els.voiceLanguage.options, function (option) {
+            return option.value === result.language;
+        });
+        if (languageOption) {
+            els.voiceLanguage.value = result.language;
+            populateVoices();
+        }
+        schedulePreview();
+        renderPreview();
+        renderGlobal();
+        setIntelStatus("Market applied: " + result.market.name + " · " + result.currency + " · " + result.language + ".", "ok");
+    }
+
+    function buildAdaptationSheet() {
+        if (!els.adaptationCanvas) return false;
+        const campaign = state.campaign || currentCampaign();
+        if (!els.productName.value.trim()) {
+            setStatus(els.autopilotStatus, "Add a product name before building the adaptation sheet.", "error");
+            return false;
+        }
+        const sheet = els.adaptationCanvas;
+        const width = 1600;
+        const height = 1200;
+        sheet.width = width;
+        sheet.height = height;
+        const ctx = sheet.getContext("2d");
+        if (!ctx) return false;
+        ctx.fillStyle = "#0d0d11";
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "#f6f3ec";
+        ctx.font = "800 36px Manrope, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("GOLDEN SMART ADAPTATION", 30, 50);
+        ctx.fillStyle = "#b8b4ac";
+        ctx.font = "500 16px Manrope, Arial, sans-serif";
+        ctx.fillText("One campaign · four formats · " + campaign.productName, 30, 78);
+
+        const cells = [
+            { x: 30, y: 100 },
+            { x: 810, y: 100 },
+            { x: 30, y: 620 },
+            { x: 810, y: 620 }
+        ];
+        const cellWidth = 760;
+        const cellHeight = 500;
+        DATA.formats.forEach(function (format, index) {
+            const cell = cells[index];
+            const off = document.createElement("canvas");
+            off.width = format.width;
+            off.height = format.height;
+            try {
+                RENDER.renderPoster(off, buildSpec(format));
+            } catch (error) {
+                return;
+            }
+            ctx.fillStyle = "#14141a";
+            RENDER.roundRectPath(ctx, cell.x, cell.y, cellWidth, cellHeight, 14);
+            ctx.fill();
+            ctx.fillStyle = "#e7bd65";
+            ctx.font = "700 18px Manrope, Arial, sans-serif";
+            ctx.fillText(format.label + " · " + format.ratio, cell.x + 14, cell.y + 28);
+            const availableWidth = cellWidth - 28;
+            const availableHeight = cellHeight - 52;
+            const scale = Math.min(availableWidth / format.width, availableHeight / format.height);
+            const drawWidth = format.width * scale;
+            const drawHeight = format.height * scale;
+            const drawX = cell.x + (cellWidth - drawWidth) / 2;
+            const drawY = cell.y + 42 + (availableHeight - drawHeight) / 2;
+            ctx.drawImage(off, drawX, drawY, drawWidth, drawHeight);
+        });
+
+        els.adaptationCanvas.hidden = false;
+        els.downloadAdaptation.disabled = false;
+        els.adaptationGrid.textContent = "";
+        INTEL.adaptationPlan(campaign).forEach(function (item) {
+            const card = el("article", "adaptation-card");
+            card.appendChild(el("h4", "", item.label + " · " + item.ratio));
+            card.appendChild(el("p", "adapt-headline", item.headline));
+            card.appendChild(el("p", "", "CTA: " + item.cta));
+            card.appendChild(el("p", "", item.note));
+            els.adaptationGrid.appendChild(card);
+        });
+        return true;
+    }
+
+    function downloadAdaptationSheet() {
+        if (!els.adaptationCanvas || els.downloadAdaptation.disabled) return;
+        els.adaptationCanvas.toBlob(function (blob) {
+            if (!blob) {
+                setStatus(els.autopilotStatus, "The adaptation sheet could not be exported.", "error");
+                return;
+            }
+            downloadBlob(blob, fileBase() + "-adaptation-sheet.png");
+            setStatus(els.autopilotStatus, "Adaptation sheet downloaded.", "ok");
+        }, "image/png");
+    }
+
+    function renderAutopilotSteps(steps) {
+        if (!els.autopilotSteps) return;
+        els.autopilotSteps.textContent = "";
+        steps.forEach(function (step) {
+            els.autopilotSteps.appendChild(el("li", "", step));
+        });
+    }
+
+    function oneClick(scroll) {
+        if (!els.productName.value.trim()) {
+            setStatus(els.studioStatus, "Add a product or business name before running One-Click Campaign.", "error");
+            els.productName.focus();
+            return false;
+        }
+        const preferred = preferredTemplate();
+        if (preferred) {
+            state.templateId = preferred;
+            els.templateSelect.value = preferred;
+        }
+        state.variation = 0;
+        if (!generate(false)) return false;
+        refreshIntel();
+        setStatus(els.studioStatus, "One-Click Campaign ready. Review the quality gate and claim warnings before publishing.", "ok");
+        if (scroll) els.output.scrollIntoView({ behavior: "smooth", block: "start" });
+        return true;
+    }
+
+    function runAutopilot() {
+        if (!els.productName.value.trim()) {
+            setStatus(els.autopilotStatus, "Add a product name in the workspace first.", "error");
+            return;
+        }
+        const steps = [];
+        setStatus(els.autopilotStatus, "Autopilot is preparing the campaign…", "warn");
+        if (!oneClick(false)) {
+            setStatus(els.autopilotStatus, "Autopilot stopped because the campaign could not be generated.", "error");
+            return;
+        }
+        steps.push("Campaign copy and poster generated.");
+        steps.push("Quality Judge: " + (state.lastQuality ? state.lastQuality.score + "/100 — " + state.lastQuality.verdict : "not available") + ".");
+        steps.push("Coach: " + (els.coachResults ? els.coachResults.querySelectorAll("li").length : 0) + " action(s) listed.");
+        if (buildAdaptationSheet()) steps.push("Four-format adaptation sheet built.");
+        updateSubtitleText();
+        steps.push("Subtitle file prepared from the scene timings.");
+        renderAutopilotSteps(steps);
+        if (els.autopilotVideo.checked) {
+            steps.push("Video render started below. It takes real time and uses the browser recorder.");
+            renderAutopilotSteps(steps);
+            createVideo();
+        }
+        setStatus(els.autopilotStatus, "Autopilot finished the fast package. Review every output before publishing.", "ok");
+        els.autopilotSteps.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function readInputs() {
@@ -129,6 +732,8 @@
             format: videoFormat,
             duration: Number(els.videoDuration.value),
             transition: els.videoTransition.value,
+            environment: els.videoEnvironment.value,
+            cameraMode: els.cameraMove.value,
             captions: els.captionsToggle.checked,
             department: DATA.departmentById(state.departmentId),
             campaign: campaign,
@@ -235,6 +840,7 @@
         }
         schedulePreview();
         updateSubtitleText();
+        if (els.marketResults) renderGlobal();
         if (scroll) {
             els.workspace.scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -294,6 +900,27 @@
             els.videoFormat.appendChild(option);
         });
 
+        DATA.videoEnvironments.forEach(function (environment) {
+            const option = document.createElement("option");
+            option.value = environment.id;
+            option.textContent = environment.label + " — " + environment.description;
+            els.videoEnvironment.appendChild(option);
+        });
+
+        DATA.cameraMoves.forEach(function (camera) {
+            const option = document.createElement("option");
+            option.value = camera.id;
+            option.textContent = camera.label + " — " + camera.description;
+            els.cameraMove.appendChild(option);
+        });
+
+        INTEL.markets.forEach(function (market) {
+            const option = document.createElement("option");
+            option.value = market.code;
+            option.textContent = market.name;
+            els.marketSelect.appendChild(option);
+        });
+
         DATA.languages.forEach(function (language) {
             const option = document.createElement("option");
             option.value = language.code;
@@ -306,6 +933,9 @@
         els.currencySelect.value = "NGN";
         els.planCurrency.value = "NGN";
         els.videoFormat.value = "vertical";
+        els.videoEnvironment.value = "studio";
+        els.cameraMove.value = "auto";
+        els.marketSelect.value = state.marketCode;
         els.voiceLanguage.value = "en-US";
     }
 
@@ -317,6 +947,7 @@
         els.productScaleValue.textContent = els.productScale.value + "%";
         els.videoDurationValue.textContent = els.videoDuration.value;
         els.musicVolumeValue.textContent = els.musicVolume.value;
+        els.sfxVolumeValue.textContent = els.sfxVolume.value;
         els.voiceRateValue.textContent = Number(els.voiceRate.value).toFixed(2) + "×";
         els.voicePitchValue.textContent = Number(els.voicePitch.value).toFixed(2);
         els.voiceVolumeValue.textContent = Math.round(Number(els.voiceVolume.value) * 100) + "%";
@@ -324,7 +955,7 @@
 
     function updateDownloadState() {
         const hasName = els.productName.value.trim().length > 0;
-        ["downloadPoster", "downloadCopy", "downloadJson", "downloadSrt", "createVideoBtn", "analyseBtn"].forEach(function (id) {
+        ["downloadPoster", "downloadCopy", "downloadJson", "downloadSrt", "createVideoBtn", "analyseBtn", "marketplaceDraftBtn"].forEach(function (id) {
             if (els[id]) els[id].disabled = !hasName;
         });
         if (!state.videoBlob && els.downloadVideo) els.downloadVideo.disabled = true;
@@ -344,7 +975,7 @@
         campaign.storyboard.forEach(function (scene) {
             const item = el("li");
             item.appendChild(el("b", "", scene.title));
-            item.appendChild(document.createTextNode(scene.visual + " On screen: " + scene.onScreen));
+            item.appendChild(document.createTextNode((scene.shot ? scene.shot + " · " : "") + scene.visual + " On screen: " + scene.onScreen));
             els.outputStoryboard.appendChild(item);
         });
 
@@ -380,6 +1011,7 @@
         renderVariations();
         updateSubtitleText();
         updateDownloadState();
+        refreshIntel();
         if (showStatus !== false) {
             const warning = state.campaign.claimWarnings.length
                 ? " Review the claim warnings before publishing."
@@ -433,6 +1065,7 @@
                 els.templateSelect.value = variation.templateId;
                 fillOutput(variation.campaign);
                 renderPreview();
+                refreshIntel();
                 Array.prototype.forEach.call(els.variationsGrid.children, function (node) {
                     node.classList.toggle("is-active", node === card);
                 });
@@ -792,6 +1425,7 @@
         els.productPhoto.value = "";
         updatePhotoPreview(null);
         schedulePreview();
+        refreshIntel();
     }
 
     function populateVoices() {
@@ -1024,6 +1658,7 @@
         let music = null;
         let audioDestination = null;
         const volume = Number(els.musicVolume.value) / 100;
+        const sfxVolume = Number(els.sfxVolume.value) / 100;
 
         if (els.musicToggle.checked || els.sfxToggle.checked || state.musicFile) {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1039,7 +1674,7 @@
                     }
                     if (els.sfxToggle.checked) {
                         spec.scenes.slice(1).forEach(function (scene) {
-                            playWhoosh(audioContext, audioDestination, audioContext.currentTime + scene.start, 0.7);
+                            playWhoosh(audioContext, audioDestination, audioContext.currentTime + scene.start, 0.7 * sfxVolume);
                         });
                     }
                 } catch (error) {
@@ -1147,6 +1782,8 @@
             formatId: state.formatId,
             templateId: state.templateId,
             currency: els.currencySelect.value,
+            market: els.marketSelect.value,
+            lowData: state.lowData,
             inputs: {
                 productName: els.productName.value,
                 productCategory: els.productCategory.value,
@@ -1178,10 +1815,13 @@
                 format: els.videoFormat.value,
                 duration: els.videoDuration.value,
                 transition: els.videoTransition.value,
+                environment: els.videoEnvironment.value,
+                camera: els.cameraMove.value,
                 captions: els.captionsToggle.checked,
                 music: els.musicToggle.checked,
                 sfx: els.sfxToggle.checked,
-                volume: els.musicVolume.value
+                volume: els.musicVolume.value,
+                sfxVolume: els.sfxVolume.value
             }
         };
     }
@@ -1204,6 +1844,12 @@
         els.departmentSelect.value = state.departmentId;
         els.templateSelect.value = state.templateId;
         els.currencySelect.value = draft.currency || "NGN";
+        if (draft.market) els.marketSelect.value = draft.market;
+        if (typeof draft.lowData === "boolean") {
+            state.lowData = draft.lowData;
+            els.lowDataToggle.checked = draft.lowData;
+            document.body.classList.toggle("low-data", draft.lowData);
+        }
         els.formatGroup.querySelectorAll("input").forEach(function (input) {
             input.checked = input.value === state.formatId;
         });
@@ -1230,10 +1876,13 @@
         if (video.format) els.videoFormat.value = video.format;
         if (video.duration) els.videoDuration.value = video.duration;
         if (video.transition) els.videoTransition.value = video.transition;
+        if (video.environment) els.videoEnvironment.value = video.environment;
+        if (video.camera) els.cameraMove.value = video.camera;
         if (typeof video.captions === "boolean") els.captionsToggle.checked = video.captions;
         if (typeof video.music === "boolean") els.musicToggle.checked = video.music;
         if (typeof video.sfx === "boolean") els.sfxToggle.checked = video.sfx;
         if (video.volume) els.musicVolume.value = video.volume;
+        if (video.sfxVolume) els.sfxVolume.value = video.sfxVolume;
 
         state.colorsTouched = true;
         state.variation = 0;
@@ -1242,6 +1891,8 @@
         updateDownloadState();
         updateSubtitleText();
         renderPreview();
+        updateVideoMeta();
+        renderGlobal();
         return true;
     }
 
@@ -1293,6 +1944,9 @@
         els.templateSelect.value = "spotlight";
         els.currencySelect.value = "NGN";
         els.videoFormat.value = "vertical";
+        els.videoEnvironment.value = "studio";
+        els.cameraMove.value = "auto";
+        els.marketSelect.value = "GLOBAL";
         els.voiceLanguage.value = "en-US";
         els.backgroundSelect.value = "gradient";
         els.brandPrimary.value = DATA.departmentById("fashion").palette.accent;
@@ -1351,7 +2005,9 @@
                     }
                 }
                 const result = COPY.analyseProduct(readInputs(), imageStats);
+                state.lastAnalysis = result;
                 renderDirector(result);
+                refreshIntel();
                 setStatus(els.directorStatus, "Creative direction ready. Rule-based analysis, no AI service called.", "ok");
             } catch (error) {
                 setStatus(els.directorStatus, "Analysis failed: " + error.message, "error");
@@ -1369,8 +2025,22 @@
         els.videoCanvas.hidden = false;
         els.videoPreview.hidden = true;
         try {
-            const previewTime = Math.min(1.5, Number(els.videoDuration.value) * 0.1);
-            RENDER.drawVideoFrame(els.videoCanvas.getContext("2d"), buildVideoSpec(), previewTime);
+            const ctx = els.videoCanvas.getContext("2d");
+            if (state.lowData) {
+                ctx.fillStyle = "#101014";
+                ctx.fillRect(0, 0, format.width, format.height);
+                ctx.fillStyle = "#e7bd65";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = "700 " + Math.round(Math.min(format.width, format.height) * 0.045) + "px Manrope, Arial, sans-serif";
+                ctx.fillText("Low-Data Mode", format.width / 2, format.height / 2 - 20);
+                ctx.fillStyle = "#b8b4ac";
+                ctx.font = "500 " + Math.round(Math.min(format.width, format.height) * 0.025) + "px Manrope, Arial, sans-serif";
+                ctx.fillText("Video preview paused. Rendering still works.", format.width / 2, format.height / 2 + 30);
+            } else {
+                const previewTime = Math.min(1.5, Number(els.videoDuration.value) * 0.1);
+                RENDER.drawVideoFrame(ctx, buildVideoSpec(), previewTime);
+            }
         } catch (error) {
             setStatus(els.videoStatus, "Video preview could not be rendered: " + error.message, "error");
         }
@@ -1415,6 +2085,7 @@
                 state.processedKey = "";
                 updatePhotoPreview(loadedFile);
                 schedulePreview();
+                refreshIntel();
                 setStatus(els.studioStatus, "Product photo loaded on this device.", "ok");
             }, "Product photo");
         });
@@ -1473,6 +2144,8 @@
         els.videoTransition.addEventListener("change", function () {
             if (els.videoPreview.hidden) updateVideoMeta();
         });
+        els.videoEnvironment.addEventListener("change", updateVideoMeta);
+        els.cameraMove.addEventListener("change", updateVideoMeta);
         els.captionsToggle.addEventListener("change", updateVideoMeta);
         els.musicToggle.addEventListener("change", function () { /* used at render time */ });
         els.sfxToggle.addEventListener("change", function () { /* used at render time */ });
@@ -1518,6 +2191,41 @@
         });
 
         els.downloadSubtitle.addEventListener("click", downloadSrt);
+
+        els.oneClickBtn.addEventListener("click", function () { oneClick(true); });
+        els.refreshIntelBtn.addEventListener("click", refreshIntel);
+        els.lowDataToggle.addEventListener("change", applyLowData);
+        els.saveBrandBtn.addEventListener("click", saveBrandMemory);
+        els.loadBrandBtn.addEventListener("click", loadBrandMemory);
+        els.clearBrandBtn.addEventListener("click", clearBrandMemory);
+        els.marketSelect.addEventListener("change", renderGlobal);
+        els.applyMarketBtn.addEventListener("click", applyMarket);
+        els.competitorBtn.addEventListener("click", renderCompetitor);
+        els.qualityBtn.addEventListener("click", function () {
+            refreshIntel();
+            els.qualityResults.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        els.funnelBtn.addEventListener("click", function () {
+            renderFunnel(INTEL.funnelCalculator({
+                impressions: Number(els.funnelImpressions.value),
+                clicks: Number(els.funnelClicks.value),
+                enquiries: Number(els.funnelEnquiries.value),
+                sales: Number(els.funnelSales.value)
+            }));
+        });
+        els.clearLearningBtn.addEventListener("click", clearLearning);
+        els.marketplaceDraftBtn.addEventListener("click", function () {
+            const draft = INTEL.marketplaceDraft(readInputs(), currentCampaign());
+            downloadBlob(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }), fileBase() + "-marketplace-draft.json");
+            setStatus(els.intelStatus, "Marketplace draft downloaded. Nothing was submitted.", "ok");
+        });
+        els.autopilotBtn.addEventListener("click", runAutopilot);
+        els.adaptationBtn.addEventListener("click", function () {
+            if (buildAdaptationSheet()) {
+                setStatus(els.autopilotStatus, "Four-format adaptation sheet built. Review it before download.", "ok");
+            }
+        });
+        els.downloadAdaptation.addEventListener("click", downloadAdaptationSheet);
 
         document.querySelectorAll(".copy-button[data-copy-target]").forEach(function (button) {
             button.addEventListener("click", function () {
@@ -1567,15 +2275,27 @@
             "outputSubheadline", "outputDescription", "outputCta", "outputHashtags",
             "outputScript", "outputReadTime", "outputStoryboard", "outputCompliance",
             "outputClaims", "variationsGrid", "analyseBtn", "directorStatus",
-            "directorResults", "videoFormat", "videoTransition", "videoDuration",
+            "directorResults", "videoFormat", "videoTransition", "videoEnvironment", "cameraMove", "videoDuration",
             "videoDurationValue", "captionsToggle", "musicToggle", "sfxToggle",
-            "musicVolume", "musicVolumeValue", "createVideoBtn", "videoStatus",
+            "musicVolume", "musicVolumeValue", "sfxVolume", "sfxVolumeValue", "createVideoBtn", "videoStatus",
             "videoCanvas", "videoPreview", "videoMeta", "downloadVideo", "downloadVideoSrt",
             "voiceLanguage", "voiceSelect", "voiceHint", "voiceRate", "voiceRateValue",
             "voicePitch", "voicePitchValue", "voiceVolume", "voiceVolumeValue",
             "narrationText", "speakBtn", "stopSpeakBtn", "voiceStatus", "musicFile",
             "musicHint", "musicFileName", "removeMusic", "subtitleText", "downloadSubtitle",
-            "planCurrency", "plansGrid", "workspace"
+            "planCurrency", "plansGrid", "workspace", "output",
+            "intelStatus", "oneClickBtn", "refreshIntelBtn", "lowDataToggle",
+            "productIntelResults", "workforceGrid", "brandMemoryStatus",
+            "saveBrandBtn", "loadBrandBtn", "clearBrandBtn",
+            "marketSelect", "marketResults", "applyMarketBtn",
+            "competitorInput", "competitorResults", "competitorBtn",
+            "qualityResults", "qualityBtn", "salesReadiness",
+            "funnelImpressions", "funnelClicks", "funnelEnquiries", "funnelSales",
+            "funnelBtn", "funnelResults", "protectionResults", "coachResults",
+            "learningButtons", "learningSummary", "clearLearningBtn",
+            "marketplaceResults", "marketplaceDraftBtn",
+            "autopilotVideo", "autopilotBtn", "autopilotStatus", "autopilotSteps",
+            "adaptationBtn", "adaptationGrid", "adaptationCanvas", "downloadAdaptation"
         ].forEach(function (id) {
             els[id] = $(id);
         });
@@ -1594,6 +2314,17 @@
         els.brandPrimary.value = DATA.departmentById(state.departmentId).palette.accent;
         els.brandAccent.value = DATA.departmentById(state.departmentId).palette.ink;
         selectDepartment(state.departmentId, false);
+        try {
+            state.learning = JSON.parse(localStorage.getItem(LEARNING_KEY) || "[]");
+            if (!Array.isArray(state.learning)) state.learning = [];
+            state.lowData = localStorage.getItem(LOW_DATA_KEY) === "1";
+        } catch (error) {
+            state.learning = [];
+            state.lowData = false;
+        }
+        els.lowDataToggle.checked = state.lowData;
+        document.body.classList.toggle("low-data", state.lowData);
+        renderLearning();
         updateSliderLabels();
         updateDownloadState();
         updateVideoMeta();
@@ -1604,9 +2335,14 @@
             window.speechSynthesis.addEventListener("voiceschanged", populateVoices);
         }
 
+        renderGlobal();
+        renderMarketplace();
         try {
             if (localStorage.getItem(DRAFT_KEY)) {
                 els.restoreDraft.textContent = "Restore saved draft (found)";
+            }
+            if (localStorage.getItem(BRAND_KEY)) {
+                setStatus(els.brandMemoryStatus, "A saved brand is available on this device.", "");
             }
         } catch (error) {
             /* storage may be blocked */
