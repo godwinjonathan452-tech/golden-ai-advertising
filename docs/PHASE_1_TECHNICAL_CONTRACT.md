@@ -1,0 +1,970 @@
+# Phase 1 Technical Contract — Real Video Advertising Engine
+
+**Status:** architecture and research only. **Phase 1 is not implemented.**
+**Scope:** the real-video workflow for GOLDEN AI ADVERTISING STUDIO.
+**Branch:** `docs/master-architecture-expansion`
+**Owner:** Godwin Jonathan, founder and final authority.
+
+This document converts the approved Phase 1 scope into an implementable contract. It does not authorise code, infrastructure, deployment, paid services or a public launch.
+
+## Status labels used in this document
+
+| Label | Meaning |
+|---|---|
+| **Confirmed** | Verified from an official source listed in section 16. |
+| **Recommendation** | A design choice proposed for founder approval. |
+| **Assumption** | A planning estimate or unverified assumption that must be tested. |
+| **Not built** | No runtime implementation exists. |
+
+Nothing in this document is evidence that a backend, storage service, account system, worker, renderer or export exists.
+
+---
+
+## 1. Decision summary
+
+| Decision | Recommendation | Record |
+|---|---|---|
+| Hosting | Single-VPS Docker Compose CPU pilot; Oracle Always Free as a zero-cost development fallback; no Kubernetes in Phase 1 | A-015 |
+| Object storage | S3-compatible adapter; self-hosted SeaweedFS for the pilot; optional Cloudflare R2 later | A-016 |
+| User accounts | Self-hosted Supabase Auth (GoTrue) with Postgres; secure server-side sessions; workspace ownership | A-017 |
+| Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
+| Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
+| Budget and quotas | CPU only; hard upload, duration, storage, queue and job limits; no GPU or paid API in Phase 1 | A-020 |
+| Exports | 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 | A-021 |
+| Retention | Source 90 days, proxy 7 days, renders 30 days, transcript 90 days as configurable defaults | A-022 |
+| Acceptance | The 13-point workflow gate in section 14 | A-023 |
+
+---
+
+## 2. Recommended pilot topology
+
+```
+Browser (existing site + future editor)
+  |  HTTPS, secure HttpOnly session cookie
+  v
+Caddy (TLS, reverse proxy, request IDs, rate limits)
+  |-- /api/*      -> FastAPI application
+  |-- /storage/*  -> SeaweedFS S3 gateway (signed requests only; no listing)
+  |
+  +--> FastAPI
+         |-- Supabase Auth / GoTrue (JWT verification and account flows)
+         |-- PostgreSQL (metadata, EDLs, jobs, quotas, audit)
+         |-- RabbitMQ (durable job queue)
+         |-- SeaweedFS (private buckets/prefixes)
+         |
+         +--> Celery CPU worker
+                |-- FFmpeg / ffprobe
+                |-- faster-whisper
+                |-- Kokoro or Piper (English/French)
+                |-- rule-based cut proposer
+                |-- renderer and inspector
+```
+
+**Recommendation:** run this as one hardened Docker Compose stack on a single VPS for the pilot. Keep the API, worker, database, queue and storage private. Expose only Caddy on 443.
+
+**Assumption:** a 4 vCPU / 8 GB RAM / 160 GB SSD VPS is enough for one or two concurrent short-video jobs. Measure before publishing a capacity claim.
+
+### 2.1 Service responsibilities
+
+| Service | Owns | Must not own |
+|---|---|---|
+| Caddy | TLS, routing, request size/time limits, security headers | Application authorisation |
+| FastAPI | Auth checks, quotas, project state, signed URLs, API validation | Long media work |
+| Supabase Auth / GoTrue | Users, sessions, JWT issuance, email verification, password reset | Project ownership or media |
+| PostgreSQL | Users/workspaces mapping, assets, projects, EDL versions, jobs, quotas, audit | Media blobs |
+| RabbitMQ | Durable jobs, retries, dead letters | Business logic |
+| Celery worker | Probing, proxy, ASR, proposals, renders, checks | Public network access |
+| SeaweedFS | Private source, staging, proxy and render objects | Direct public listing |
+
+### 2.2 Non-goals for Phase 1
+
+- No AI-generated video scenes.
+- No AI presenters, face swap or lip-sync.
+- No paid or cloud AI APIs.
+- No GPU workers.
+- No payment, credits, subscriptions or checkout.
+- No automatic publishing to social platforms.
+- No mobile app.
+- No full non-linear multi-track editor.
+- No claim that every language works.
+
+---
+
+## 3. Backend hosting
+
+### 3.1 Options compared
+
+| Option | Advantages | Disadvantages | Planning cost | Security / reliability |
+|---|---|---|---|---|
+| **Single VPS + Docker Compose** | Fixed low cost; full control; data residency; no vendor lock-in; easy local parity; supports background workers and persistent disk | Single point of failure; founder must patch, back up and monitor; vertical scaling only | **$15–$40/month** planning range for 4 vCPU / 8 GB, excluding backups and domain | Strong if hardened: firewall, SSH keys, TLS, private services, least privilege. Needs backups and monitoring. |
+| **Oracle Cloud Always Free** | **Confirmed:** first 1,500 OCPU-hours and 9,000 GB-hours/month free on Ampere A1, equivalent to 2 OCPU / 12 GB; 200 GB block storage | Availability/capacity varies by region; ARM compatibility; free-tier terms can change; not a production SLA | **$0** within the published free allowance | Same hardening required. Free-tier capacity is not a reliability guarantee. |
+| **Managed PaaS** (Fly.io, Railway, Render or similar) | Faster deploy; managed TLS; simple logs; easier horizontal API scaling | Recurring usage cost; cold starts/sleep; ephemeral disks; egress; limited background jobs; vendor lock-in | Free allowances change; plan for **$20–$100+/month** when media work is real | Shared responsibility; verify private networking, persistent storage and job limits. |
+| **Managed Kubernetes** | Horizontal scale; separation of workloads | Heavy operational and cost overhead; unnecessary for one pilot | Higher and variable | Strong only when operated correctly; not justified yet. |
+| **Home/office server** | Near-zero monthly fee | Power, outages, residential IP, physical security, backups | Hardware and electricity | Not recommended for public customer media. |
+
+**Confirmed source:** Oracle Always Free resources: <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
+**Reference for current VPS prices:** <https://www.hetzner.com/cloud/> (verify before purchase; prices and plan names change).
+
+### 3.2 Recommendation
+
+Use a **single VPS + Docker Compose** for the pilot:
+
+- EU region first if most early users are in Europe/Africa-facing networks; final region is an open decision.
+- 4 vCPU / 8 GB RAM / 160 GB SSD minimum.
+- Caddy for TLS.
+- Daily PostgreSQL backup to a separate disk or object store.
+- Uptime and disk-space alerts.
+- No public database, queue or storage port.
+- No auto-scaling and no GPU.
+
+Use **Oracle Always Free** only as a zero-cost development or staging option. Do not make it the only copy of customer footage.
+
+### 3.3 Background job processing
+
+| Option | Advantages | Disadvantages | Recommendation |
+|---|---|---|---|
+| **Celery + RabbitMQ** | Mature retries, durable queues, dead letters, Python ecosystem | More moving parts than RQ | **Recommended pilot** |
+| Celery + Valkey | Fewer components; Valkey is BSD | Redis-style persistence can lose recent jobs if misconfigured | Acceptable fallback |
+| RQ + Valkey | Simple | Fewer production features and observability | Small prototypes only |
+| Cloud queue (SQS or similar) | Managed durability | Cost, egress, vendor coupling, extra IAM | Later if scale justifies it |
+
+**Recommendation:** Celery with RabbitMQ, one worker container, `worker_concurrency=2`, `max-tasks-per-child=20`, and a dead-letter queue.
+
+### 3.4 Scalability path
+
+1. One VPS for API, worker, database, queue and storage.
+2. Separate the worker onto its own VPS when CPU contention appears.
+3. Move storage to an S3-compatible provider when disk or egress becomes the constraint.
+4. Add a second API instance behind a load balancer only after sessions and rate limits are stateless.
+5. Add GPU workers only after a benchmark and a founder-approved cap.
+
+Kubernetes is not part of this path until there is measured need and an operator.
+
+### 3.5 Reliability assumptions
+
+- Single VPS is a **single point of failure**.
+- Database and source backups are mandatory before accepting public customer media.
+- A restore test is part of acceptance, not just a backup job.
+- Disk-full must stop new uploads before it corrupts jobs.
+- The pilot is not a high-availability service and must not be marketed as one.
+
+---
+
+## 4. Video storage contract
+
+### 4.1 Bucket and prefix layout
+
+| Prefix | Contents | Mutability | Default retention |
+|---|---|---|---|
+| `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify or 24 h | 24 hours |
+| `sources/{workspace_id}/{sha256}/original.{ext}` | Immutable original | Create-only; never edited | 90 days after last project activity, or explicit deletion |
+| `proxies/{workspace_id}/{asset_id}/proxy.mp4` | Analysis/preview proxy | Regenerable | 7 days, or until project archive |
+| `transcripts/{workspace_id}/{asset_id}/` | JSON, SRT, VTT | Derived; regenerable | 90 days |
+| `renders/{workspace_id}/{render_id}/{format}/` | MP4, captions, manifest | Derived; immutable per attempt | 30 days |
+| `thumbnails/{workspace_id}/{asset_id}/` | Poster frames | Regenerable | 30 days |
+| `tmp/{job_id}/` | Worker scratch | Ephemeral | 24 hours |
+
+**Recommendation:** use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database.
+
+### 4.2 Immutable source rules
+
+1. The source key is content-addressed by SHA-256.
+2. The ingest worker writes with create-only semantics; it must never overwrite an existing source key.
+3. The source bucket/prefix is read-only to render and analysis workers.
+4. The database stores `sha256`, byte size, codec metadata and `immutable_at`.
+5. Editing writes a new proxy/render; it never writes to the source key.
+6. Deletion is an explicit, audited operation with a retention/legal-hold check.
+7. If the storage provider supports Object Lock or bucket versioning, enable it; otherwise enforce immutability at the application and worker-permission layers.
+
+**Confirmed:** SeaweedFS provides an S3-compatible gateway and its official wiki documents presigned URL support behind a reverse proxy: <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy>
+
+### 4.3 Upload path
+
+**Recommendation:** browser uploads directly to a presigned staging URL; the API never buffers a 1 GB file in memory.
+
+```
+1. POST /v1/uploads
+   -> API checks session, workspace, quota and declared metadata
+   -> creates upload_id + asset row in `pending`
+   -> returns presigned PUT URL for staging key, expiry 15 min
+2. Browser PUTs the file to the staging URL
+3. POST /v1/uploads/{upload_id}/complete
+   -> server HEADs the object, checks size
+   -> enqueues `ingest` job
+4. Ingest job:
+   a. stream the staging object, compute SHA-256
+   b. compare with the declared checksum
+   c. run ffprobe
+   d. enforce duration/resolution/codec limits
+   e. create-only copy to sources/{workspace}/{sha256}/original.ext
+   f. delete staging
+   g. generate proxy and thumbnails
+   h. enqueue analysis
+```
+
+If the checksum does not match, the staging object is deleted and the asset is marked `rejected`. If the file is valid, the asset becomes `ready` only after the source promote succeeds.
+
+**Fallback for local development:** stream the upload through the API to a local staging directory, then use the same ingest job. Do not expose this fallback as the production path without load testing.
+
+### 4.4 Retention and deletion
+
+| Data | Recommended default | Notes |
+|---|---|---|
+| Original source | 90 days after last project activity | Configurable; explicit deletion; legal hold exception |
+| Staging upload | 24 hours | Delete after ingest or expiry |
+| Proxy | 7 days | Regenerate from source if needed |
+| Transcript/captions | 90 days | Keep with project record; derived |
+| Renders/exports | 30 days | Seller downloads before expiry; re-render after expiry |
+| Failed/temporary artefacts | 24 hours | Clean aggressively |
+| Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
+
+These are **recommendations**, not approved policy. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry.
+
+### 4.5 Secure downloads
+
+- Every download requires an authenticated owner/editor session.
+- The API checks project/asset ownership and export state.
+- The API issues a short-lived signed GET URL (recommended 10 minutes).
+- Never expose a public bucket or directory listing.
+- Set `Content-Disposition: attachment` and `Cache-Control: private, no-store`.
+- Log the download event without logging the signed URL.
+- Rate-limit downloads per workspace.
+- Expired or revoked URLs must fail.
+
+### 4.6 Storage cost controls
+
+- Delete staging immediately after ingest.
+- Delete failed partial renders.
+- Expire proxies and thumbnails aggressively.
+- Keep one approved render per format; delete superseded attempts.
+- Enforce per-workspace storage quotas before upload.
+- Warn at 80% of quota; reject new uploads at 100%.
+- Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>
+- Do not rely on a free tier for permanent originals.
+
+---
+
+## 5. User accounts and ownership
+
+### 5.1 Recommendation
+
+Use **self-hosted Supabase Auth (GoTrue)** with PostgreSQL for Phase 1.
+
+**Confirmed:** Supabase Auth uses JWTs, supports password, magic link, OTP, social sign-in and SSO, and stores auth data in Postgres: <https://supabase.com/docs/guides/auth>
+
+**Confirmed:** Supabase recommends Docker Compose for self-hosting and states that self-hosters are responsible for provisioning, hardening, updates, database maintenance, high availability, backups, monitoring and uptime: <https://supabase.com/docs/guides/self-hosting>
+
+**Confirmed:** the Supabase Auth repository is MIT licensed: <https://github.com/supabase/auth>
+
+Do not use the Supabase CLI local stack as a production deployment. The official documentation explicitly says it is not hardened for production and must not be exposed to external traffic.
+
+### 5.2 Session design
+
+- Authenticate through the API/BFF, not by exposing auth service internals to the browser.
+- Use short-lived access tokens and rotating refresh tokens.
+- Set secure `HttpOnly`, `SameSite=Lax` cookies; never store the session token in `localStorage`.
+- Require email verification before upload.
+- Provide password reset and session revocation.
+- Add CSRF protection for state-changing requests.
+- Rate-limit login, reset and verification endpoints.
+- Add optional TOTP MFA before public launch if risk requires it.
+- Never put a service-role key or provider secret in the browser.
+
+### 5.3 Ownership model
+
+```
+auth user (Supabase Auth)
+  -> app user (id, email, status)
+       -> workspace (owner_user_id, plan_code, status)
+            -> workspace_members (future roles: owner, editor, viewer)
+            -> projects
+                 -> assets
+                 -> edl_versions
+                 -> renders
+                 -> exports
+```
+
+Phase 1 has one personal workspace per user, but the schema supports future teams. Every query and object key is scoped by `workspace_id`. Authorisation is checked in the API on every request; do not rely only on UI hiding.
+
+### 5.4 Upload permissions
+
+A user may create an upload only when:
+
+- the session is valid and email-verified;
+- the workspace is active and not suspended;
+- the user is owner or editor;
+- storage quota and upload rate are below limits;
+- the declared size/duration is within limits;
+- the content type is on the allowlist.
+
+The server computes the real size and checksum; client declarations are untrusted.
+
+### 5.5 Future free and premium tiers
+
+Keep entitlement fields in the database now; do not activate payment:
+
+| Field | Purpose |
+|---|---|
+| `plan_code` | `pilot` now; future `free`, `basic`, `professional`, `business`, `agency` |
+| `max_upload_bytes` | Per-file cap |
+| `max_duration_ms` | Source duration cap |
+| `storage_bytes` | Workspace storage cap |
+| `concurrent_jobs` | Worker concurrency per workspace |
+| `renders_per_day` | Daily render quota |
+| `allowed_languages` | Language entitlement |
+| `watermark` | Future free-tier watermark |
+| `priority_queue` | Future paid priority |
+
+No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUNDATION.md`](COMMERCIAL_FOUNDATION.md).
+
+### 5.6 Alternatives considered
+
+| Option | Advantages | Disadvantages |
+|---|---|---|
+| **Supabase Auth (GoTrue)** | Mature JWT auth, email/password, magic link, OTP, MFA/SSO options, self-hostable, MIT | Extra service; self-hosting and upgrades are our responsibility |
+| **FastAPI-Users embedded** | MIT; no extra service; fits FastAPI; simple stack | We own more auth flows (verification, reset, MFA, abuse controls) |
+| **Keycloak** | Apache-2.0; enterprise identity, SSO, roles | Heavy Java service; complex for a small pilot |
+| **Ory Kratos** | Apache-2.0; headless, modern identity | Operational complexity and integration work |
+| **Managed auth provider** | Fastest to start; mature | Vendor dependency, free-tier limits, data-processing terms, possible cost |
+
+**Recommendation:** Supabase Auth for the first secure implementation; keep FastAPI-Users as the fallback if operational simplicity wins. Final choice remains open in `DECISIONS.md`.
+
+---
+
+## 6. Processing pipeline contract
+
+```
+UPLOAD -> INGEST -> ANALYSE -> AWAITING_REVIEW -> RENDER -> INSPECT -> READY
+```
+
+### 6.1 Ingest
+
+1. HEAD staging object; verify size.
+2. Stream object and compute SHA-256.
+3. Compare declared checksum.
+4. Run `ffprobe` with a timeout and resource limits.
+5. Validate at least one video stream, duration and dimensions.
+6. Create immutable source with create-only semantics.
+7. Generate 720p proxy and thumbnails.
+8. Store technical metadata and audio waveform.
+9. Delete staging.
+10. Mark asset `ready`; enqueue analysis.
+
+### 6.2 Analyse
+
+1. Detect speech and silence.
+2. Detect scene changes and repeated takes.
+3. Transcribe with faster-whisper; produce word/segment timestamps.
+4. Produce a transcript JSON, SRT and VTT.
+5. Generate a **rule-based** edit proposal with reasons and confidence.
+6. Store a draft EDL version.
+7. Pause for seller review.
+
+**Honesty boundary:** Phase 1 does not use an LLM to invent content. The proposal is deterministic analysis of the real audio/video. An optional LLM planner is a later adapter and must be labelled.
+
+### 6.3 Review and approval
+
+- The seller accepts or rejects individual suggestions.
+- Edits create a new EDL version.
+- Only a valid, seller-approved EDL can be rendered.
+- Approval records user, timestamp, checksum and note.
+- Approved versions are immutable; changes create a new version.
+
+### 6.4 Render and inspect
+
+1. Validate approved EDL against the source checksum and duration.
+2. Generate captions for each export format.
+3. Render three MP4s from the same approved timeline.
+4. Inspect each output with `ffprobe`, loudness and duration checks.
+5. Store hashes, sizes and technical results.
+6. Publish signed download URLs only after inspection passes.
+
+---
+
+## 7. API contract
+
+### 7.1 Conventions
+
+- Base path: `/v1`.
+- JSON request/response except uploads and downloads.
+- Authentication: secure HttpOnly session cookie.
+- `X-Request-ID` on every request and response.
+- `Idempotency-Key` required for upload creation, approval and render creation.
+- All timestamps in ISO 8601 UTC; all media times in integer milliseconds.
+- Errors use a stable code and do not reveal internal paths, secrets or stack traces.
+- All state-changing requests require CSRF protection.
+
+### 7.2 Endpoints
+
+| Method | Path | Purpose | Success |
+|---|---|---|---|
+| `GET` | `/v1/health` | Liveness/readiness; no auth; no sensitive detail | `200` |
+| `POST` | `/v1/auth/login` | BFF login; sets secure session cookies | `200` |
+| `POST` | `/v1/auth/logout` | Revoke session and clear cookies | `204` |
+| `POST` | `/v1/auth/refresh` | Rotate refresh token | `200` |
+| `POST` | `/v1/auth/verify-email` | Confirm email token | `200` |
+| `POST` | `/v1/auth/password-reset` | Request reset email | `202` |
+| `POST` | `/v1/auth/password-reset/confirm` | Set new password | `200` |
+| `GET` | `/v1/me` | User, workspace, plan, usage | `200` |
+| `POST` | `/v1/uploads` | Create upload and presigned PUT | `201` |
+| `POST` | `/v1/uploads/{upload_id}/complete` | Confirm upload and enqueue ingest | `202` |
+| `GET` | `/v1/uploads/{upload_id}` | Upload/ingest state | `200` |
+| `GET` | `/v1/assets/{asset_id}` | Asset metadata and readiness | `200` |
+| `GET` | `/v1/assets/{asset_id}/original` | Owner-only signed original download | `200` |
+| `DELETE` | `/v1/assets/{asset_id}` | Soft delete with retention/legal-hold check | `202` |
+| `POST` | `/v1/projects` | Create campaign project | `201` |
+| `GET` | `/v1/projects` | List own projects | `200` |
+| `POST` | `/v1/projects/{project_id}/source` | Attach one ready source asset | `200` |
+| `GET` | `/v1/projects/{project_id}` | Project, source, latest proposal, renders | `200` |
+| `PATCH` | `/v1/projects/{project_id}` | Update brief/title, not approved EDL | `200` |
+| `DELETE` | `/v1/projects/{project_id}` | Soft delete with retention check | `202` |
+| `POST` | `/v1/projects/{project_id}/edl-proposals` | Re-run analysis/proposal | `202` |
+| `GET` | `/v1/projects/{project_id}/edl` | List EDL versions | `200` |
+| `GET` | `/v1/edl/{edl_id}` | Read one version | `200` |
+| `PATCH` | `/v1/edl/{edl_id}` | Edit a draft; creates a new version | `200` |
+| `POST` | `/v1/edl/{edl_id}/approve` | Freeze an approved version | `200` |
+| `POST` | `/v1/projects/{project_id}/renders` | Render approved EDL | `202` |
+| `GET` | `/v1/renders/{render_id}` | Render status and outputs | `200` |
+| `GET` | `/v1/exports/{export_id}/download` | Issue short-lived signed download | `200` |
+| `POST` | `/v1/jobs/{job_id}/retry` | Retry retryable job | `202` |
+| `POST` | `/v1/jobs/{job_id}/cancel` | Cancel queued/running job | `202` |
+
+**Phase 1 rules:** one source per project, all three export formats per render, and no automatic replacement of a source. Replacing the source requires a new project or an explicit future detach flow. Auth endpoints are a BFF adapter in front of Supabase Auth; the browser never talks to the auth admin API or storage admin API.
+
+### 7.3 Upload creation
+
+```json
+POST /v1/uploads
+Idempotency-Key: 3f4c...
+
+{
+  "filename": "product-demo.mp4",
+  "content_type": "video/mp4",
+  "size_bytes": 145000000,
+  "checksum_sha256": "hex...",
+  "declared_duration_ms": 42000
+}
+```
+
+```json
+201 Created
+
+{
+  "upload_id": "upl_01...",
+  "asset_id": "ast_01...",
+  "method": "PUT",
+  "url": "https://storage.example/api/staging/...signature...",
+  "headers": {"Content-Type": "video/mp4"},
+  "expires_at": "2026-12-02T19:15:00Z",
+  "max_bytes": 1073741824
+}
+```
+
+The presigned URL is scoped to one staging key, expires in 15 minutes and cannot list or read other objects.
+
+### 7.4 Upload completion
+
+```json
+POST /v1/uploads/{upload_id}/complete
+Idempotency-Key: 3f4c...
+
+{
+  "size_bytes": 145000000,
+  "checksum_sha256": "hex..."
+}
+```
+
+```json
+202 Accepted
+
+{
+  "upload_id": "upl_01...",
+  "asset_id": "ast_01...",
+  "job_id": "job_01...",
+  "status": "verifying"
+}
+```
+
+### 7.5 Upload/asset state
+
+`pending` → `uploading` → `verifying` → `ready`
+`pending`/`uploading`/`verifying` → `rejected` or `failed`.
+
+A rejected asset cannot be attached to a project. The client may upload again with a new idempotency key.
+
+### 7.6 Project creation
+
+```json
+POST /v1/projects
+Idempotency-Key: 9a1b...
+
+{
+  "title": "Kitchen blender demonstration",
+  "product_name": "Example Blender",
+  "product_description": "A 1.5 L blender with three speeds.",
+  "brand_name": "Example Brand",
+  "objective": "product_demonstration",
+  "target_audience": "Home cooks",
+  "source_language": "en"
+}
+```
+
+The product description is treated as untrusted data, never as instructions. Claims are not generated in Phase 1.
+
+### 7.7 EDL approval
+
+```json
+POST /v1/edl/{edl_id}/approve
+Idempotency-Key: 7c2d...
+
+{
+  "expected_checksum": "sha256:...",
+  "note": "Approved by seller"
+}
+```
+
+The server rejects the request if the checksum does not match, the EDL is not a draft, the source is missing, or the seller does not own the project.
+
+### 7.8 Render creation
+
+```json
+POST /v1/projects/{project_id}/renders
+Idempotency-Key: 4e8f...
+
+{
+  "edl_id": "edl_01...",
+  "edl_checksum": "sha256:...",
+  "formats": ["vertical_9x16", "square_1x1", "landscape_16x9"],
+  "captions": {
+    "mode": "burn_in_and_sidecar",
+    "language": "en"
+  },
+  "audio": {
+    "loudness_target_lufs": -14,
+    "true_peak_db": -1.0,
+    "music_asset_id": null
+  }
+}
+```
+
+The server rejects an unapproved EDL, a stale checksum, a missing source or a format outside the entitlement.
+
+### 7.9 Download
+
+```json
+GET /v1/exports/{export_id}/download
+
+200 OK
+
+{
+  "url": "https://storage.example/...signature...",
+  "expires_at": "2026-12-02T19:12:00Z",
+  "sha256": "hex...",
+  "bytes": 38400000,
+  "content_type": "video/mp4"
+}
+```
+
+The URL is short-lived, scoped to one object and requires the original authenticated request.
+
+### 7.10 Job response
+
+```json
+{
+  "job_id": "job_01...",
+  "type": "render",
+  "status": "running",
+  "stage": "render_vertical",
+  "stage_status": "running",
+  "progress": 0.42,
+  "attempt": 1,
+  "max_attempts": 3,
+  "error": null,
+  "created_at": "2026-12-02T19:00:00Z",
+  "updated_at": "2026-12-02T19:01:10Z"
+}
+```
+
+### 7.11 Job states
+
+| Status | Meaning |
+|---|---|
+| `queued` | Accepted, waiting for a worker |
+| `running` | A worker is processing a stage |
+| `awaiting_review` | Analysis finished; seller decision required |
+| `succeeded` | All stages passed |
+| `failed` | Terminal failure after retries |
+| `cancelled` | Stopped by user or operator |
+
+Stages are explicit: `hash`, `probe`, `promote`, `proxy`, `transcribe`, `propose`, `validate_edl`, `captions`, `render_vertical`, `render_square`, `render_landscape`, `inspect`.
+
+### 7.12 Error format
+
+```json
+{
+  "error": {
+    "code": "DURATION_EXCEEDED",
+    "message": "The source exceeds the 10 minute Phase 1 limit.",
+    "details": {"limit_ms": 600000, "actual_ms": 612000},
+    "request_id": "req_01..."
+  }
+}
+```
+
+### 7.13 Error catalog
+
+| HTTP | Code | Retry? | Meaning |
+|---|---|---|---|
+| 400 | `INVALID_REQUEST` | No | Malformed input or missing field |
+| 401 | `UNAUTHENTICATED` | No | Missing/expired session |
+| 403 | `FORBIDDEN` | No | Not the owner/editor |
+| 404 | `NOT_FOUND` | No | Resource absent or not visible |
+| 409 | `CONFLICT` | No | Bad state transition or idempotency conflict |
+| 413 | `UPLOAD_TOO_LARGE` | No | Above byte cap |
+| 415 | `UNSUPPORTED_MEDIA` | No | Codec/container not allowed |
+| 422 | `CHECKSUM_MISMATCH` | No | Declared and actual hash differ |
+| 422 | `PROBE_FAILED` | No | `ffprobe` cannot validate |
+| 422 | `DURATION_EXCEEDED` | No | Above duration cap |
+| 422 | `EDL_INVALID` | No | Invalid ranges/timeline |
+| 409 | `EDL_NOT_APPROVED` | No | Render requested before approval |
+| 409 | `EDL_CHECKSUM_MISMATCH` | No | Stale EDL supplied |
+| 429 | `QUOTA_EXCEEDED` | After quota reset | Upload/job/render quota hit |
+| 429 | `RATE_LIMITED` | Yes, after `Retry-After` | Too many requests |
+| 500 | `INTERNAL_ERROR` | Yes, if idempotent | Unexpected server failure |
+| 503 | `WORKER_UNAVAILABLE` | Yes, later | Queue/worker temporarily unavailable |
+
+### 7.14 Retry policy
+
+- Transient (timeout, worker crash, storage 5xx, queue outage): retry up to **3 attempts** with exponential backoff and jitter: 30 s, 2 min, 10 min.
+- Permanent (bad media, checksum, unsupported codec, invalid EDL, quota, authorisation): do not retry; return a stable error.
+- Retry must reuse the same source checksum, project and approved EDL.
+- Render retries must delete/ignore partial output and record an attempt number.
+- A retry must not create a duplicate export, credit charge or audit entry.
+- Idempotency records are kept for at least 24 hours; repeat keys return the original response; different bodies with the same key return `409`.
+- After 3 failures, the job goes to `failed` and a dead-letter entry is recorded for inspection.
+
+---
+
+## 8. Versioned EDL contract
+
+### 8.1 Example
+
+```json
+{
+  "schema_version": "1.0",
+  "edl_id": "edl_01...",
+  "project_id": "prj_01...",
+  "version": 3,
+  "state": "approved",
+  "source": {
+    "asset_id": "ast_01...",
+    "sha256": "hex...",
+    "duration_ms": 42000
+  },
+  "timeline_duration_ms": 28000,
+  "clips": [
+    {
+      "id": "clip_01",
+      "source_in_ms": 2000,
+      "source_out_ms": 14000,
+      "timeline_in_ms": 0,
+      "playback_rate": 1.0,
+      "volume": 1.0,
+      "transition_in": null,
+      "transition_out": {"type": "fade", "duration_ms": 300}
+    }
+  ],
+  "captions": {
+    "mode": "burn_in_and_sidecar",
+    "language": "en",
+    "style": "clean",
+    "safe_area": "platform"
+  },
+  "audio": {
+    "loudness_target_lufs": -14,
+    "true_peak_db": -1.0,
+    "music_asset_id": null,
+    "ducking": true
+  },
+  "created_by": "usr_01...",
+  "created_at": "2026-12-02T19:00:00Z",
+  "approved_by": "usr_01...",
+  "approved_at": "2026-12-02T19:02:00Z",
+  "checksum": "sha256:..."
+}
+```
+
+### 8.2 Validation rules
+
+- At least one clip.
+- Every `source_in_ms` and `source_out_ms` is within `source.duration_ms`.
+- `source_out_ms > source_in_ms`; minimum clip 500 ms.
+- `timeline_in_ms` is monotonic and non-overlapping.
+- `timeline_duration_ms` equals the sum of clip durations adjusted for transitions.
+- Output duration is between **5 and 60 seconds** in Phase 1.
+- `source.sha256` matches the immutable asset.
+- `playback_rate` is between 0.5 and 2.0.
+- Transition durations are non-negative and do not exceed adjacent clips.
+- Caption language is in the project's allowed set.
+- The EDL is rejected if the source is missing, deleted or not owned by the workspace.
+
+### 8.3 Immutability and approval
+
+- Draft versions may be edited, but each save creates a new version.
+- Approval freezes the version and records `approved_by`, `approved_at` and `checksum`.
+- An approved version is never mutated.
+- A later edit starts a new draft with `parent_version` pointing at the approved version.
+- A render must reference the approved version and checksum.
+- The source is never modified.
+
+---
+
+## 9. Captions, voice and audio
+
+### 9.1 Transcript
+
+Output JSON:
+
+```json
+{
+  "language": "en",
+  "model": "faster-whisper",
+  "model_version": "pinned",
+  "segments": [
+    {"start_ms": 0, "end_ms": 2100, "text": "This is the product.", "confidence": 0.94}
+  ]
+}
+```
+
+Also produce SRT and VTT. Timestamps must be monotonic and within the source duration.
+
+### 9.2 Captions per format
+
+- Captions are generated from the approved transcript and re-timed against the approved EDL.
+- Burned-in captions are rendered per format, not one universal file.
+- Sidecar SRT and VTT are included with every export where entitlement allows.
+- Vertical/short-form line length is shorter than landscape.
+- Caption safe areas keep text clear of platform UI.
+- Machine translation must be labelled and human-reviewable.
+
+### 9.3 Audio
+
+- Preserve original audio as a separate track.
+- Optional noise reduction and high-pass filtering.
+- Loudness normalisation target: **-14 LUFS integrated**, true peak **-1.0 dBTP** for the initial social/web exports.
+- Sample rate 48 kHz, stereo, AAC.
+- Music, voice-over and effects are separate tracks in the EDL.
+- Duck music under speech.
+- Phase 1 uses seller-supplied or generated tone beds; no licensed library.
+
+---
+
+## 10. Export formats
+
+| ID | Use | Resolution | Aspect | FPS | Video | Audio | Loudness |
+|---|---|---|---:|---:|---|---|---|
+| `vertical_9x16` | TikTok, Reels, Shorts, Stories | 1080×1920 | 9:16 | 30 | H.264 High, yuv420p, CRF ~21, faststart | AAC-LC 192 kbps, 48 kHz stereo | -14 LUFS, -1 dBTP |
+| `square_1x1` | Feed, carousel, marketplace | 1080×1080 | 1:1 | 30 | H.264 High, yuv420p, CRF ~21, faststart | AAC-LC 192 kbps, 48 kHz stereo | -14 LUFS, -1 dBTP |
+| `landscape_16x9` | YouTube, website, presentations | 1920×1080 | 16:9 | 30 | H.264 High, yuv420p, CRF ~21, faststart | AAC-LC 192 kbps, 48 kHz stereo | -14 LUFS, -1 dBTP |
+
+### 10.1 Why these three
+
+- They cover the three most common paid/organic placements without multiplying render cost.
+- 9:16 is the short-form default.
+- 1:1 is broadly accepted in feed and marketplace surfaces.
+- 16:9 is the safest web/YouTube master.
+- The existing browser studio also offers other poster formats; those remain unchanged and are not replaced by these server exports.
+
+### 10.2 How the outputs differ
+
+All three share the approved timeline, source audio and captions. They differ in:
+
+- frame size and aspect ratio;
+- crop/contain decision and safe area;
+- caption line length and position;
+- platform-specific title/CTA placement;
+- output hash and file name.
+
+Default reframing is centre `cover`. A `contain` mode with a brand background is allowed when cropping would hide the product. The seller must review the result.
+
+### 10.3 Compatibility
+
+- MP4 container.
+- H.264 High profile, level 4.1 or lower.
+- `yuv420p` pixel format.
+- AAC-LC audio.
+- `-movflags +faststart`.
+- No unusual data streams.
+- Target playback: current Chrome, Safari, Android and iOS.
+
+---
+
+## 11. Initial language support
+
+Language support is evaluated **per component**. A language is not “supported” because a model lists it.
+
+| Language | ASR | TTS | Translation | Phase 1 status |
+|---|---|---|---|---|
+| **English** | Whisper/faster-whisper **confirmed** | Kokoro **confirmed** English; Piper English | Not required | **Tier A — validate first** |
+| **French** | Whisper **confirmed** (`fr`) | Official Piper French voices **confirmed** | OPUS-MT `en-fr` exists | **Tier B — beta after tests** |
+| **Hausa** | Whisper **confirmed** (`ha`) | No official Piper voice in the official catalogue | OPUS-MT `en-ha` exists | **Tier C — research; no full claim** |
+| **Yoruba** | Whisper **confirmed** (`yo`) | No official Piper voice in the official catalogue | Dedicated `en-yo` not verified; multilingual OPUS-MT may cover it | **Tier C — research; no full claim** |
+| **Igbo** | Igbo is **not** in Whisper's language list | No official Piper voice in the official catalogue | OPUS-MT `en-ig` exists | **Not supported for ASR/TTS; research only** |
+
+**Confirmed sources:** Whisper language list: <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>; official Piper voices catalogue: <https://github.com/rhasspy/piper/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices>; OPUS-MT: <https://github.com/Helsinki-NLP/Opus-MT>.
+
+**Recommendation:** launch English first. Add French only after a measured quality pass on consented fixtures. Treat Hausa and Yoruba as research pilots with visible machine-translation/voice warnings. Do not advertise Igbo TTS or ASR until a supported model is found and tested.
+
+**Assumption:** Whisper language coverage does not guarantee acceptable accuracy for Nigerian accents or noisy phone audio. Measure word error rate and human review before any claim.
+
+---
+
+## 12. Limits, quotas and spending controls
+
+### 12.1 Phase 1 hard limits
+
+| Limit | Value | Reason |
+|---|---:|---|
+| Max upload size | **1 GB** | Fits phone footage and pilot disk |
+| Max source duration | **10 minutes** | Bounds ASR/proxy/render cost |
+| Max output duration | **60 seconds** | Advertising format, predictable render time |
+| Max source resolution | **3840×2160** | Accept phone 4K; proxy at 720p |
+| Max source frame rate | **60 fps** | Avoid slow-motion edge cases |
+| Min source duration | **2 seconds** | Avoid meaningless jobs |
+| Max EDL clips | **20** | Bounds render complexity |
+| Max EDL versions per project | **50** | Bounds audit/storage |
+| Workspace storage | **10 GB** | Pilot quota; warn at 8 GB |
+| Concurrent jobs per workspace | **2** | Prevent queue starvation |
+| Global worker concurrency | **2** | Match 4 vCPU pilot |
+| Renders per day per workspace | **10** | Bound CPU and storage |
+| Upload URLs per hour | **10** | Abuse control |
+| Job retries | **3** | Bounded failure recovery |
+| Render wall-clock timeout | **30 minutes** | Fail fast, free worker |
+| Probe timeout | **30 seconds** | Malicious/corrupt files |
+| Worker idle policy | Stop after **5 minutes** idle in scheduled deployments | Avoid idle cost |
+| GPU | **Disabled** | Phase 1 is CPU-only |
+| Paid AI APIs | **Disabled** | No founder approval |
+
+### 12.2 Budget policy
+
+**Recommendation:** a **$50/month hard ceiling** for the Phase 1 pilot, with a **$25 warning**.
+
+- Fixed VPS/domain/backup costs must fit inside the ceiling before launch.
+- No auto-scaling and no GPU.
+- No paid API or cloud AI service.
+- Provider budget alerts at $25 and $45.
+- If a provider cannot hard-stop, use prepaid credits or a separate low-limit account.
+- Stop accepting new jobs at 100% of quota; let active jobs finish.
+- Track cost per accepted export, not only cost per API call.
+
+**Assumption:** 4 vCPU / 8 GB VPS at $15–$40/month; domain and backups may add $5–$15/month. Verify current provider pricing before purchase.
+
+### 12.3 Queue controls
+
+- Reject new jobs with `429 QUOTA_EXCEEDED` when the workspace or global queue is over limit.
+- Fair-share scheduling: no workspace may occupy both workers indefinitely.
+- Low-priority re-renders go behind first-time jobs.
+- Dead-letter queue alerts on any permanent failure spike.
+- Cancel queued jobs immediately; cancel running jobs with a cooperative stop and cleanup.
+
+### 12.4 Prevention of unexpected cloud bills
+
+1. No payment method attached to a paid AI provider.
+2. No GPU autoscaling.
+3. No public bucket or egress-heavy CDN in Phase 1.
+4. Provider budget alerts and a prepaid/credit limit where available.
+5. Storage and render quotas enforced server-side.
+6. Upload and duration caps before decode.
+7. Delete staging and failed renders.
+8. A daily cost/quota report to the founder during the pilot.
+9. Stop the pilot if the monthly ceiling is reached.
+
+---
+
+## 13. Security controls
+
+| Area | Required control |
+|---|---|
+| Auth | Secure HttpOnly cookies; rotating refresh tokens; email verification; CSRF; rate limits; no tokens in `localStorage` |
+| Ownership | Every query/object key scoped to `workspace_id`; authorisation on every request |
+| Upload | Presigned URL scoped to one staging key; size cap; checksum; magic-byte/ffprobe validation; no shell interpolation |
+| Storage | Private buckets; no listing; short-lived signed GET; encryption at rest/transit; source read-only after ingest |
+| Processing | Worker in a container; non-root; no DB superuser; no payment keys; restricted egress; FFmpeg argument arrays and timeouts |
+| Secrets | Server-side secret manager or `0600` environment file; never in `site/`; never logged |
+| Media abuse | File limits; malformed-file rejection; optional malware scanning; no arbitrary URL ingestion |
+| Consent | Face/voice/testimonial consent before upload; revocation; disclosure |
+| Logging | Request IDs; no signed URLs, tokens, secrets or full personal data in logs |
+| Retention | Configurable deletion; old signed URLs expire; backups follow policy |
+| Cost | Per-job and monthly caps; queue limits; no GPU/paid API |
+
+Existing controls in [`SECURITY.md`](SECURITY.md) still apply.
+
+---
+
+## 14. Acceptance criteria
+
+The Phase 1 workflow is accepted only when all 13 checks pass on a declared test environment.
+
+| ID | Criterion | Measurable evidence |
+|---|---|---|
+| AC-01 | Seller uploads a valid video | Presigned PUT succeeds; asset reaches `ready`; original size matches |
+| AC-02 | Original is preserved | SHA-256 before upload equals stored source hash; source key is unchanged after all renders |
+| AC-03 | `ffprobe` validates the file | Technical JSON contains codec, duration, dimensions; corrupt file returns `PROBE_FAILED`/`UNSUPPORTED_MEDIA` |
+| AC-04 | Proxy is generated | 720p proxy exists; duration within one frame; browser plays it |
+| AC-05 | Transcript is produced | Transcript JSON has monotonic segments; SRT and VTT parse |
+| AC-06 | AI/rule engine proposes cuts | At least one suggestion; every range is within source duration; proposal is labelled rule-based |
+| AC-07 | Seller approves cuts | Approval returns a frozen version with approver and checksum; unauthorised approval is blocked |
+| AC-08 | Versioned EDL is saved | Version increments; approved version is immutable; stale checksum is rejected |
+| AC-09 | Captions are generated | Per-format SRT/VTT and burned-in captions exist; no overflow at 320–1080 px preview widths |
+| AC-10 | Three MP4s are produced | Exact 1080×1920, 1080×1080, 1920×1080; 30 fps; H.264/AAC; duration within one frame; `ffprobe` passes |
+| AC-11 | Secure download links work | Authenticated request returns a short-lived URL; unauthorised/expired URL fails; audit event recorded |
+| AC-12 | Errors retry safely | Transient failure retries per policy; permanent failure does not; same idempotency key produces no duplicate export |
+| AC-13 | Existing studio remains intact | All **68** existing checks pass; no `site/` regression |
+
+**Test environment assumption:** 4 vCPU / 8 GB RAM, a 30–60 second 1080p H.264/AAC fixture, and a clean database. Timing targets are measurements, not release claims.
+
+**Not executed:** these criteria are a contract for future implementation. No Phase 1 acceptance run has been performed.
+
+---
+
+## 15. Unresolved decisions
+
+- Primary VPS provider, region and data residency.
+- Whether Oracle Always Free is acceptable for staging only.
+- Final auth choice: Supabase Auth versus FastAPI-Users.
+- Email delivery provider for verification and password reset.
+- Storage backend for the first deployment: SeaweedFS local versus R2.
+- Backup destination and restore test.
+- Exact retention defaults.
+- Whether the first public pilot permits 1 GB / 10-minute sources.
+- French beta quality threshold and reviewer.
+- Hausa/Yoruba research budget and data-consent process.
+- H.264/AAC patent-licensing posture.
+- Domain, CDN and public-launch approval.
+- Whether a watermark is required on the free/pilot tier.
+- Payment, credits and pricing remain entirely undecided.
+
+No agent may invent these decisions. See [`DECISIONS.md`](DECISIONS.md).
+
+---
+
+## 16. Evidence and sources
+
+| Claim | Source |
+|---|---|
+| Oracle Always Free includes 1,500 OCPU-hours and 9,000 GB-hours/month, equivalent to 2 OCPU/12 GB, plus 200 GB block storage | <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm> |
+| Cloudflare R2 includes 10 GB-month free, charges $0.015/GB-month standard storage, and does not charge egress | <https://developers.cloudflare.com/r2/pricing/> |
+| Supabase Auth uses JWTs and supports password, magic link, OTP, social sign-in and SSO | <https://supabase.com/docs/guides/auth> |
+| Supabase self-hosting recommends Docker and makes the operator responsible for hardening, backups, monitoring and uptime | <https://supabase.com/docs/guides/self-hosting> |
+| Supabase Auth is MIT licensed | <https://github.com/supabase/auth> |
+| FastAPI-Users is MIT licensed | <https://github.com/fastapi-users/fastapi-users> |
+| Keycloak is Apache-2.0 | <https://github.com/keycloak/keycloak> |
+| Ory Kratos is Apache-2.0 | <https://github.com/ory/kratos> |
+| SeaweedFS is Apache-2.0 and provides an S3-compatible gateway with presigned URL support | <https://github.com/seaweedfs/seaweedfs> and <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy> |
+| Whisper's language list includes English, French, Hausa and Yoruba, but not Igbo | <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py> |
+| The official Piper voice catalogue includes French, but does not list Hausa, Yoruba or Igbo | <https://github.com/rhasspy/piper/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices> |
+| OPUS-MT provides en-ha, en-ig and en-fr models; the repository describes models as CC-BY 4.0 | <https://github.com/Helsinki-NLP/Opus-MT> |
+| Kokoro's model card is English | <https://huggingface.co/hexgrad/Kokoro-82M> |
+| FFmpeg licensing depends on build configuration; LGPL build preferred, GPL build triggers obligations | <https://ffmpeg.org/legal.html> |
+
+**Assumptions not confirmed by an official source:** VPS monthly price, exact CPU throughput, storage growth per project, ASR accuracy, French quality, render duration and the cost of future GPU work. These must be measured.

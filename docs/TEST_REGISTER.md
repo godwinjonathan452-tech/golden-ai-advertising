@@ -48,6 +48,43 @@ Documentation review checked that:
 
 This is a documentation and research result, not evidence that a backend, model, presenter, voice service, GPU job, account, credit or payment exists.
 
+## Phase 1 technical-contract documentation verification
+
+The Phase 1 contract changed documentation only. Documentation review checked that:
+
+- every required workflow step has an API, state, error and retry rule;
+- the original source is immutable and content-addressed;
+- the EDL schema has validation and approval rules;
+- the three export formats have dimensions, codec, audio and loudness targets;
+- quotas, retention and spending limits are explicit;
+- language support is separated by ASR, TTS and translation;
+- claims are marked confirmed, recommended or assumption;
+- no document claims that Phase 1 is implemented.
+
+**No runtime file under `site/` or `tests/` was changed.**
+
+## Phase 1 technical-contract acceptance criteria — not executed
+
+The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) defines 13 measurable acceptance criteria. **No Phase 1 acceptance run has been performed.** The existing browser suite remains the only executed evidence in this repository.
+
+| ID | Criterion | Planned evidence | Status |
+|---|---|---|---|
+| AC-01 | Seller uploads a valid video | Presigned PUT, asset `ready`, byte size match | Not executed |
+| AC-02 | Original is preserved | Source SHA-256 matches upload; unchanged after renders | Not executed |
+| AC-03 | `ffprobe` validates the file | Technical JSON; corrupt file rejected | Not executed |
+| AC-04 | Proxy is generated | 720p proxy, duration within one frame, browser playback | Not executed |
+| AC-05 | Transcript is produced | Monotonic transcript JSON; valid SRT/VTT | Not executed |
+| AC-06 | Cut proposal is produced | At least one valid suggestion; rule-based label | Not executed |
+| AC-07 | Seller approves cuts | Frozen version with approver/checksum; unauthorised blocked | Not executed |
+| AC-08 | Versioned EDL is saved | Version increment; immutability; stale checksum rejected | Not executed |
+| AC-09 | Captions are generated | Per-format SRT/VTT/burn-in; no overflow | Not executed |
+| AC-10 | Three MP4s are produced | Exact dimensions/fps/codec/duration; `ffprobe` passes | Not executed |
+| AC-11 | Secure downloads work | Authenticated URL; unauthorised/expired fails; audit | Not executed |
+| AC-12 | Errors retry safely | Retry matrix; idempotency; no duplicate export | Not executed |
+| AC-13 | Existing studio remains intact | All 68 checks pass; no `site/` regression | Not executed for Phase 1; current 68 pass |
+
+The acceptance gate is not satisfied until these are executed on a declared test environment and recorded here with real command output, fixture hashes and media metadata.
+
 ## Browser verification
 
 | View | Scope | Result |

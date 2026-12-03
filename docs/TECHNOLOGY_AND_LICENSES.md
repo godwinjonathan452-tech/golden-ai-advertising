@@ -58,10 +58,14 @@ Legend for commercial status:
 | Celery | BSD-3-Clause | None | **Cleared** | Worker queue |
 | RabbitMQ | MPL-2.0 | None | **Cleared** | Queue broker |
 | Valkey | BSD-3-Clause | None | **Cleared** | Queue/cache alternative |
+| Caddy | Apache-2.0 | None | **Cleared** | TLS and reverse proxy |
 | SeaweedFS | Apache-2.0 | None | **Cleared** | Object storage |
 | MinIO | AGPL-3.0 | None | **Conditional** | Network copyleft; legal review and source obligations if modified/distributed |
-| Supabase | Apache-2.0 | None | **Cleared** | Auth/Postgres platform; hosted service terms separate |
+| Supabase platform | Apache-2.0 | None | **Cleared** | Self-hosted platform; hosted service terms separate |
+| Supabase Auth / GoTrue | MIT | None | **Cleared** | Auth service used by the Phase 1 recommendation |
+| FastAPI-Users | MIT | None | **Cleared** | Embedded-auth fallback |
 | Keycloak | Apache-2.0 | None | **Cleared** | Self-hosted identity |
+| Ory Kratos | Apache-2.0 | None | **Cleared** | Headless identity alternative |
 | LibreTranslate | AGPL-3.0 | Argos models vary | **Conditional** | Network copyleft; model package licences must be audited |
 
 ### 2.2 Speech, language and segmentation

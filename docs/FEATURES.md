@@ -122,7 +122,7 @@ Status legend for this section:
 
 | ID | Feature | Approved scope | Status | Phase | Dependency |
 |---|---|---|---|---|---|
-| F-01 | Real Product Demonstration Editor | Upload or record real product footage; analyse, propose cuts, remove pauses/mistakes, improve audio, caption, narrate, export; preserve original | **Approved, not built** | 1 | CPU backend, FFmpeg, ASR |
+| F-01 | Real Product Demonstration Editor | Upload or record real product footage; analyse, propose cuts, remove pauses/mistakes, improve audio, caption, narrate, export; preserve original | **Approved; Phase 1 technical contract complete; not built** | 1 | CPU backend, FFmpeg, ASR |
 | F-02 | AI Advertising Director | Analyse the product, recommend audience, style, strategy, concepts, headlines, scripts, CTAs and alternatives | **Rule-based Creative Director exists; advanced AI director approved, not built** | 3 | Planner adapter, evidence rules |
 | F-03 | AI Presenter and Spokesperson Studio | Choose or create a presenter, script, voice, lip-sync and disclosure | **Approved, not built** | 4 | GPU, consent, presenter licence |
 | F-04 | Multiple Advertisement Versions | Generate several distinct approved versions and rank them | **Deterministic variations exist; campaign-grade versions not built** | 3 | Director, EDL, quality |
@@ -140,7 +140,7 @@ Status legend for this section:
 
 ### Feature notes
 
-- **F-01** is the first implementation milestone. It must not be described as AI video generation; it is assisted editing of the seller's real footage.
+- **F-01** is the first implementation milestone. It must not be described as AI video generation; it is assisted editing of the seller's real footage. Its Phase 1 API, storage, EDL, export and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); implementation has not started.
 - **F-02** keeps the existing rule-based director. The advanced director may use an LLM for planning, but facts and claims still require human review.
 - **F-03** is not approved for production until consent, likeness, disclosure and model-licence review are complete.
 - **F-04** must not flood the seller with near-identical variants. Each variant needs a stated reason.

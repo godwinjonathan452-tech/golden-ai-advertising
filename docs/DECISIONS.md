@@ -18,6 +18,15 @@
 | A-012 | Real product footage is immutable and editing is non-destructive through a versioned EDL; every proposed edit and final export requires human review. | `docs/PRODUCTION_ENGINE.md`. |
 | A-013 | Generated scenes, synthetic voices and presenters must be labelled; invented product demonstrations, testimonials, results and claims are prohibited. | `docs/FEATURES.md`; `docs/SECURITY.md`. |
 | A-014 | Free/open-source and CPU-first components are preferred; GPU generation is optional and must have a hard cost cap. | `docs/TECHNOLOGY_AND_LICENSES.md`; `docs/INFRASTRUCTURE_AND_COST.md`. |
+| A-015 | Phase 1 hosting recommendation: single-VPS Docker Compose CPU pilot; Oracle Always Free as a zero-cost staging fallback; no Kubernetes. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §3. |
+| A-016 | Phase 1 storage recommendation: S3-compatible abstraction, self-hosted SeaweedFS for the pilot, optional Cloudflare R2 later; private buckets and content-addressed immutable sources. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4. |
+| A-017 | Phase 1 auth recommendation: self-hosted Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Final provider selection remains O-011. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5. |
+| A-018 | Phase 1 processing contract: presigned staging upload, immutable source, staged ingest/analyse/render jobs, versioned EDL and approval before render. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §6–§8. |
+| A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
+| A-020 | Phase 1 cost policy: CPU only, 1 GB upload, 10-minute source, 60-second output, 10 GB workspace quota and no GPU/paid API. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12. |
+| A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
+| A-022 | Phase 1 retention defaults: source 90 days, proxy 7 days, renders 30 days, transcript 90 days; configurable and subject to founder approval. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4. |
+| A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 existing checks. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
 
 ## Open — founder decision required
 
@@ -33,13 +42,183 @@
 | O-008 | When may the first push and public deployment happen? | No push or deploy has been performed. |
 | O-009 | Where will the backend run, and in which data region? | Required before storing seller footage, faces or voices. |
 | O-010 | Should the backend live in this repository or a separate private service repository? | Affects access control, deployment and commercial-source exposure. |
-| O-011 | Which account provider is approved: Supabase Auth, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
-| O-012 | Which object-storage provider and retention policy are approved? | Required before video uploads and deletion. |
+| O-011 | Which account provider is approved: Supabase Auth, FastAPI-Users, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
+| O-012 | Which object-storage backend is approved for the first deployment: SeaweedFS or Cloudflare R2? | Required before upload and storage implementation. |
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
 | O-014 | Is a synthetic presenter offered at all, and under what consent/disclosure policy? | Required before presenter research becomes a product. |
 | O-015 | What is the H.264/AAC patent-licensing posture? | MP4 delivery may carry codec patent obligations separate from FFmpeg's copyright licence. |
-| O-016 | What are the maximum upload size, duration and retention period? | Required before storage and abuse controls. |
+| O-016 | What are the maximum upload size and source duration? | Required before upload validation and quota enforcement. |
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
+| O-018 | Is Oracle Cloud Always Free acceptable for staging only, or is a paid VPS required from day one? | Free-tier capacity and terms can change; it is not a production SLA. |
+| O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
+| O-020 | Where will encrypted backups live, and when will a restore test be performed? | Required before accepting public customer media. |
+| O-021 | Are the proposed retention defaults approved: source 90 days, proxy 7 days, renders 30 days, transcript 90 days? | Required before any deletion policy is published. |
+| O-022 | Is French beta approved, and who reviews quality? | Required before advertising French support. |
+| O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
+| O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
+| O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
+
+## Phase 1 decision records — recommendations, not activation
+
+These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). None authorises implementation, spending, hosting, accounts or deployment. The founder must approve the open items above.
+
+### A-015 — Phase 1 hosting
+
+**Recommended approach:** a single VPS running Docker Compose: Caddy, FastAPI, Supabase Auth, PostgreSQL, RabbitMQ, Celery worker and SeaweedFS. Use a 4 vCPU / 8 GB / 160 GB SSD pilot and keep every service except Caddy private. Use Oracle Cloud Always Free only as a zero-cost development/staging option, not as the sole production copy.
+
+**Confirmed fact:** Oracle's Always Free tier provides 1,500 OCPU-hours and 9,000 GB-hours per month on Ampere A1, equivalent to 2 OCPU / 12 GB, plus 200 GB block storage. Source: <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>. Free-tier capacity and terms can change; it is not a production SLA.
+
+**Alternatives considered:** managed PaaS (Fly.io/Railway/Render), managed Kubernetes, Oracle Always Free as primary, home/office server. PaaS lowers setup effort but adds usage-based cost, ephemeral storage and vendor coupling. Kubernetes is disproportionate. A home server is not acceptable for public customer media.
+
+**Advantages:** fixed low cost, full control, data residency, local parity, persistent disk for media, no vendor lock-in, easy CPU worker placement.
+
+**Disadvantages:** single point of failure; the founder must patch, back up, monitor and restore; vertical scaling only; no high availability.
+
+**Cost implications:** planning range **$15–$40/month** for the VPS, plus domain/backups; hard pilot ceiling **$50/month**. Oracle can be **$0** within its free allowance. These are estimates, not quotes.
+
+**Security implications:** requires firewall, SSH keys only, TLS, no public database/queue/storage, least-privilege containers, patched host and encrypted offsite backups. A single VPS concentrates risk.
+
+**Unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, and whether the backend lives in this repository or a separate private one.
+
+### A-016 — Object storage
+
+**Recommended approach:** put storage behind an S3-compatible adapter. Use self-hosted SeaweedFS for the pilot. Add an optional Cloudflare R2 or equivalent S3 backend later. Store originals in `sources/{workspace}/{sha256}/original.ext` with create-only semantics; never edit or overwrite the source object.
+
+**Confirmed facts:** SeaweedFS is Apache-2.0 and provides an S3-compatible gateway with presigned URL support behind a reverse proxy. Source: <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy>. Cloudflare R2 includes 10 GB-month free, lists standard storage at $0.015/GB-month and does not charge egress. Source: <https://developers.cloudflare.com/r2/pricing/>.
+
+**Alternatives considered:** local filesystem, MinIO (AGPL-3.0 obligations), Cloudflare R2 from day one, AWS S3, Supabase Storage. Local disk is simplest but not portable. MinIO adds AGPL review. R2 reduces egress cost but is a vendor dependency and its free 10 GB is small for video. S3 is durable but egress can be expensive.
+
+**Advantages:** portable API, immutable content-addressed source, private buckets, signed downloads, easy future migration, low pilot cost with local disk.
+
+**Disadvantages:** SeaweedFS is more complex than local disk; self-hosted storage needs backups; a single disk is not durable; Object Lock support must be verified before relying on it.
+
+**Cost implications:** included in VPS disk for the pilot; R2 costs are usage-based after the 10 GB free allowance. Storage growth is estimated at **0.2–0.6 GB per source minute plus variants**; use 0.5 GB as a planning unit.
+
+**Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
+
+**Unresolved questions:** SeaweedFS vs R2 for the first deployment, backup target, Object Lock/versioning support, retention defaults, and whether source originals are backed up offsite.
+
+### A-017 — User accounts and sessions
+
+**Recommended approach:** self-host Supabase Auth (GoTrue) with PostgreSQL; API/BFF issues secure HttpOnly session cookies; email verification required before upload; one personal workspace per user with schema support for future members; every query and object key scoped by `workspace_id`.
+
+**Confirmed facts:** Supabase Auth uses JWTs, supports password, magic link, OTP, social sign-in and SSO, and stores auth data in Postgres: <https://supabase.com/docs/guides/auth>. Docker Compose is the recommended self-hosting path, and self-hosters are responsible for hardening, backups, monitoring and uptime: <https://supabase.com/docs/guides/self-hosting>. The Auth repository is MIT licensed: <https://github.com/supabase/auth>.
+
+**Alternatives considered:** FastAPI-Users embedded (MIT; fewer services, more custom flow work), Keycloak (Apache-2.0; heavy), Ory Kratos (Apache-2.0; headless but complex), managed auth (fast but vendor/cost/data-processing dependency).
+
+**Advantages:** mature flows, JWT verification, email/magic-link/OTP options, self-hostable, fits Postgres, supports future MFA/SSO.
+
+**Disadvantages:** extra service and upgrade burden; full Supabase self-hosting has several containers; the operator owns security hardening and backups; auth UI still needs building.
+
+**Cost implications:** included in the VPS. No paid auth service. Email delivery may need a free/low-cost SMTP provider, which is an open decision.
+
+**Security implications:** secure HttpOnly cookies, token rotation, CSRF protection, email verification, rate limits, session revocation, no tokens in `localStorage`, no service-role key in the browser, least-privilege database roles.
+
+**Unresolved questions:** final auth choice (O-011), email provider, MFA requirement, session lifetime, account recovery policy, and whether to use Postgres RLS in addition to API authorization.
+
+### A-018 — Video processing contract
+
+**Recommended approach:** presigned upload to a private staging prefix; an ingest job hashes and validates the file, then promotes it with create-only semantics to an immutable source. Analysis runs as staged jobs, produces a transcript and a rule-based cut proposal, and pauses for seller approval. A versioned, checksummed EDL is frozen on approval. Rendering is blocked until approval and produces three MP4s plus captions and technical inspection results.
+
+**Alternatives considered:** direct API streaming upload; synchronous processing inside the request; a single monolithic job; editing the original in place; rendering from an unapproved draft.
+
+**Advantages:** resumable/fast upload path for large files; immutable original; stage-level retries; explicit human approval; reproducible renders; clear audit trail; no unbounded request workers.
+
+**Disadvantages:** more moving parts (staging, queue, worker, state machine); presigned storage configuration must be correct; checksum verification costs one full read; stage-level retries need careful idempotency.
+
+**Cost implications:** CPU-only; no paid API. The main cost is worker time and storage. A 30–60 second source with three 1080p outputs is estimated at **0.2–0.6 GB** and several CPU minutes; measure on the pilot.
+
+**Security implications:** presigned upload scope, size limits, magic-byte/ffprobe validation, no shell interpolation, non-root worker, restricted egress, no public bucket, tenant isolation, signed downloads.
+
+**Unresolved questions:** whether upload is presigned or API-streamed for the first release, exact worker sizing, whether stages share one job or use separate jobs, and the maximum retry budget.
+
+### A-019 — Initial language support
+
+**Recommended approach:** English is the only Tier A language. French becomes Tier B after measured ASR/TTS/translation quality on consented fixtures. Hausa and Yoruba are Tier C research pilots with visible warnings. Igbo is not supported for ASR/TTS initially.
+
+**Confirmed facts:** Whisper's language list includes English (`en`), French (`fr`), Hausa (`ha`) and Yoruba (`yo`), but not Igbo (`ig`): <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>. The official Piper voice catalogue includes French but does not list Hausa, Yoruba or Igbo: <https://github.com/rhasspy/piper/master/VOICES.md>. OPUS-MT has en-ha, en-ig and en-fr models; the repository describes models as CC-BY 4.0: <https://github.com/Helsinki-NLP/Opus-MT>. Kokoro's model card is English: <https://huggingface.co/hexgrad/Kokoro-82M>.
+
+**Alternatives considered:** launch all five languages at once; use NLLB for translation; use Coqui XTTS for more languages; use community Piper voices; use browser device voices. NLLB and XTTS have non-commercial or licence constraints; community voices are unvalidated; browser voices vary by device. These are not acceptable for a supported claim.
+
+**Advantages:** honest coverage; English can be validated end-to-end; French has all three components; Hausa/Yoruba can be researched without overclaiming; Igbo is not misrepresented.
+
+**Disadvantages:** limited initial reach; French quality still unproven; Hausa/Yoruba lack an official TTS path; Igbo has no Whisper ASR support in the official list.
+
+**Cost implications:** English/French are CPU-only with faster-whisper, Piper/Kokoro and OPUS-MT. No paid translation or voice API. Research on additional languages needs data, review time and possibly GPU inference, which is not approved.
+
+**Security implications:** consent for voice/face data; language-specific privacy review; machine translation labelled; no claim of fluency without human review; no training on customer data without consent.
+
+**Unresolved questions:** French quality threshold and reviewer; whether to use Kokoro or Piper for English; whether to research community voices; whether Hausa/Yoruba pilots are approved; how to source consented fixtures.
+
+### A-020 — Cost, limits and quotas
+
+**Recommended approach:** CPU-only Phase 1. Enforce 1 GB upload, 10-minute source, 60-second output, 10 GB workspace storage, 2 concurrent jobs, 10 renders/day, 3 retries, 30-minute render timeout and no GPU/paid API. Set a **$50/month** hard pilot ceiling with a **$25 warning**.
+
+**Alternatives considered:** unlimited free usage; GPU from day one; paid ASR/TTS; autoscaling workers; per-minute billing. Unlimited usage risks runaway cost; GPU and paid APIs are not approved; autoscaling is unnecessary for a pilot.
+
+**Advantages:** predictable cost, protects the zero-budget start, prevents queue starvation, bounds abuse, keeps renders small enough to test.
+
+**Disadvantages:** limits may frustrate some sellers; 1 GB/10 minutes excludes long footage; manual quota support may be needed; the pilot may hit CPU limits under load.
+
+**Cost implications:** fixed VPS plus storage/backups; planning **$15–$40/month**, hard ceiling **$50**. No paid API. GPU and egress costs are excluded because they are disabled.
+
+**Security implications:** server-side quota enforcement, upload caps before decode, rate limits, queue limits, no GPU secrets, no auto-billing; a compromised account can still consume CPU/storage within quota.
+
+**Unresolved questions:** whether the limits are approved, whether to offer a paid higher tier later, exact quota reset windows, and who receives cost alerts.
+
+### A-021 — Export formats
+
+**Recommended approach:** three MP4 outputs:
+
+- `vertical_9x16`: 1080×1920, 30 fps.
+- `square_1x1`: 1080×1080, 30 fps.
+- `landscape_16x9`: 1920×1080, 30 fps.
+
+All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 LUFS and -1 dBTP. Captions are generated per format and included as burn-in and sidecar where allowed.
+
+**Alternatives considered:** 4:5 only; 1080p60; HEVC; WebM; GIF; a single master plus client-side cropping. 4:5 is useful but less universal than 9:16/1:1/16:9. 60 fps increases cost. HEVC has compatibility issues. WebM is less accepted by ad platforms. Client-side crop cannot guarantee safe areas or captions.
+
+**Advantages:** broad platform coverage, one approved timeline, predictable encoding, good mobile/browser compatibility, manageable file sizes.
+
+**Disadvantages:** three renders cost CPU/storage; centre crop can hide product detail; 30 fps may not suit some source footage; H.264 patent posture still needs review.
+
+**Cost implications:** roughly 20–80 MB per 30-second 1080p output, plus captions/proxy; three outputs multiply render time. No paid encoder.
+
+**Security implications:** signed downloads, no public files, metadata/provenance, no hidden data streams, caption safe areas, no misleading reframing of product evidence.
+
+**Unresolved questions:** H.264/AAC licensing, whether 4:5 is added as a fourth output, whether 60 fps is needed, and the exact crop/contain default.
+
+### A-022 — Retention and deletion
+
+**Recommended approach:** source 90 days after last project activity, staging 24 hours, proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. All values configurable and subject to founder approval.
+
+**Alternatives considered:** keep everything forever; delete source immediately after render; 30-day source retention; user-controlled indefinite retention. Forever increases cost/risk; immediate deletion removes the audit trail; 30 days may be too short for disputes; indefinite retention conflicts with deletion expectations.
+
+**Advantages:** bounds storage, keeps source long enough for re-edits, removes temporary artefacts, supports deletion requests, keeps render downloads time-limited.
+
+**Disadvantages:** sellers may lose originals after 90 days; re-render after 30 days requires re-upload; backup deletion may lag; retention needs clear UI disclosure.
+
+**Cost implications:** significantly reduces storage growth; renders expire; source remains the largest retained item. Backups add cost.
+
+**Security implications:** deletion must remove derived assets and invalidate signed URLs by expiry; legal hold; consent withdrawal; audit; backups follow a separate window.
+
+**Unresolved questions:** whether 90/7/30/90 is approved, account-deletion window, legal-hold policy, backup deletion, and whether users can request longer retention.
+
+### A-023 — Phase 1 acceptance gate
+
+**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the existing 68 checks.
+
+**Alternatives considered:** manual demo-only acceptance; screenshot-only proof; unit tests without media inspection; accepting a rendered file because it opens. These are insufficient for a media pipeline.
+
+**Advantages:** measurable, reproducible, protects existing functionality, proves the secure download/retry paths, gives the founder evidence before launch.
+
+**Disadvantages:** requires real fixtures, a staging environment, media inspection and human review; takes time before any UI polish.
+
+**Cost implications:** test fixtures and a staging run cost CPU/storage; no paid services. The cost is small compared with a failed public launch.
+
+**Security implications:** tests must cover unauthorised access, expired URLs, checksum mismatch, malformed media, quota and retry/idempotency.
+
+**Unresolved questions:** who signs off each criterion, which fixture set is approved, and whether acceptance runs on the VPS or a local reference environment.
 
 ## Not decided by an agent
 

@@ -4,7 +4,7 @@
 **Current runtime:** v1.2.1 browser-only studio.
 **Scope:** real product video, photo-to-video, AI video generation, hybrid advertisements, voice, audio, subtitles and exports.
 
-This document is the blueprint for the video and voice engine and for the real product-demonstration workflow. It does not claim that a server, model, recorder or export path exists today. The current browser engine is described in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+This document is the blueprint for the video and voice engine and for the real product-demonstration workflow. It does not claim that a server, model, recorder or export path exists today. The current browser engine is described in [`ARCHITECTURE.md`](ARCHITECTURE.md). The concrete Phase 1 API, storage, auth, EDL, export, quota and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); it is **not implemented**.
 
 ---
 

@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased — Phase 1 technical contract (documentation only)
+
+**Goal:** make the real-video workflow technically achievable without implementing it, deploying it or activating paid infrastructure.
+
+### Added
+
+- `docs/PHASE_1_TECHNICAL_CONTRACT.md`: hosting, storage, accounts, upload, ffprobe, proxy, transcript, rule-based cut proposal, seller approval, versioned EDL, captions, audio, three MP4 exports, signed downloads, errors, retries, quotas, languages and acceptance criteria.
+
+### Changed
+
+- `docs/DECISIONS.md`: added A-015–A-023 and new open decisions for Phase 1 hosting, storage, auth, processing, languages, cost limits, exports, retention and acceptance.
+- `docs/ARCHITECTURE.md`: added the Phase 1 pilot topology, module boundaries and pipeline state.
+- `docs/ROADMAP.md`: marked the Phase 1 contract complete and implementation not started; added limits and the 13-criterion release gate.
+- `docs/INFRASTRUCTURE_AND_COST.md`: added hosting comparison, Phase 1 cost envelope and hard limits.
+- `docs/SECURITY.md`: added Phase 1 account, session, upload, signed-download, retention and release-gate controls.
+- `docs/TEST_REGISTER.md`: added the Phase 1 acceptance matrix, explicitly **not executed**.
+- `docs/FEATURES.md`: marked F-01 contract complete, not built.
+- `docs/README.md`, `README.md` and `AGENTS.md`: linked the Phase 1 contract and updated status.
+
+### Preserved
+
+- All 12 departments, formats, templates, plans and currencies.
+- The browser-only poster, copy, Creative Director, intelligence, video, voice and download engines.
+- All existing test files; no `site/` or `tests/` changes.
+- The original GOLDEN DIGITAL repository remains untouched.
+
+### Not activated
+
+- Backend, accounts, database, queue, object storage or worker.
+- Any paid AI, GPU provider, subscription or payment.
+- AI presenters, virtual models, lip-sync or licensed music.
+- Deployment, Pages activation, merge or public launch.
+- Phase 1 implementation.
+
+### Verification
+
+Documentation checks and all 68 existing automated checks. Phase 1 acceptance is **not executed**. See `docs/TEST_REGISTER.md`.
+
 ## Unreleased — master architecture expansion (documentation only)
 
 **Goal:** record the founder-approved advertising-production scope without implementing, deploying or activating a paid service.

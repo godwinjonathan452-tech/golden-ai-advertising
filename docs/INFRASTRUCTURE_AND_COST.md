@@ -12,7 +12,7 @@ The founder has a zero-naira starting budget. The architecture therefore separat
 | Tier | What it enables | Planning cost | Paid activation |
 |---|---|---:|---|
 | T0 — current | Existing browser-only studio: posters, copy, browser video, device voice | **$0/month** | None |
-| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$25–80/month** | None; free/open-source stack |
+| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$15–80/month** | None; free/open-source stack |
 | T2 — photo and campaign | Background removal, product photography, campaign versions, more storage | **$80–250/month** | None, unless GPU image generation is enabled |
 | T3 — GPU generation | Wan/Cog/FLUX/presenter experiments, queued and capped | **$0.30–$1.50 per GPU-hour** + storage/egress | Requires founder cap |
 | T4 — commercial scale | Multiple workers, CDN, monitoring, support | Usage-based | Requires pricing and payment decisions |
@@ -47,6 +47,23 @@ Minimum sizing:
 | Bandwidth | Metered | Downloads can exceed compute cost at scale |
 
 A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in service fees. That is the recommended first build and test environment.
+
+### Phase 1 pilot envelope and hosting comparison
+
+The Phase 1 contract narrows the pilot to CPU-only real video and a 10 GB workspace quota. The practical monthly envelope is **$15–$40**, with a **$50 hard ceiling** and **$25 warning**.
+
+| Hosting option | Advantages | Disadvantages | Planning cost |
+|---|---|---|---:|
+| **Single VPS + Docker Compose** | Fixed cost, full control, persistent disk, easy CPU worker | Single point of failure; founder operates backups and patching | **$15–$40/month** |
+| **Oracle Cloud Always Free** | **Confirmed:** 1,500 OCPU-hours and 9,000 GB-hours/month, equivalent to 2 OCPU/12 GB, plus 200 GB block storage | Capacity varies; ARM; terms can change; no production SLA | **$0** within allowance |
+| **Managed PaaS** | Faster setup, managed TLS/logs, API scaling | Usage-based cost, ephemeral disks, cold starts, limited workers | **$20–$100+/month** when real |
+| **Kubernetes** | Horizontal scale and isolation | Heavy operational and cost overhead | Not justified |
+| **Home server** | Near-zero monthly fee | Power, outages, residential IP, physical risk | Not recommended |
+
+**Confirmed source:** <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
+**Reference for current VPS prices:** <https://www.hetzner.com/cloud/> (verify before purchase).
+
+**Recommendation:** a 4 vCPU / 8 GB / 160 GB SSD VPS for the pilot. Use Oracle Always Free only for development/staging, never as the only copy of customer footage.
 
 ### Phase 2–3 — product photography and campaigns
 
@@ -128,11 +145,11 @@ A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour
 
 | Item | Low | High |
 |---|---:|---:|
-| CPU worker + API | $15 | $50 |
-| Database | $5 | $15 |
-| Object storage | $3 | $10 |
-| Backups / monitoring | $2 | $10 |
-| **Total** | **$25** | **$85** |
+| CPU worker + API | $10 | $45 |
+| Database | $3 | $15 |
+| Object storage | $1 | $10 |
+| Backups / monitoring | $1 | $10 |
+| **Total** | **$15** | **$80** |
 
 Assumptions: one small region, a few hundred uploaded minutes, no CDN, no paid AI, no 24/7 GPU.
 
@@ -172,6 +189,25 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 8. **Retention.** Delete failed/partial renders and old proxies on a schedule.
 9. **No idle GPU.** A development GPU is not a production service.
 10. **Measure accepted output.** Track cost per approved advertisement, not cost per API call.
+
+### 6.1 Phase 1 hard limits
+
+| Limit | Phase 1 value |
+|---|---:|
+| Max upload | 1 GB |
+| Max source duration | 10 minutes |
+| Output duration | 5–60 seconds |
+| Max source resolution | 3840×2160 |
+| Workspace storage | 10 GB |
+| Concurrent jobs per workspace | 2 |
+| Global worker concurrency | 2 |
+| Renders per day | 10 |
+| Retries | 3 |
+| Render timeout | 30 minutes |
+| GPU | Disabled |
+| Paid AI APIs | Disabled |
+
+The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

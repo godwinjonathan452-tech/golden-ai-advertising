@@ -68,27 +68,33 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Goal:** a seller can upload or record a real product demonstration and receive a reviewable, truthful advertisement.
 
+**Contract status:** technical contract and decisions documented in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). **Implementation not started.**
+
 **Scope:**
 
 - Gallery upload and in-browser camera recording.
-- Immutable original + proxy + thumbnails.
+- Presigned staging upload, immutable content-addressed original + proxy + thumbnails.
 - `ffprobe` validation and technical analysis.
 - Scene/silence/repeat detection.
-- Proposed EDL with human approval.
+- Rule-based proposed EDL with seller approval.
 - Trim, remove pauses, improve audio, preserve original.
 - faster-whisper transcript and editable captions.
-- SRT/VTT and burned-in captions.
+- SRT/VTT, burn-in and per-format caption safe areas.
 - Kokoro English narration or seller-supplied audio.
 - Music/SFX mixing with ducking and loudness normalisation.
-- 9:16, 1:1 and 16:9 MP4 exports.
+- 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 exports.
 - Signed downloads, retention and audit record.
 - Existing 68 checks still pass.
 
+**Phase 1 limits:** 1 GB upload, 10-minute source, 5–60 second output, 10 GB workspace storage, CPU only, no GPU or paid API. See the contract for the full quota and retry policy.
+
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 
-**Infrastructure:** CPU worker, PostgreSQL, queue, object storage. No GPU, no paid provider.
+**Infrastructure:** CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth on a small VPS. No GPU, no paid provider.
 
-**Release gate:** real footage + approved EDL + three playable MP4s + human truthfulness review.
+**Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
+
+**Founder decisions still required:** host/region, auth choice, storage/backup, retention, limits, French beta and H.264/AAC posture. See [`DECISIONS.md`](DECISIONS.md).
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

@@ -129,7 +129,27 @@ If a free tier is introduced, it must not expose an uncapped GPU or a paid provi
 
 The five-free-AI-use offer remains not active.
 
-## 10. Payment architecture boundary
+## 10. Phase 1 entitlement and usage model — design only
+
+Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The schema should nevertheless support future entitlements so that limits are enforced server-side rather than in the browser.
+
+| Entitlement | Phase 1 pilot value | Future use |
+|---|---:|---|
+| `max_upload_bytes` | 1 GB | Per-file cap |
+| `max_duration_ms` | 10 minutes | Source cap |
+| `max_output_duration_ms` | 60 seconds | Advertising output cap |
+| `storage_bytes` | 10 GB | Workspace storage |
+| `concurrent_jobs` | 2 | Worker fairness |
+| `renders_per_day` | 10 | CPU/storage control |
+| `allowed_languages` | `en` | Language tiering |
+| `watermark` | TBD | Free-tier policy |
+| `priority_queue` | false | Future paid priority |
+
+`plan_code`, `entitlements` and `usage_counters` are metadata. They do not create a price, credit balance, invoice or checkout. The definition of one AI use and all pricing remain open in [`DECISIONS.md`](DECISIONS.md) (O-002, O-003, O-004).
+
+**Security rule:** the API enforces entitlements. Hiding a button in the browser is not a quota control.
+
+## 11. Payment architecture boundary
 
 The future checkout remains server-side:
 

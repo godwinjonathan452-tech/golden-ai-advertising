@@ -46,6 +46,7 @@ The founder approved a larger advertising-production platform: real product-vide
 **None of that platform is implemented.** The current runtime remains the browser-only v1.2.1 studio. The planning documents are:
 
 - [`docs/README.md`](docs/README.md) — documentation index
+- [`docs/PHASE_1_TECHNICAL_CONTRACT.md`](docs/PHASE_1_TECHNICAL_CONTRACT.md) — Phase 1 real-video contract: hosting, storage, accounts, APIs, EDL, exports, quotas, retries and acceptance criteria (contract only; not implemented)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — current and target architecture
 - [`docs/FEATURES.md`](docs/FEATURES.md) — complete 15-feature register
 - [`docs/PRODUCTION_ENGINE.md`](docs/PRODUCTION_ENGINE.md) — real video and voice engine blueprint

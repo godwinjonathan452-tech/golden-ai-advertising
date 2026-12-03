@@ -27,6 +27,7 @@ This index separates what is working today from what is approved for later phase
 
 | Document | Purpose |
 |---|---|
+| [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) | **Phase 1 contract:** hosting, storage, accounts, upload, ffprobe, proxy, transcript, proposal, EDL, captions, audio, three MP4s, signed downloads, errors, retries, quotas, languages and acceptance criteria |
 | [`PRODUCTION_ENGINE.md`](PRODUCTION_ENGINE.md) | Real product-video architecture and the video / voice engine blueprint |
 | [`AI_PRODUCTION_DIRECTOR.md`](AI_PRODUCTION_DIRECTOR.md) | Coordinating production director and specialist capabilities |
 | [`TECHNOLOGY_AND_LICENSES.md`](TECHNOLOGY_AND_LICENSES.md) | Model and technology research, code and weight licences, commercial-use findings |

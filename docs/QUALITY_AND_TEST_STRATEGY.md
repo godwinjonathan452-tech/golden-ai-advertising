@@ -195,6 +195,8 @@ A phase is not releasable until:
 9. No secret, paid key or personal data is committed.
 10. The founder approves the release and any paid activation.
 
+The exact Phase 1 gate is the 13-criterion matrix in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14. It is **not executed**.
+
 ---
 
 ## 12. Evidence discipline

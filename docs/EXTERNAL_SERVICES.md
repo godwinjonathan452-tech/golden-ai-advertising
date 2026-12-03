@@ -104,3 +104,21 @@ A provider may be proposed only after:
 6. The adapter is tested with a failure path and a cancellation path.
 
 Until then, the category is **not connected**.
+
+## 8. Phase 1 platform services — candidates, not connected
+
+The real-video pilot needs platform services, not only AI providers. None is purchased, activated or connected.
+
+| Category | Candidate | Status | Boundary |
+|---|---|---|---|
+| Hosting | Single VPS + Docker Compose | **Recommended; not activated** | Fixed-cost pilot; founder must approve provider/region |
+| Free staging | Oracle Cloud Always Free | **Optional; not activated** | 2 OCPU/12 GB equivalent within the published allowance; no production SLA |
+| Object storage | Self-hosted SeaweedFS | **Recommended; not activated** | Private S3-compatible gateway; presigned upload/download |
+| Object storage | Cloudflare R2 | **Alternative; not activated** | 10 GB-month free, no egress fees, paid beyond; vendor dependency |
+| Auth | Self-hosted Supabase Auth (GoTrue) | **Recommended; not activated** | MIT; PostgreSQL; secure cookies via API |
+| Auth alternative | FastAPI-Users | **Fallback; not activated** | MIT; fewer services, more custom flow work |
+| Queue | Celery + RabbitMQ | **Recommended; not activated** | Durable jobs, retries, dead letters |
+| Reverse proxy | Caddy | **Recommended; not activated** | TLS and routing |
+| Email | SMTP provider | **Open decision** | Required for verification and password reset |
+
+The full contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Hosting, storage and auth choices remain subject to founder approval in [`DECISIONS.md`](DECISIONS.md).

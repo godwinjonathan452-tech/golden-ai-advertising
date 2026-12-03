@@ -247,3 +247,66 @@ No backend, upload, voice, presenter or payment feature is public until:
 7. The privacy notice and retention policy are approved.
 8. A human truthfulness review is complete.
 9. The founder approves the release.
+
+---
+
+## 21. Phase 1 account and session controls
+
+Recommended implementation controls from [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md):
+
+- Self-host Supabase Auth with PostgreSQL; do not use the Supabase CLI local stack as production.
+- Require email verification before upload.
+- Use short-lived access tokens and rotating refresh tokens.
+- Deliver sessions in secure `HttpOnly`, `SameSite=Lax` cookies; never store tokens in `localStorage`.
+- Require CSRF protection for state-changing requests.
+- Rate-limit login, password reset, verification and upload URL creation.
+- Scope every query and object key to `workspace_id`.
+- Check authorisation on every request, not only in the UI.
+- Keep database and storage roles least-privilege.
+- Never expose the service-role key or auth admin secret to the browser.
+
+A single personal workspace is sufficient for Phase 1, but the schema must support future members and roles.
+
+## 22. Phase 1 upload and download controls
+
+- Presigned upload URL scoped to one staging key, 15-minute expiry.
+- Enforce the 1 GB and 10-minute limits before and after upload.
+- Compute SHA-256 server-side; reject a mismatch.
+- Run `ffprobe` with a timeout and resource limits.
+- Validate magic bytes/container/codec, not only the filename or declared MIME type.
+- Promote to an immutable content-addressed source with create-only semantics.
+- Never pass a user filename or metadata into a shell string.
+- Keep staging private and delete it after ingest or 24 hours.
+- Issue download URLs only to an authenticated owner/editor; expire in 10 minutes.
+- Do not log signed URLs; log request ID, user/workspace, export ID and outcome.
+- Reject downloads for deleted/expired exports.
+- Rate-limit downloads and uploads per workspace.
+
+## 23. Phase 1 retention and quota controls
+
+Recommended defaults: source 90 days, staging 24 hours, proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. These require founder approval.
+
+Enforce server-side:
+
+- 10 GB workspace storage.
+- 2 concurrent jobs per workspace.
+- 2 global worker slots.
+- 10 renders/day.
+- 3 retries.
+- 30-minute render timeout.
+
+At 80% storage/quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs.
+
+## 24. Phase 1 release gate
+
+No Phase 1 public deployment until:
+
+1. The 13 acceptance criteria in the technical contract pass.
+2. Unauthorised access and tenant-isolation tests pass.
+3. Upload checksum/malformed-file tests pass.
+4. Signed download expiry/revocation tests pass.
+5. Retry/idempotency tests pass.
+6. Backup and restore are tested.
+7. Retention and privacy copy are approved.
+8. All 68 existing checks still pass.
+9. The founder explicitly approves deployment.

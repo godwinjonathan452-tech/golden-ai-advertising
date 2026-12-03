@@ -282,8 +282,8 @@ See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, sig
 
 - Hosting provider and data region.
 - Whether the backend lives in this repository or a separate private service repository.
-- Account provider and session model.
-- Object storage choice under the AGPL/commercial review.
+- Account provider and session model (Supabase Auth vs FastAPI-Users).
+- Object storage backend (SeaweedFS vs R2), backup destination and retention.
 - GPU provider and monthly cap.
 - Which languages are validated first.
 - Whether synthetic presenters are offered at all.
@@ -291,3 +291,56 @@ See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, sig
 - Payment provider, currency settlement and credit definition.
 
 None of these may be invented by an agent. See [`DECISIONS.md`](DECISIONS.md).
+
+---
+
+## 13. Phase 1 concrete architecture (contract only)
+
+**Status:** documented, **not implemented**. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md).
+
+### 13.1 Pilot topology
+
+```
+Caddy (443)
+  |-- /api/*      -> FastAPI
+  |-- /storage/*  -> SeaweedFS S3 gateway (signed only)
+  |
+  +-- FastAPI
+        |-- Supabase Auth (JWT)
+        |-- PostgreSQL
+        |-- RabbitMQ
+        |-- SeaweedFS
+        +-- Celery worker (FFmpeg, faster-whisper, TTS, renderer)
+```
+
+One VPS, Docker Compose, no Kubernetes, no GPU, no paid API. The API and worker are separate containers. PostgreSQL, RabbitMQ and SeaweedFS are private.
+
+### 13.2 Module boundaries for a future implementation
+
+| Module | Responsibility | May not |
+|---|---|---|
+| `api` | Auth checks, quotas, project/EDL state, signed URLs | Decode media or hold a provider key in the browser |
+| `ingest` | Hash, `ffprobe`, immutable promote, proxy | Edit the source or render final ads |
+| `analyse` | ASR, transcript, rule-based cut proposal | Invent product facts or approve cuts |
+| `render` | Captions, three MP4s, audio mix, inspection | Render an unapproved EDL |
+| `auth` | Identity/session adapter | Own project data or media |
+| `storage` | S3-compatible adapter, signed URLs | Public listing |
+| `queue` | Durable jobs, retries, dead letters | Business rules |
+
+`server/` and any future worker code must stay outside `site/`. The published static app remains unchanged.
+
+### 13.3 Pipeline state
+
+```
+uploading -> verifying -> ready
+                         -> analysing -> awaiting_review
+                                           -> approved
+                                              -> rendering -> inspecting -> ready
+                                                             -> failed -> retry/dead-letter
+```
+
+A source is never edited. A render is reproducible only from the approved EDL and the original checksum.
+
+### 13.4 Contract link
+
+The API, storage, auth, EDL, export, language, quota, error and acceptance details are in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Decisions and unresolved items are in [`DECISIONS.md`](DECISIONS.md).
