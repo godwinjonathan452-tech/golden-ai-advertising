@@ -1,5 +1,8 @@
 # GOLDEN AI Advertising Studio v1.1 — Completeness Audit
 
+> **Inherited document.** This audit was written for the GOLDEN DIGITAL source at commit `551dd32`. It is preserved as provenance for the independent GOLDEN AI ADVERTISING STUDIO v1.2 application. Product names in the original text refer to the source project.
+
+
 **Date:** 2 Dec 2026
 **Branch:** `agent/advertising-studio-v1`
 **Scope:** audit the existing Advertising Studio against the 30 required

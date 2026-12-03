@@ -1,6 +1,6 @@
 /*
- * GOLDEN DIGITAL — Advertising Studio intelligence layer
- * Version 1.1 · Founder: Godwin Jonathan
+ * GOLDEN AI ADVERTISING STUDIO — intelligence layer
+ * Version 1.2 · Founder: Godwin Jonathan
  *
  * RULE-BASED ONLY. Product intelligence, workforce briefs, market notes,
  * competitor text analysis, quality judging, sales-readiness checks, coaching,
@@ -553,7 +553,7 @@
             note: "No marketplace, account, payment or listing service is connected. This file is a local preparation draft only.",
             listing: {
                 title: text(source.productName) || "Untitled product",
-                brand: text(source.brandName) || "GOLDEN DIGITAL",
+                brand: text(source.brandName) || "YOUR BRAND",
                 category: text(source.category) || DATA.departmentById(source.departmentId).category,
                 description: campaignInfo.description || "",
                 price: campaignInfo.price || "",

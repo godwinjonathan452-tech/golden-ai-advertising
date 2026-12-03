@@ -1,6 +1,6 @@
 /*
- * GOLDEN DIGITAL — Advertising Studio render engine
- * Version 1.0 · Founder: Godwin Jonathan
+ * GOLDEN AI ADVERTISING STUDIO — render engine
+ * Version 1.2 · Founder: Godwin Jonathan
  *
  * Canvas poster templates, image enhancement, plain-background removal,
  * multi-scene video frames and subtitle export. Everything runs locally.
@@ -291,7 +291,7 @@
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = department.palette.ink;
         ctx.font = "800 " + Math.round(unit * 0.036) + "px " + FONT;
-        const brandName = String(brand.name || "GOLDEN DIGITAL");
+        const brandName = String(brand.name || "YOUR BRAND");
         let brandSize = Math.round(unit * 0.036);
         while (brandSize > unit * 0.022 && ctx.measureText(brandName).width > textWidth) {
             brandSize -= 1;
@@ -325,7 +325,7 @@
 
         if (product.contact) parts.push("Contact: " + product.contact);
         if (product.website) parts.push(product.website);
-        if (!parts.length) parts.push("GOLDEN DIGITAL");
+        if (!parts.length) parts.push("YOUR BRAND");
 
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
@@ -342,7 +342,7 @@
         ctx.fillStyle = hexToRgba(department.palette.ink, 0.42);
         ctx.font = "600 " + Math.round(unit * 0.016) + "px " + FONT;
         ctx.textAlign = "center";
-        ctx.fillText("MADE WITH GOLDEN DIGITAL", width / 2, height - pad * 0.42);
+        ctx.fillText("MADE WITH GOLDEN AI ADVERTISING STUDIO", width / 2, height - pad * 0.42);
     }
 
     function drawTallBenefits(ctx, width, height, spec) {
@@ -1275,7 +1275,7 @@
         ctx.textBaseline = "middle";
         ctx.fillStyle = department.palette.ink;
         ctx.font = "800 " + Math.round(unit * 0.032) + "px " + FONT;
-        ctx.fillText(String(spec.brand && spec.brand.name || "GOLDEN DIGITAL"), pad + mark + unit * 0.02, pad + mark * 0.45);
+        ctx.fillText(String(spec.brand && spec.brand.name || "YOUR BRAND"), pad + mark + unit * 0.02, pad + mark * 0.45);
 
         ctx.fillStyle = hexToRgba(department.palette.ink, 0.6);
         ctx.font = "600 " + Math.round(unit * 0.018) + "px " + FONT;
@@ -1587,7 +1587,7 @@
         ctx.font = "600 " + Math.round(unit * 0.016) + "px " + FONT;
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillText("GOLDEN DIGITAL · ADVERTISING STUDIO", width / 2, height - unit * 0.02);
+        ctx.fillText("GOLDEN AI ADVERTISING STUDIO", width / 2, height - unit * 0.02);
     }
 
     global.GOLDEN_STUDIO_RENDER = {
