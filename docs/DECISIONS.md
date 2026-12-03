@@ -76,9 +76,11 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Cost implications:** planning range **$15–$40/month** for the VPS, plus domain/backups; hard pilot ceiling **$50/month**. Oracle can be **$0** within its free allowance. These are estimates, not quotes.
 
+**Capacity note:** the **160 GB** figure is the total host disk, not the per-workspace entitlement. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. A **10 GB** workspace quota is logical and separate. At **0.5 GB per source-minute equivalent**, the pilot disk supports about **180–240 source-minute equivalents across all workspaces** after headroom; one workspace supports about 20. The **100–500 GB** figure is a later shared tier and does not fit on this disk. See `INFRASTRUCTURE_AND_COST.md` §3.1 and `PHASE_1_TECHNICAL_CONTRACT.md` §4.7.
+
 **Security implications:** requires firewall, SSH keys only, TLS, no public database/queue/storage, least-privilege containers, patched host and encrypted offsite backups. A single VPS concentrates risk.
 
-**Unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, and whether the backend lives in this repository or a separate private one.
+**Unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, approval of the 10 GB / 160 GB / later 100–500 GB capacity model, and whether the backend lives in this repository or a separate private one.
 
 ### A-016 — Object storage
 
@@ -93,6 +95,8 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 **Disadvantages:** SeaweedFS is more complex than local disk; self-hosted storage needs backups; a single disk is not durable; Object Lock support must be verified before relying on it.
 
 **Cost implications:** included in VPS disk for the pilot; R2 costs are usage-based after the 10 GB free allowance. Storage growth is estimated at **0.2–0.6 GB per source minute plus variants**; use 0.5 GB as a planning unit.
+
+**Capacity reconciliation:** the **10 GB** workspace quota, **160 GB** pilot disk and **100–500 GB** later shared tier are not interchangeable. Using 0.5 GB per source-minute equivalent: one 10 GB workspace supports about **20 source-minute equivalents**; the 160 GB disk supports about **180–240 source-minute equivalents across all workspaces** after 40 GB overhead and 20% headroom; the later 100–500 GB tier supports about **200–1,000** before backups. These are planning bounds, not guarantees.
 
 **Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
 
@@ -136,7 +140,9 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Recommended approach:** English is the only Tier A language. French becomes Tier B after measured ASR/TTS/translation quality on consented fixtures. Hausa and Yoruba are Tier C research pilots with visible warnings. Igbo is not supported for ASR/TTS initially.
 
-**Confirmed facts:** Whisper's language list includes English (`en`), French (`fr`), Hausa (`ha`) and Yoruba (`yo`), but not Igbo (`ig`): <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>. The official Piper voice catalogue includes French but does not list Hausa, Yoruba or Igbo: <https://github.com/rhasspy/piper/master/VOICES.md>. OPUS-MT has en-ha, en-ig and en-fr models; the repository describes models as CC-BY 4.0: <https://github.com/Helsinki-NLP/Opus-MT>. Kokoro's model card is English: <https://huggingface.co/hexgrad/Kokoro-82M>.
+**Voice/TTS requirements:** narration must be sentence-aware and natural enough for human review; male and female voice options are required where the approved provider and licence support both; every language/voice pair needs its own quality and licence record; consent is mandatory for any identifiable person's voice; voice cloning is not a Phase 1 feature; audio must pass loudness, peak, clipping, sync and intelligibility checks; if local TTS is unavailable, fall back to seller-recorded narration or captions-only, never a silent substitution. See `PHASE_1_TECHNICAL_CONTRACT.md` §9.4.
+
+**Confirmed facts:** Whisper's language list includes English (`en`), French (`fr`), Hausa (`ha`) and Yoruba (`yo`), but not Igbo (`ig`): <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>. The official Piper voice catalogue includes French but does not list Hausa, Yoruba or Igbo: <https://github.com/rhasspy/piper/blob/master/VOICES.md>. OPUS-MT has en-ha, en-ig and en-fr models; the repository describes models as CC-BY 4.0: <https://github.com/Helsinki-NLP/Opus-MT>. Kokoro's model card is English: <https://huggingface.co/hexgrad/Kokoro-82M>.
 
 **Alternatives considered:** launch all five languages at once; use NLLB for translation; use Coqui XTTS for more languages; use community Piper voices; use browser device voices. NLLB and XTTS have non-commercial or licence constraints; community voices are unvalidated; browser voices vary by device. These are not acceptable for a supported claim.
 
@@ -148,7 +154,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** consent for voice/face data; language-specific privacy review; machine translation labelled; no claim of fluency without human review; no training on customer data without consent.
 
-**Unresolved questions:** French quality threshold and reviewer; whether to use Kokoro or Piper for English; whether to research community voices; whether Hausa/Yoruba pilots are approved; how to source consented fixtures.
+**Unresolved questions:** French quality threshold and reviewer; whether to use Kokoro or Piper for English; male/female voice coverage by language; consent evidence and revocation; naturalness threshold; whether to research community voices; whether Hausa/Yoruba pilots are approved; how to source consented fixtures.
 
 ### A-020 — Cost, limits and quotas
 
@@ -160,11 +166,13 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Disadvantages:** limits may frustrate some sellers; 1 GB/10 minutes excludes long footage; manual quota support may be needed; the pilot may hit CPU limits under load.
 
+**Capacity note:** 10 GB is a per-workspace quota; 160 GB is the host disk; 100–500 GB is a later shared tier. At 0.5 GB per source-minute equivalent, one workspace holds about 20 source-minute equivalents and the 160 GB pilot holds about 180–240 across all workspaces. This is a planning bound, not a promise.
+
 **Cost implications:** fixed VPS plus storage/backups; planning **$15–$40/month**, hard ceiling **$50**. No paid API. GPU and egress costs are excluded because they are disabled.
 
 **Security implications:** server-side quota enforcement, upload caps before decode, rate limits, queue limits, no GPU secrets, no auto-billing; a compromised account can still consume CPU/storage within quota.
 
-**Unresolved questions:** whether the limits are approved, whether to offer a paid higher tier later, exact quota reset windows, and who receives cost alerts.
+**Unresolved questions:** whether the limits and the 10 GB / 160 GB / later 100–500 GB capacity model are approved, whether to offer a paid higher tier later, exact quota reset windows, and who receives cost alerts.
 
 ### A-021 — Export formats
 
@@ -190,19 +198,19 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-022 — Retention and deletion
 
-**Recommended approach:** source 90 days after last project activity, staging 24 hours, proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. All values configurable and subject to founder approval.
+**Recommended approach:** source 90 days after last project activity, staging 24 hours, proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. A user may request account deletion with re-authentication and typed confirmation; the workspace owner may delete the workspace; source, render, transcript, caption, thumbnail and export objects are removed together; old signed URLs fail at expiry and are revoked where supported. Backups may retain deleted data for a bounded 30-day window; a restore must re-apply the deletion before serving traffic. Completion is confirmed by a deletion receipt and `GET /v1/me/deletion`. All values configurable and subject to founder approval.
 
-**Alternatives considered:** keep everything forever; delete source immediately after render; 30-day source retention; user-controlled indefinite retention. Forever increases cost/risk; immediate deletion removes the audit trail; 30 days may be too short for disputes; indefinite retention conflicts with deletion expectations.
+**Alternatives considered:** keep everything forever; delete source immediately after render; 30-day source retention; user-controlled indefinite retention; immediate hard delete without a grace period. Forever increases cost/risk; immediate deletion removes the audit trail; 30 days may be too short for disputes; indefinite retention conflicts with deletion expectations; immediate hard delete removes the cancellation path and can make mistaken deletion irreversible.
 
-**Advantages:** bounds storage, keeps source long enough for re-edits, removes temporary artefacts, supports deletion requests, keeps render downloads time-limited.
+**Advantages:** bounds storage, keeps source long enough for re-edits, removes temporary artefacts, supports deletion requests, keeps render downloads time-limited, gives a cancellation window, and states backup limitations honestly.
 
-**Disadvantages:** sellers may lose originals after 90 days; re-render after 30 days requires re-upload; backup deletion may lag; retention needs clear UI disclosure.
+**Disadvantages:** sellers may lose originals after 90 days; re-render after 30 days requires re-upload; backup deletion may lag; retention needs clear UI disclosure; a 30-day grace period delays final erasure.
 
 **Cost implications:** significantly reduces storage growth; renders expire; source remains the largest retained item. Backups add cost.
 
-**Security implications:** deletion must remove derived assets and invalidate signed URLs by expiry; legal hold; consent withdrawal; audit; backups follow a separate window.
+**Security implications:** deletion must remove derived assets and invalidate signed URLs by expiry; legal hold; consent withdrawal; audit; backups follow a separate window; deletion requests require re-authentication; object-lock/versioning must not silently block erasure.
 
-**Unresolved questions:** whether 90/7/30/90 is approved, account-deletion window, legal-hold policy, backup deletion, and whether users can request longer retention.
+**Unresolved questions:** whether 90/7/30/90 is approved, account-deletion grace period, legal-hold policy, exact backup deletion window, deletion-receipt retention, and whether users can request longer retention.
 
 ### A-023 — Phase 1 acceptance gate
 

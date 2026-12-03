@@ -63,6 +63,29 @@ The Phase 1 contract changed documentation only. Documentation review checked th
 
 **No runtime file under `site/` or `tests/` was changed.**
 
+## Documentation correction pass — 3 Dec 2026
+
+The audit-follow-up corrections changed documentation only. Verification results:
+
+| Check | Result |
+|---|---|
+| Relative documentation links | **No missing links** |
+| External documentation URLs | **52/52 HTTP 200** |
+| Broken citation URLs before correction | 3 unique URLs (5 references) |
+| Broken citation URLs after correction | **0** |
+| Storage figures reconciled | 10 GB per workspace, 160 GB host disk, later 100–500 GB tier |
+| Source-minute calculation added | Yes — 0.5 GB per source-minute equivalent |
+| Voice/TTS contract expanded | Yes — modes, genders, languages, consent, quality, fallback |
+| Deletion/privacy contract expanded | Yes — account, workspace, source, render, backups, receipt |
+| `tests/check_app.py` | **23/23 PASS** |
+| `tests/check_text.js` | **10/10 PASS** |
+| `tests/check_image.js` | **3/3 PASS** |
+| `tests/check_studio.js` | **27/27 PASS** |
+| `tests/check_webm.js` | **5/5 PASS** |
+| **Total existing checks** | **68/68 PASS** |
+
+No file under `site/` or `tests/` was modified. The 13 Phase 1 acceptance criteria remain **not executed**; the results above are documentation and existing-application checks only.
+
 ## Phase 1 technical-contract acceptance criteria — not executed
 
 The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) defines 13 measurable acceptance criteria. **No Phase 1 acceptance run has been performed.** The existing browser suite remains the only executed evidence in this repository.

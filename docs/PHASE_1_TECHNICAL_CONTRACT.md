@@ -88,6 +88,8 @@ Caddy (TLS, reverse proxy, request IDs, rate limits)
 - No full non-linear multi-track editor.
 - No claim that every language works.
 
+These Phase 1 non-goals do not remove approved later scope. The four production methods — photo-to-video, real video-to-advertisement, AI video generation and hybrid advertisement — and all 15 approved features remain recorded in [`PRODUCTION_ENGINE.md`](PRODUCTION_ENGINE.md) and [`FEATURES.md`](FEATURES.md). Phase 1 implements only the real recorded-video demonstration path, not AI scene generation, presenters or lip-sync.
+
 ---
 
 ## 3. Backend hosting
@@ -242,6 +244,27 @@ These are **recommendations**, not approved policy. The founder must approve ret
 - Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>
 - Do not rely on a free tier for permanent originals.
 
+### 4.7 Capacity reconciliation
+
+Three storage figures describe three different limits:
+
+| Figure | Meaning |
+|---|---|
+| **10 GB** | Per-workspace logical quota. It limits one workspace's source, proxy, transcript and render storage. |
+| **160 GB** | Total pilot VPS disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
+| **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
+
+Planning unit: **one source-minute equivalent = 0.5 GB**, meaning one minute of source plus its normal proxy, transcript, thumbnails and one approved three-format render set.
+
+| Capacity | Calculation | Planning result |
+|---|---:|---|
+| One 10 GB workspace | 10 / 0.5 | About **20 source-minute equivalents**; warn at 8 GB (about 16). |
+| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**, leaving about 5 GB of the 10 GB quota for revisions or extra renders. |
+| 160 GB pilot disk | (160 − 40) / 0.5 = 240; apply 20% headroom | About **180–240 source-minute equivalents across all workspaces**, not per workspace. |
+| Later 100–500 GB shared tier | 100 / 0.5 to 500 / 0.5 | About **200–1,000 source-minute equivalents** before backups. |
+
+These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention. The per-workspace quota remains authoritative even when the host has spare capacity.
+
 ---
 
 ## 5. User accounts and ownership
@@ -329,6 +352,52 @@ No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUN
 
 **Recommendation:** Supabase Auth for the first secure implementation; keep FastAPI-Users as the fallback if operational simplicity wins. Final choice remains open in `DECISIONS.md`.
 
+### 5.7 Account, workspace and media deletion
+
+**Status:** contract only. No deletion workflow is implemented.
+
+**State machine:** `active -> pending_deletion -> deleting -> deleted`. Cancellation is allowed during `pending_deletion`. A legal hold pauses hard deletion and must be recorded explicitly.
+
+#### 5.7.1 User-requested account deletion
+
+- Require re-authentication and a typed confirmation before accepting the request.
+- Show the scope: account, workspace, projects, source media, derived media, transcripts, renders, exports, job history and sessions.
+- Send a confirmation email with a deletion ID and a cancellation link.
+- Revoke sessions and disable the auth account at the start of hard deletion.
+- Keep only the minimum audit record, security logs and legal-hold record required by policy.
+- Do not claim deletion is complete until the primary purge succeeds.
+
+#### 5.7.2 Workspace data deletion
+
+- The workspace owner may request workspace deletion; Phase 1 has one personal workspace per user.
+- Cancel queued jobs and stop new uploads/renders immediately.
+- Delete projects, assets, EDL versions, renders, exports, transcripts, captions, thumbnails, staging objects and job metadata.
+- Remove workspace membership and entitlement records, or pseudonymise the minimum audit record.
+- Reject new requests with `403 WORKSPACE_DELETING` while deletion is in progress.
+
+#### 5.7.3 Source video and render deletion
+
+- Delete the immutable source object and every derived object, including proxies, transcripts, captions, thumbnails, renders and export links.
+- Stop issuing signed URLs immediately; existing signed URLs must fail at expiry and should be revoked where the storage backend supports it.
+- Purge application caches and search/index entries.
+- A deleted source cannot be used to create a new render, even if an old EDL remains.
+- Deletion is audited with asset/render IDs, actor, timestamp and outcome, without retaining the media itself.
+
+#### 5.7.4 Backup retention and limitations
+
+- Encrypted backups may retain deleted data for a bounded window, recommended **30 days**, subject to founder approval.
+- Backups are not directly editable. A restore must re-apply the recorded deletion before the restored environment serves traffic.
+- Deletion confirmations must state the backup expiry date and must not promise immediate erasure from backups.
+- Legal holds, tax records and security logs may survive longer only where the law requires it; the reason and retention period must be recorded.
+- Object Lock/versioning, if enabled, must have a documented deletion procedure; it must not silently block all erasure.
+
+#### 5.7.5 Confirmation of completed deletion
+
+- Provide `GET /v1/me/deletion` with state, scope, requested time, `completed_at`, `backup_until` and any legal-hold reason.
+- Send an email when primary deletion completes and another when the backup window ends.
+- A deletion receipt must include a deletion ID, the data classes removed, the data classes retained and the reason.
+- "Deleted" means the primary system no longer serves or lists the data; backup expiry is stated separately.
+
 ---
 
 ## 6. Processing pipeline contract
@@ -379,6 +448,21 @@ UPLOAD -> INGEST -> ANALYSE -> AWAITING_REVIEW -> RENDER -> INSPECT -> READY
 5. Store hashes, sizes and technical results.
 6. Publish signed download URLs only after inspection passes.
 
+### 6.5 Recorded-video demonstration path preserved
+
+The complete real recorded-video workflow remains:
+
+1. Seller records in the browser or uploads real product footage.
+2. The immutable original is stored and hashed.
+3. A proxy, transcript and technical metadata are produced.
+4. A rule-based proposal suggests cuts, pauses and cleanup.
+5. The seller reviews and approves or edits the EDL.
+6. Captions are generated; narration is seller-supplied or validated local TTS, with a captions-only fallback.
+7. Three MP4 variants are rendered and inspected.
+8. The seller downloads signed outputs with provenance and disclosure data.
+
+This path is the Phase 1 implementation. It does not replace photo-to-video, AI video generation or hybrid advertising; those remain approved later scope.
+
 ---
 
 ## 7. API contract
@@ -406,6 +490,10 @@ UPLOAD -> INGEST -> ANALYSE -> AWAITING_REVIEW -> RENDER -> INSPECT -> READY
 | `POST` | `/v1/auth/password-reset` | Request reset email | `202` |
 | `POST` | `/v1/auth/password-reset/confirm` | Set new password | `200` |
 | `GET` | `/v1/me` | User, workspace, plan, usage | `200` |
+| `DELETE` | `/v1/me` | Request account deletion after re-authentication | `202` |
+| `GET` | `/v1/me/deletion` | Deletion state, scope, completion and backup window | `200` |
+| `POST` | `/v1/me/deletion/cancel` | Cancel during the grace period | `200` |
+| `DELETE` | `/v1/workspaces/{workspace_id}` | Owner-only workspace deletion | `202` |
 | `POST` | `/v1/uploads` | Create upload and presigned PUT | `201` |
 | `POST` | `/v1/uploads/{upload_id}/complete` | Confirm upload and enqueue ingest | `202` |
 | `GET` | `/v1/uploads/{upload_id}` | Upload/ingest state | `200` |
@@ -415,6 +503,9 @@ UPLOAD -> INGEST -> ANALYSE -> AWAITING_REVIEW -> RENDER -> INSPECT -> READY
 | `POST` | `/v1/projects` | Create campaign project | `201` |
 | `GET` | `/v1/projects` | List own projects | `200` |
 | `POST` | `/v1/projects/{project_id}/source` | Attach one ready source asset | `200` |
+| `POST` | `/v1/projects/{project_id}/narration` | Create/replace narration from an approved script | `202` |
+| `GET` | `/v1/projects/{project_id}/narration` | Narration state, voice, duration, rights record | `200` |
+| `DELETE` | `/v1/projects/{project_id}/narration` | Remove narration and derived audio | `202` |
 | `GET` | `/v1/projects/{project_id}` | Project, source, latest proposal, renders | `200` |
 | `PATCH` | `/v1/projects/{project_id}` | Update brief/title, not approved EDL | `200` |
 | `DELETE` | `/v1/projects/{project_id}` | Soft delete with retention check | `202` |
@@ -425,6 +516,7 @@ UPLOAD -> INGEST -> ANALYSE -> AWAITING_REVIEW -> RENDER -> INSPECT -> READY
 | `POST` | `/v1/edl/{edl_id}/approve` | Freeze an approved version | `200` |
 | `POST` | `/v1/projects/{project_id}/renders` | Render approved EDL | `202` |
 | `GET` | `/v1/renders/{render_id}` | Render status and outputs | `200` |
+| `DELETE` | `/v1/renders/{render_id}` | Soft delete a render and its outputs | `202` |
 | `GET` | `/v1/exports/{export_id}/download` | Issue short-lived signed download | `200` |
 | `POST` | `/v1/jobs/{job_id}/retry` | Retry retryable job | `202` |
 | `POST` | `/v1/jobs/{job_id}/cancel` | Cancel queued/running job | `202` |
@@ -684,7 +776,16 @@ Stages are explicit: `hash`, `probe`, `promote`, `proxy`, `transcribe`, `propose
     "loudness_target_lufs": -14,
     "true_peak_db": -1.0,
     "music_asset_id": null,
-    "ducking": true
+    "ducking": true,
+    "narration": {
+      "mode": "none",
+      "asset_id": null,
+      "voice_id": null,
+      "language": "en",
+      "gender": null,
+      "synthetic": false,
+      "consent_record_id": null
+    }
   },
   "created_by": "usr_01...",
   "created_at": "2026-12-02T19:00:00Z",
@@ -706,6 +807,11 @@ Stages are explicit: `hash`, `probe`, `promote`, `proxy`, `transcribe`, `propose
 - `playback_rate` is between 0.5 and 2.0.
 - Transition durations are non-negative and do not exceed adjacent clips.
 - Caption language is in the project's allowed set.
+- Narration mode is one of `none`, `seller_upload`, `local_tts` or `captions_only`.
+- Seller-uploaded narration references an asset owned by the workspace and a consent/rights record.
+- Local TTS narration references a validated `voice_id` for the same language; a missing or unapproved voice blocks render.
+- Synthetic narration sets `synthetic: true` and a disclosure flag.
+- Narration cues remain within the approved timeline; no cumulative sync drift is allowed.
 - The EDL is rejected if the source is missing, deleted or not owned by the workspace.
 
 ### 8.3 Immutability and approval
@@ -756,6 +862,103 @@ Also produce SRT and VTT. Timestamps must be monotonic and within the source dur
 - Music, voice-over and effects are separate tracks in the EDL.
 - Duck music under speech.
 - Phase 1 uses seller-supplied or generated tone beds; no licensed library.
+- A render that clips, drops speech or exceeds the sync tolerance in §9.4.6 is blocked or marked `needs_review`.
+
+### 9.4 Narration and TTS contract
+
+**Status:** contract only. No TTS provider, voice model, voice clone or server narration is active. Provider selection remains open in A-019.
+
+#### 9.4.1 Narration modes
+
+| Mode | Meaning | Phase 1 status |
+|---|---|---|
+| `seller_upload` | Seller records or uploads narration with a consent/rights declaration | Required fallback; must be supported |
+| `local_tts` | Server generates narration from an approved script with a validated local voice | Conditional; enabled only after provider, licence and quality approval |
+| `none` | No narration; original audio and/or music only | Supported |
+| `captions_only` | No voice; captioned silent or original-audio video | Required fallback |
+
+No mode may be silently substituted for another. The UI and project record must show which mode produced the export.
+
+#### 9.4.2 Natural narration requirements
+
+- Split the script on sentence and clause boundaries, not word by word.
+- Normalise punctuation, numbers, prices, product names and acronyms before synthesis.
+- Support a pronunciation lexicon for brand and product names.
+- Allow speaking-rate adjustment within a validated range, recommended 0.85–1.15×.
+- Require human review before calling the result final or “natural”.
+- Do not claim human-quality emotion or accent accuracy without a measured sample.
+
+#### 9.4.3 Voice inventory and gender
+
+- Every voice entry carries `voice_id`, language, locale, declared gender presentation, licence, commercial status and a quality sample.
+- English must offer at least one validated male and one validated female voice **if the approved provider and licences support both**. This is a target, not a guarantee.
+- French follows the same rule only after Tier B testing.
+- Hausa, Yoruba and Igbo do not have an approved TTS voice in Phase 1. Do not show a working voice control for them.
+- The UI must not infer gender from a name, photo or account. It only displays declared voice metadata.
+- If no suitable voice exists, offer `seller_upload`, `captions_only` or `none`.
+
+#### 9.4.4 Multilingual narration
+
+- English is Tier A.
+- French is Tier B after measured ASR, translation and TTS review.
+- Hausa and Yoruba are Tier C research only; no full narration claim.
+- Igbo has no approved ASR or TTS path in Phase 1.
+- A translated script is machine-translated content and must be labelled and human-reviewable.
+- Each language/voice pair needs its own licence and quality record.
+
+#### 9.4.5 Voice consent and rights
+
+- The seller must confirm they own the script and have the right to use any uploaded voice recording.
+- Any identifiable person's voice requires written consent covering advertising use, territory, term and revocation.
+- Voice cloning is **not** a Phase 1 feature. It requires separate founder approval, identity verification, a revocation path and legal review.
+- No celebrity, public figure or third-party voice may be imitated.
+- No customer audio may train a model without explicit consent.
+- Synthetic narration must be disclosed in the project record and, where required, in output metadata.
+- A voice licence/consent record must be stored with the project; a missing record blocks render.
+
+#### 9.4.6 Audio quality checks
+
+| Check | Target |
+|---|---|
+| Loudness | -14 LUFS integrated for social/web exports, subject to platform review |
+| True peak | -1.0 dBTP or lower |
+| Clipping | None |
+| Sample rate | 48 kHz |
+| Channels | Stereo output; mono source is accepted and duplicated |
+| Voice/music balance | Music ducks under speech; voice remains intelligible |
+| Voice-over sync | Start and end within ±150 ms of the approved EDL cue; no cumulative drift |
+| Dropouts | No unintended silence or truncation |
+| Speech rate | Within the validated range; no unnatural pauses |
+| Intelligibility | Human spot-check on the approved fixture |
+
+If a check fails, block the render or mark it `needs_review`; never publish it silently.
+
+#### 9.4.7 Failure and fallback
+
+1. If local TTS is unavailable, retry within the job policy.
+2. If it still fails, offer seller-recorded or seller-uploaded narration.
+3. If that is unavailable, offer captions-only or no-narration export.
+4. Never insert a placeholder synthetic voice or a different-language voice without approval.
+5. Record the fallback in the render manifest and disclose that the export has no generated narration.
+
+#### 9.4.8 Narration API shape
+
+The provider remains open, but the contract requires:
+
+```json
+POST /v1/projects/{project_id}/narration
+{
+  "mode": "local_tts",
+  "script": "Approved commercial script.",
+  "language": "en",
+  "voice_id": "validated-en-female-01",
+  "gender_preference": "female",
+  "speed": 0.95,
+  "consent_record_id": null
+}
+```
+
+Response: `202` with `narration_id` and state `queued|generating|ready|needs_review|failed|unavailable`.
 
 ---
 
@@ -811,7 +1014,7 @@ Language support is evaluated **per component**. A language is not “supported�
 | **Yoruba** | Whisper **confirmed** (`yo`) | No official Piper voice in the official catalogue | Dedicated `en-yo` not verified; multilingual OPUS-MT may cover it | **Tier C — research; no full claim** |
 | **Igbo** | Igbo is **not** in Whisper's language list | No official Piper voice in the official catalogue | OPUS-MT `en-ig` exists | **Not supported for ASR/TTS; research only** |
 
-**Confirmed sources:** Whisper language list: <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>; official Piper voices catalogue: <https://github.com/rhasspy/piper/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices>; OPUS-MT: <https://github.com/Helsinki-NLP/Opus-MT>.
+**Confirmed sources:** Whisper language list: <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py>; official Piper voices catalogue: <https://github.com/rhasspy/piper/blob/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices>; OPUS-MT: <https://github.com/Helsinki-NLP/Opus-MT>.
 
 **Recommendation:** launch English first. Add French only after a measured quality pass on consented fixtures. Treat Hausa and Yoruba as research pilots with visible machine-translation/voice warnings. Do not advertise Igbo TTS or ASR until a supported model is found and tested.
 
@@ -833,7 +1036,7 @@ Language support is evaluated **per component**. A language is not “supported�
 | Min source duration | **2 seconds** | Avoid meaningless jobs |
 | Max EDL clips | **20** | Bounds render complexity |
 | Max EDL versions per project | **50** | Bounds audit/storage |
-| Workspace storage | **10 GB** | Pilot quota; warn at 8 GB |
+| Workspace storage | **10 GB** | Per-workspace logical quota; warn at 8 GB. Not the host disk. |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
 | Global worker concurrency | **2** | Match 4 vCPU pilot |
 | Renders per day per workspace | **10** | Bound CPU and storage |
@@ -844,6 +1047,8 @@ Language support is evaluated **per component**. A language is not “supported�
 | Worker idle policy | Stop after **5 minutes** idle in scheduled deployments | Avoid idle cost |
 | GPU | **Disabled** | Phase 1 is CPU-only |
 | Paid AI APIs | **Disabled** | No founder approval |
+
+**Capacity interpretation:** the 10 GB figure is a per-workspace logical quota. The 160 GB figure is the total pilot disk, of which about 100–120 GB is usable media after overhead. The 100–500 GB figure is a later shared tier, not Phase 1 capacity. See §4.7.
 
 ### 12.2 Budget policy
 
@@ -923,6 +1128,8 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 
 **Test environment assumption:** 4 vCPU / 8 GB RAM, a 30–60 second 1080p H.264/AAC fixture, and a clean database. Timing targets are measurements, not release claims.
 
+**Conditional voice/audio gate:** if narration is enabled, the checks in §9.4.6 must pass before AC-10 is accepted. This is conditional until a TTS provider and voice inventory are approved.
+
 **Not executed:** these criteria are a contract for future implementation. No Phase 1 acceptance run has been performed.
 
 ---
@@ -942,6 +1149,9 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - H.264/AAC patent-licensing posture.
 - Domain, CDN and public-launch approval.
 - Whether a watermark is required on the free/pilot tier.
+- Phase 1 storage sizing: approve 10 GB per workspace, the 160 GB pilot disk and the later 100–500 GB tier as separate limits.
+- TTS provider, voice inventory, male/female coverage by language, consent evidence and narration quality threshold.
+- Account-deletion grace period, backup deletion window, legal-hold policy and deletion-receipt retention.
 - Payment, credits and pricing remain entirely undecided.
 
 No agent may invent these decisions. See [`DECISIONS.md`](DECISIONS.md).
@@ -962,7 +1172,7 @@ No agent may invent these decisions. See [`DECISIONS.md`](DECISIONS.md).
 | Ory Kratos is Apache-2.0 | <https://github.com/ory/kratos> |
 | SeaweedFS is Apache-2.0 and provides an S3-compatible gateway with presigned URL support | <https://github.com/seaweedfs/seaweedfs> and <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy> |
 | Whisper's language list includes English, French, Hausa and Yoruba, but not Igbo | <https://github.com/openai/whisper/blob/main/whisper/tokenizer.py> |
-| The official Piper voice catalogue includes French, but does not list Hausa, Yoruba or Igbo | <https://github.com/rhasspy/piper/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices> |
+| The official Piper voice catalogue includes French, but does not list Hausa, Yoruba or Igbo | <https://github.com/rhasspy/piper/blob/master/VOICES.md> and <https://huggingface.co/rhasspy/piper-voices> |
 | OPUS-MT provides en-ha, en-ig and en-fr models; the repository describes models as CC-BY 4.0 | <https://github.com/Helsinki-NLP/Opus-MT> |
 | Kokoro's model card is English | <https://huggingface.co/hexgrad/Kokoro-82M> |
 | FFmpeg licensing depends on build configuration; LGPL build preferred, GPL build triggers obligations | <https://ffmpeg.org/legal.html> |

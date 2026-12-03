@@ -17,7 +17,7 @@ The founder has a zero-naira starting budget. The architecture therefore separat
 | T3 — GPU generation | Wan/Cog/FLUX/presenter experiments, queued and capped | **$0.30–$1.50 per GPU-hour** + storage/egress | Requires founder cap |
 | T4 — commercial scale | Multiple workers, CDN, monitoring, support | Usage-based | Requires pricing and payment decisions |
 
-The T1 range assumes a single small CPU worker, a small database and a few hundred gigabytes of object storage. It excludes a paid domain, SMS, email, support staff and payment fees.
+The T1 range assumes a single small CPU worker, a small database and roughly 100–120 GB of usable media on a 160 GB pilot disk. It excludes a paid domain, SMS, email, support staff and payment fees.
 
 ---
 
@@ -43,7 +43,7 @@ Minimum sizing:
 | Worker | 4–8 vCPU, 8–16 GB RAM | FFmpeg and Whisper are CPU-heavy |
 | PostgreSQL | 2 vCPU, 2–4 GB RAM, 20–50 GB disk | Start small; back up |
 | Queue | 1 small broker | RabbitMQ or Valkey |
-| Object storage | 100–500 GB | Originals, proxies, renders, thumbnails |
+| Object storage | 160 GB pilot disk, approx. 100–120 GB usable media; later 100–500 GB shared tier | Originals, proxies, renders, thumbnails; the 10 GB figure is a per-workspace quota, not the disk size |
 | Bandwidth | Metered | Downloads can exceed compute cost at scale |
 
 A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in service fees. That is the recommended first build and test environment.
@@ -103,7 +103,28 @@ A rough planning model for one uploaded minute:
 | Thumbnails and preview | 5–20 MB | Derived |
 | **Planning total** | **~0.2–0.6 GB per source minute + variants** | Use 0.5 GB as a conservative planning unit |
 
-At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. Keep failed and partial renders on a short retention policy.
+At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. That workload is at or beyond the top of the later 100–500 GB shared tier and is outside Phase 1. Keep failed and partial renders on a short retention policy.
+
+### 3.1 Capacity reconciliation
+
+Phase 1 uses three different storage numbers for three different things:
+
+| Figure | Meaning |
+|---|---|
+| **10 GB** | Per-workspace logical quota. It is not the host disk and is not reduced by another workspace's usage. |
+| **160 GB** | Total pilot VPS disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
+| **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
+
+Planning unit: **one source-minute equivalent = 0.5 GB**. This means one minute of source plus its normal proxy, transcript, thumbnails and one approved three-format render set. Actual size varies with codec, bitrate, resolution and retention.
+
+| Capacity | Calculation | Planning result |
+|---|---:|---|
+| One 10 GB workspace | 10 / 0.5 | About **20 source-minute equivalents**; warn at 8 GB (about 16). |
+| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**, leaving about 5 GB of the 10 GB quota for revisions or extra renders. |
+| 160 GB pilot disk | (160 − 40) / 0.5 = 240; apply 20% headroom | About **180–240 source-minute equivalents across all workspaces**, not per workspace. |
+| Later 100–500 GB shared tier | 100 / 0.5 to 500 / 0.5 | About **200–1,000 source-minute equivalents** before backups. |
+
+These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention on the pilot. The per-workspace 10 GB quota remains authoritative even when the host or shared tier has spare capacity.
 
 Egress is a separate cost. A single 30 s 1080p download can be 20–80 MB; 10,000 downloads can be 0.2–0.8 TB. Use signed URLs, expiry, download limits and a CDN only when the volume justifies it.
 
@@ -151,7 +172,7 @@ A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour
 | Backups / monitoring | $1 | $10 |
 | **Total** | **$15** | **$80** |
 
-Assumptions: one small region, a few hundred uploaded minutes, no CDN, no paid AI, no 24/7 GPU.
+Assumptions: one small region; about 180–240 source-minute equivalents across all workspaces on a 160 GB pilot after overhead; a single workspace is capped at 10 GB (about 20 source-minute equivalents); later 100–500 GB shared storage is a separate cost; no CDN, no paid AI, no 24/7 GPU.
 
 ### T2 — photo and campaign
 
@@ -207,7 +228,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | GPU | Disabled |
 | Paid AI APIs | Disabled |
 
-The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
+The 10 GB figure is a per-workspace logical quota; the 160 GB figure is the host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

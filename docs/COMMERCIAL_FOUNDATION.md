@@ -138,7 +138,7 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `max_upload_bytes` | 1 GB | Per-file cap |
 | `max_duration_ms` | 10 minutes | Source cap |
 | `max_output_duration_ms` | 60 seconds | Advertising output cap |
-| `storage_bytes` | 10 GB | Workspace storage |
+| `storage_bytes` | 10 GB | Workspace logical storage quota |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |
 | `allowed_languages` | `en` | Language tiering |

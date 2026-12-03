@@ -214,6 +214,21 @@ A future policy must state, at minimum:
 
 Deletion must be tested, not only described. A deleted asset must not remain downloadable through an old signed URL after expiry.
 
+Phase 1 deletion requirements:
+
+- A user can request account deletion with re-authentication and typed confirmation.
+- A workspace owner can request workspace deletion; the request stops new uploads, renders and jobs.
+- Account/workspace deletion removes projects, source media, proxies, transcripts, captions, thumbnails, renders, exports and job metadata.
+- Source and render deletion removes all derived objects, purges caches and stops issuing download URLs.
+- Existing signed URLs must fail at expiry and are revoked where the storage backend supports it.
+- Backups may retain deleted data for a bounded 30-day window. A restore must re-apply the deletion before serving traffic.
+- Confirmation must include a deletion ID, scope, `completed_at`, `backup_until` and any legal-hold reason.
+- The UI and support material must not claim immediate erasure from backups.
+- Object Lock/versioning must have a documented deletion procedure and must not silently block erasure.
+- Legal holds and required audit records are the only intended exceptions.
+
+Deletion receipt and backup-window disclosure are release-gate requirements, not optional UI copy.
+
 ---
 
 ## 19. Expanded threat table
@@ -288,7 +303,7 @@ Recommended defaults: source 90 days, staging 24 hours, proxy 7 days, transcript
 
 Enforce server-side:
 
-- 10 GB workspace storage.
+- 10 GB per-workspace logical storage quota.
 - 2 concurrent jobs per workspace.
 - 2 global worker slots.
 - 10 renders/day.
@@ -296,6 +311,8 @@ Enforce server-side:
 - 30-minute render timeout.
 
 At 80% storage/quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs.
+
+The **10 GB** figure is a per-workspace logical quota. The **160 GB** figure is the pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
 
 ## 24. Phase 1 release gate
 
@@ -306,7 +323,8 @@ No Phase 1 public deployment until:
 3. Upload checksum/malformed-file tests pass.
 4. Signed download expiry/revocation tests pass.
 5. Retry/idempotency tests pass.
-6. Backup and restore are tested.
-7. Retention and privacy copy are approved.
-8. All 68 existing checks still pass.
-9. The founder explicitly approves deployment.
+6. Backup and restore are tested, including re-applying deletion after restore.
+7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
+8. Retention and privacy copy are approved.
+9. All 68 existing checks still pass.
+10. The founder explicitly approves deployment.

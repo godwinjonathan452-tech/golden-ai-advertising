@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — documentation corrections (audit follow-up)
+
+**Goal:** correct issues found in the independent PR #3 review without changing the implementation scope.
+
+### Fixed
+
+- Repaired three broken citation URLs:
+  - Stability `generative-models` licence: `LICENSE` → `LICENSE-CODE`.
+  - Stability `sd3.5` licence: `LICENSE` → `LICENSE-CODE`.
+  - Piper voice catalogue: `master/VOICES.md` → `blob/master/VOICES.md`.
+- Reconciled the 10 GB workspace quota, 160 GB pilot disk and 100–500 GB later shared tier.
+- Replaced “a few hundred uploaded minutes” with a source-minute-equivalent calculation.
+- Added narration modes, natural-narration requirements, male/female coverage rules, multilingual limits, consent/rights, audio-quality checks and fallback.
+- Expanded account, workspace, source-video and render deletion, backup limitations, deletion confirmation and privacy requirements.
+- Made the recorded-video demonstration path and the four production methods explicit so no approved scope is lost.
+
+### Preserved
+
+- Photo-to-video, real video-to-advertisement, AI video generation and hybrid advertising.
+- All 15 approved features and the existing 12 departments.
+- All existing browser functionality and all 68 tests.
+- No `site/` or `tests/` changes; no backend, deployment or paid service.
+
+### Verification
+
+- 68/68 existing automated checks pass.
+- 52/52 external documentation URLs responded successfully in the correction check.
+- No broken relative documentation links.
+
 ## Unreleased — Phase 1 technical contract (documentation only)
 
 **Goal:** make the real-video workflow technically achievable without implementing it, deploying it or activating paid infrastructure.

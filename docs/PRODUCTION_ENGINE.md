@@ -333,6 +333,11 @@ Rules:
 - No voice cloning without explicit consent, identity verification and a revocation path.
 - Coqui XTTS v2 is **not** a commercial default: its model licence limits use to non-commercial purposes.
 - Device speech synthesis remains a preview path; it is not embedded in server renders.
+- Natural narration requires sentence-aware text preparation, pronunciation handling, a validated speaking-rate range and human review.
+- A missing voice licence or consent record blocks render.
+- Audio must pass loudness, true-peak, clipping, sync and intelligibility checks before release.
+- If local TTS is unavailable, fall back to seller-recorded narration or captions-only; never substitute a different voice or language silently.
+- The Phase 1 narration modes, quality checks and fallback contract are in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §9.4.
 
 ### 10.3 Multiple voices and languages
 

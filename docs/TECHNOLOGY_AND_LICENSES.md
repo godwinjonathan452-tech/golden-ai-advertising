@@ -238,8 +238,8 @@ No presenter model is approved for production. Consent, identity verification, d
 | FLUX.1 schnell | "Released under the `apache-2.0` licence, the model can be used for personal, scientific, and commercial purposes." | <https://huggingface.co/black-forest-labs/FLUX.1-schnell> |
 | FLUX.1 dev | "This model falls under the [`FLUX.1 [dev]` Non-Commercial License]" | <https://huggingface.co/black-forest-labs/FLUX.1-dev> |
 | SDXL | "CreativeML Open RAIL++-M License" | <https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md> |
-| Stability image code | "MIT License" | <https://github.com/Stability-AI/generative-models/blob/main/LICENSE> |
-| Stability SD 3.5 code | "MIT License" | <https://github.com/Stability-AI/sd3.5/blob/main/LICENSE> |
+| Stability image code | "MIT License" | <https://github.com/Stability-AI/generative-models/blob/main/LICENSE-CODE> |
+| Stability SD 3.5 code | "MIT License" | <https://github.com/Stability-AI/sd3.5/blob/main/LICENSE-CODE> |
 | SD 3.5 | "Free for commercial use (up to $1M in annual revenue)" | <https://stability.ai/news-updates/introducing-stable-diffusion-3-5> |
 | SVD | "generating annual revenue of less than US $1,000,000" | <https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt/blob/main/LICENSE.md> |
 | Wan2.1 | "The T2V-1.3B model requires only 8.19 GB VRAM" | <https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B> |

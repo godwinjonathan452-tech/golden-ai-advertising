@@ -145,7 +145,7 @@ Status legend for this section:
 - **F-03** is not approved for production until consent, likeness, disclosure and model-licence review are complete.
 - **F-04** must not flood the seller with near-identical variants. Each variant needs a stated reason.
 - **F-05** must preserve the truthfulness of the original demonstration.
-- **F-06** must distinguish browser device voices from server narration, and must not claim every language works.
+- **F-06** must distinguish browser device voices from server narration, and must not claim every language works. The Phase 1 narration modes, male/female coverage rules, consent, audio-quality checks and fallback are in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §9.4.
 - **F-07** must respect platform safe zones and caption lengths.
 - **F-08** must not invent product details or alter the product's appearance deceptively.
 - **F-09** must not schedule or spend on ads automatically.
