@@ -1,6 +1,6 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — application controller
- * Version 1.2 · Founder: Godwin Jonathan
+ * Version 1.2.1 · Founder: Godwin Jonathan
  *
  * UI wiring, local image handling, downloads, video export, browser
  * narration, generated audio and on-device drafts. No server calls.
@@ -53,6 +53,28 @@
         adaptationUrl: "",
         lowData: false
     };
+
+    function requestedDepartmentId() {
+        try {
+            const requested = String(new URLSearchParams(window.location.search).get("department") || "").toLowerCase();
+            return DATA.departments.some(function (department) {
+                return department.id === requested;
+            }) ? requested : "fashion";
+        } catch (error) {
+            return "fashion";
+        }
+    }
+
+    function syncDepartmentUrl(id) {
+        if (!window.history || !window.history.replaceState) return;
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("department", id);
+            window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        } catch (error) {
+            /* file:// previews may block history updates */
+        }
+    }
 
     function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -825,12 +847,13 @@
     }
 
     function selectDepartment(id, scroll) {
-        state.departmentId = id;
         const department = DATA.departmentById(id);
+        state.departmentId = department.id;
         els.departmentSelect.value = department.id;
         els.departmentHint.textContent = department.tagline + " Tone: " + department.tone + ".";
+        syncDepartmentUrl(department.id);
         Array.prototype.forEach.call(els.departmentGrid.children, function (card) {
-            const active = card.dataset && card.dataset.department === id;
+            const active = card.dataset && card.dataset.department === department.id;
             card.classList.toggle("is-active", Boolean(active));
             card.setAttribute("aria-pressed", String(Boolean(active)));
         });
@@ -1717,14 +1740,18 @@
             setStatus(els.videoStatus, "Recording failed. Try a shorter video or another browser.", "error");
         };
 
-        recorder.onstop = function () {
+        recorder.onstop = async function () {
             stream.getTracks().forEach(function (track) { track.stop(); });
             if (music) music.stop();
             if (audioContext) {
                 audioContext.close().catch(function () { /* ignore */ });
             }
 
-            const blob = new Blob(chunks, { type: mimeType.split(";")[0] });
+            const recorded = new Blob(chunks, { type: mimeType.split(";")[0] });
+            let blob = recorded;
+            if (window.GOLDEN_STUDIO_VIDEO && window.GOLDEN_STUDIO_VIDEO.fixDuration) {
+                blob = await window.GOLDEN_STUDIO_VIDEO.fixDuration(recorded, duration * 1000);
+            }
             state.videoBlob = blob;
             state.videoUrl = URL.createObjectURL(blob);
             els.videoPreview.src = state.videoUrl;
@@ -2305,6 +2332,7 @@
         cacheElements();
         if (!els.posterCanvas || !els.studioForm) return;
 
+        state.departmentId = requestedDepartmentId();
         populateSelects();
         renderDepartments();
         renderFormatGroup();

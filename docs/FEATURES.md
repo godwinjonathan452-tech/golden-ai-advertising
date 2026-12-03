@@ -7,7 +7,7 @@ Status legend:
 - **Prepared** — data, interface or architecture exists, but the external service is not connected.
 - **Not built** — no implementation.
 
-## Application shell — v1.2
+## Application shell — v1.2.1
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -16,6 +16,9 @@ Status legend:
 | Navigation | Working | Mobile menu, relative links, cross-page links |
 | Branding | Working | GOLDEN AI ADVERTISING STUDIO identity; GOLDEN DIGITAL credited as parent |
 | Integration descriptor | Working | `site/integration.js`, read-only, no network |
+| Department deep links | Working | Each homepage card opens the matching department in the studio |
+| Responsive navigation | Working | Mobile menu covers 880px and below; 768px, 851px, 880px and 881px verified |
+| Mobile touch targets | Working, improved | Primary controls aim for 44px; compact secondary controls use expanded hit areas |
 | Manual Pages workflow | Prepared | Publishes `./site`; not run |
 
 ## Advertising engine — inherited v1.1
@@ -46,7 +49,7 @@ Status legend:
 | Low-Data Mode | Working | Reduces motion and some preview work |
 | International currencies | Working, display only | No conversion or charge |
 | 16 voice languages | Prepared | Browser speech synthesis; availability depends on device |
-| Male/female voice choice | Prepared | Device voices; not a neural service |
+| Male/female voice selection | Not built | No gender selector exists. Only device voices are exposed; a neural provider and consent policy are required. |
 | Background music upload | Working, local | User-supplied file |
 | Generated tone bed | Working | Browser oscillator, not licensed music |
 | Sound effects | Working | Generated tones |
@@ -57,6 +60,7 @@ Status legend:
 | Camera movement | Working | Auto plus 5 manual moves |
 | Lighting and motion graphics | Working | Canvas effects |
 | WebM video export | Working, desktop-first | `MediaRecorder` support varies by browser |
+| WebM duration metadata | Working, limited | Duration is patched for player compatibility; seeking remains browser-dependent |
 | Vertical, square, horizontal video | Working | 720×1280, 720×720, 1280×720 |
 
 ## Not connected or not built

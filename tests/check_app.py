@@ -31,6 +31,11 @@ REQUIRED_IDS = {
     ],
 }
 
+DEPARTMENT_IDS = [
+    "fashion", "food", "beauty", "technology", "automotive", "realestate",
+    "luxury", "business", "entertainment", "travel", "education", "healthcare",
+]
+
 results: list[tuple[str, bool, str]] = []
 
 
@@ -211,7 +216,7 @@ def page_titles_and_version() -> tuple[bool, str]:
         text = (SITE / name).read_text(encoding="utf-8")
         if "1.2" not in text:
             problems.append(f"{name}: version 1.2 not shown")
-    return not problems, "product name and v1.2 present on every page" if not problems else "; ".join(problems)
+    return not problems, "product name and v1.2.x present on every page" if not problems else "; ".join(problems)
 
 
 def homepage_positioning() -> tuple[bool, str]:
@@ -281,12 +286,12 @@ def identity_spelling() -> tuple[bool, str]:
 
 def version_consistency() -> tuple[bool, str]:
     checks = {
-        "studio-data.js": 'const VERSION = "1.2.0";',
-        "studio-intel.js": 'version: "1.2.0",',
-        "integration.js": 'version: "1.2.0",',
+        "studio-data.js": 'const VERSION = "1.2.1";',
+        "studio-intel.js": 'version: "1.2.1",',
+        "integration.js": 'version: "1.2.1",',
     }
     problems = [name for name, needle in checks.items() if needle not in (SITE / name).read_text(encoding="utf-8")]
-    return not problems, "runtime version identifiers are 1.2.0" if not problems else f"stale version in {problems}"
+    return not problems, "runtime version identifiers are 1.2.1" if not problems else f"stale version in {problems}"
 
 
 def integration_descriptor() -> tuple[bool, str]:
@@ -310,7 +315,7 @@ def workflows_are_safe() -> tuple[bool, str]:
     ci_text = ci.read_text(encoding="utf-8")
     pages_text = pages.read_text(encoding="utf-8")
     problems = []
-    for command in ("tests/check_app.py", "tests/check_text.js", "tests/check_image.js", "tests/check_studio.js"):
+    for command in ("tests/check_app.py", "tests/check_text.js", "tests/check_image.js", "tests/check_studio.js", "tests/check_webm.js"):
         if command not in ci_text:
             problems.append(f"CI does not run {command}")
     if "workflow_dispatch" not in pages_text:
@@ -335,6 +340,69 @@ def js_syntax() -> tuple[bool, str]:
     return not failures, f"{len(list(SITE.glob('*.js')))} JavaScript files parse" if not failures else "; ".join(failures)
 
 
+def department_links() -> tuple[bool, str]:
+    text = (SITE / "index.html").read_text(encoding="utf-8")
+    cards = re.findall(
+        r'<a class="department-card" href="([^"]+)"[^>]*>.*?<strong>([^<]+)</strong>',
+        text,
+        re.S,
+    )
+    if len(cards) != 12:
+        return False, f"expected 12 department cards, found {len(cards)}"
+    problems = []
+    for href, name in cards:
+        expected_prefix = "studio.html?department="
+        if not href.startswith(expected_prefix):
+            problems.append(f"{name.strip()} -> {href}")
+            continue
+        department_id = href[len(expected_prefix):]
+        if department_id not in DEPARTMENT_IDS:
+            problems.append(f"{name.strip()} -> unknown {department_id}")
+    linked_ids = sorted(href.split("department=", 1)[-1] for href, _ in cards if "department=" in href)
+    if linked_ids != sorted(DEPARTMENT_IDS):
+        problems.append(f"card ids are {linked_ids}")
+    app = (SITE / "studio-app.js").read_text(encoding="utf-8")
+    if "URLSearchParams" not in app or "requestedDepartmentId" not in app:
+        problems.append("studio does not read the department query")
+    return not problems, "all 12 cards open their matching department" if not problems else "; ".join(problems)
+
+
+def css_rule(css: str, selector: str) -> str:
+    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+    return match.group(1) if match else ""
+
+
+def responsive_nav() -> tuple[bool, str]:
+    css = (SITE / "studio.css").read_text(encoding="utf-8")
+    match = re.search(r"@media \(max-width: 880px\) \{(.*?)\n\}", css, re.S)
+    if not match:
+        return False, "no 880px header breakpoint"
+    block = match.group(1)
+    problems = []
+    if ".menu-toggle" not in block or "display: grid" not in block:
+        problems.append("menu toggle is not enabled in the tablet breakpoint")
+    if ".ad-header nav" not in block or "display: none" not in block:
+        problems.append("desktop navigation is not hidden in the tablet breakpoint")
+    if "min-height: 44px" not in block:
+        problems.append("mobile navigation links lack a 44px target")
+    if "@media (max-width: 760px)" in block:
+        problems.append("header breakpoint is still 760px")
+    return not problems, "header switches to the mobile menu at 880px" if not problems else "; ".join(problems)
+
+
+def touch_targets() -> tuple[bool, str]:
+    css = (SITE / "studio.css").read_text(encoding="utf-8")
+    checks = {
+        ".button": "min-height: 44px",
+        ".menu-toggle": "min-width: 44px",
+        ".text-button": "min-height: 44px",
+        ".switch-row": "min-height: 44px",
+        ".rating-button": "height:44px",
+    }
+    problems = [f"{selector} lacks {needle}" for selector, needle in checks.items() if needle not in css_rule(css, selector)]
+    return not problems, "primary and secondary controls have 44px targets" if not problems else "; ".join(problems)
+
+
 CHECKS = [
     ("required_pages_exist", pages_exist),
     ("required_workspace_ids", pages_have_required_ids),
@@ -350,6 +418,9 @@ CHECKS = [
     ("homepage_positioning", homepage_positioning),
     ("dashboard_is_local_first", dashboard_is_local_first),
     ("studio_links", studio_links),
+    ("department_links", department_links),
+    ("responsive_nav", responsive_nav),
+    ("touch_targets", touch_targets),
     ("storage_is_namespaced", storage_is_namespaced),
     ("identity_spelling", identity_spelling),
     ("version_consistency", version_consistency),

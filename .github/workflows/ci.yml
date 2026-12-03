@@ -34,3 +34,6 @@ jobs:
 
       - name: Advertising Studio engine checks
         run: node tests/check_studio.js
+
+      - name: WebM duration metadata checks
+        run: node tests/check_webm.js
