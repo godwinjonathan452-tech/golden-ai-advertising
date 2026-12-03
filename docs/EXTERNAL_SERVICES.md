@@ -73,3 +73,34 @@ Until all nine are complete, the feature remains **not connected**.
 - No paid dependency is added for tests or static checks.
 - The current application uses only browser APIs and free Google Fonts.
 - Any future paid provider must have a hard budget, a per-user cap and an operator-visible usage record.
+
+## 6. Expanded production categories
+
+The approved expansion adds these adapter categories. They remain unconnected:
+
+| Adapter category | Purpose | Candidate research |
+|---|---|---|
+| Speech-to-text | Real demonstration captions | faster-whisper / Whisper |
+| Text-to-speech | Commercial narration | Kokoro, Piper |
+| Translation | Localized captions and scripts | OPUS-MT, audited Argos packages |
+| Segmentation | Product cut-out | BiRefNet, SAM 2 |
+| Image generation | Product scenes / backgrounds | FLUX.1 schnell, SDXL, SD 3.5 |
+| Video generation | New advertising scenes | Wan2.1, CogVideoX |
+| Presenter / lip-sync | Synthetic spokesperson | MuseTalk, LatentSync (research only) |
+| LLM planning | Advertising director | Not selected |
+| Music | Licensed background track | Not selected |
+
+Code and model-weight licences, commercial restrictions and hardware are recorded in [`TECHNOLOGY_AND_LICENSES.md`](TECHNOLOGY_AND_LICENSES.md). No candidate is approved, purchased or connected by this research.
+
+## 7. Provider selection rule
+
+A provider may be proposed only after:
+
+1. The code licence and weight licence are checked from an official source.
+2. The commercial-use status is recorded.
+3. The hardware and cost are benchmarked.
+4. The data-retention and training-use terms are reviewed.
+5. The founder approves a cap and a provider.
+6. The adapter is tested with a failure path and a cancellation path.
+
+Until then, the category is **not connected**.

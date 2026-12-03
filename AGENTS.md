@@ -3,7 +3,7 @@
 Read this file before changing the repository.
 
 **Product:** GOLDEN AI ADVERTISING STUDIO
-**Version:** 1.2
+**Version:** 1.2.1
 **Founder and final authority:** Godwin Jonathan
 **Repository:** `godwinjonathan452-tech/golden-ai-advertising`
 **Relationship to GOLDEN DIGITAL:** separate application; no merge, no shared deployment and no shared secrets.
@@ -39,13 +39,21 @@ site/                     the only published directory
   studio-copy.js          copy and Creative Director engine
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
+  studio-video.js         local WebM duration metadata repair
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
   check_text.js           canvas text fitting checks
   check_image.js          plain-background removal checks
   check_studio.js         inherited studio engine checks
+  check_webm.js           WebM duration metadata checks
 docs/                     architecture, features, security, decisions and provenance
+  README.md               documentation index
+  PRODUCTION_ENGINE.md    real video, voice and export blueprint
+  AI_PRODUCTION_DIRECTOR.md
+  TECHNOLOGY_AND_LICENSES.md
+  INFRASTRUCTURE_AND_COST.md
+  QUALITY_AND_TEST_STRATEGY.md
 .github/workflows/        verification and manual Pages deployment
 ```
 
@@ -59,6 +67,7 @@ python3 tests/check_app.py
 node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
+node tests/check_webm.js
 
 # local preview
 cd site && python3 -m http.server 8899
@@ -75,6 +84,7 @@ There is no build step, no package manager and no bundler. Keep it that way unle
 - Escape user-supplied text before inserting it into HTML. The studio uses `textContent` and `escapeHTML()`; keep that discipline.
 - Canvas text must use the fitting helpers in `studio-render.js` so it cannot overflow.
 - New public features go in `site/`. Internal documentation and tests stay outside `site/`.
+- Future backend, worker or GPU code must be additive and separate. Never publish server code or provider keys from `site/`.
 - Browser storage keys use the `goldenAdvertising` prefix. Do not reuse GOLDEN DIGITAL keys.
 - Do not add external scripts. The only external request is the Google Fonts stylesheet already allowed by the CSP.
 - Do not add a paid dependency for a check. Tests use Python standard library and Node built-ins.
@@ -96,6 +106,7 @@ There is no build step, no package manager and no bundler. Keep it that way unle
 | Paid AI text, image or video | Not connected |
 | AI presenters and virtual models | Not connected |
 | Marketplace submission | Draft only |
+| Expanded production platform | Architecture and research only; not implemented |
 | Public deployment | Not performed |
 
 **Deployment:** manual only through `.github/workflows/pages.yml`. It publishes `./site`. Never start it without explicit founder approval.

@@ -1,5 +1,8 @@
 # Architecture
 
+**Current runtime:** v1.2.1 local-first browser app.
+**Target:** approved platform expansion; not implemented. See sections 8–12.
+
 ## 1. Shape
 
 GOLDEN AI Advertising Studio is a static, local-first web application. It has no server, no build step, no package manager and no database in this repository.
@@ -86,7 +89,7 @@ The application is standalone today. The following seams are ready for a later, 
 
 ## 6. Deployment
 
-- `.github/workflows/ci.yml` runs the three test suites on pull requests, non-main pushes and manual runs.
+- `.github/workflows/ci.yml` runs the five test suites on pull requests, non-main pushes and manual runs.
 - `.github/workflows/pages.yml` is manual only and publishes `./site`.
 - There is no automatic deployment on merge.
 - Deployment is a founder decision.
@@ -100,3 +103,191 @@ The application is standalone today. The following seams are ready for a later, 
 - No marketplace submission.
 - No automatic social publishing.
 - Background removal is a plain-background heuristic, not a segmentation model.
+
+---
+
+## 8. Target platform architecture
+
+**Status:** founder-approved scope; **not implemented**. The runtime remains v1.2.1 and the existing browser-only application must keep working.
+
+The expansion adds a separate production platform behind the static studio. It does not replace the current pages, engine modules or tests.
+
+```
+                          GOLDEN AI ADVERTISING STUDIO
+                                     |
+              +----------------------+----------------------+
+              |                                             |
+       Static browser app                            Production platform
+       (existing, free)                             (approved, later)
+              |                                             |
+     posters, copy, rule-based                    +--------+---------+
+     director, local video, voice                 |                  |
+              |                             API gateway          object storage
+              |                             (FastAPI)            (originals,
+              |                                  |                proxies,
+              |                          +-------+-------+        renders)
+              |                          |               |
+              |                    PostgreSQL       job queue
+              |                  (users, projects,  (Celery +
+              |                   EDLs, ledgers)    RabbitMQ/Valkey)
+              |                                          |
+              |                             +------------+------------+
+              |                             |                         |
+              |                       CPU workers                 GPU workers
+              |                  FFmpeg, ASR, TTS,          image/video generation,
+              |                  segmentation                 presenters, lip-sync
+              |                             |                         |
+              +-----------------------------+-------------------------+
+                                            |
+                                  signed export downloads
+```
+
+### 8.1 Service boundaries
+
+| Service | Owns | Must not own |
+|---|---|---|
+| Static studio | Public experience, local tools, previews | Provider keys, payments, other users' data |
+| API gateway | Auth, validation, project state, signed URLs | Long-running renders |
+| CPU worker | Proxy, transcode, captions, audio, MP4 export | Model weights that require a GPU |
+| GPU worker | Generation, segmentation, presenters, lip-sync | Customer identity or payment records |
+| Object storage | Immutable source, proxies, renders, exports | Public bucket access |
+| PostgreSQL | Accounts, projects, EDLs, approvals, ledgers, audit records | Large media blobs |
+| Queue | Durable jobs, retries, dead letters | Business logic |
+| Director | Plans and specialist dispatch | Publishing, spending, final factual approval |
+
+### 8.2 Four production methods
+
+| ID | Method | Primary path | Phase |
+|---|---|---|---|
+| M-01 | Photo-to-video | Photo -> segmentation -> composition -> camera motion -> voice/captions -> export | 2 |
+| M-02 | Real video-to-advertisement | Upload/record -> proxy -> analysis -> proposed EDL -> approval -> render | 1 |
+| M-03 | AI video generation | Brief/photo -> GPU provider -> generated clip -> review -> assembly | 4 |
+| M-04 | Hybrid | Real footage + photos + generated scenes + voice/music/captions | 2–4 |
+
+The detailed pipeline, EDL and truthfulness rules are in [`PRODUCTION_ENGINE.md`](PRODUCTION_ENGINE.md).
+
+### 8.3 Production director
+
+The director is an orchestration layer above the specialists, not a single model. It coordinates:
+
+- real demonstration editing;
+- strategy and copy;
+- product photography;
+- voice, language and subtitles;
+- presenters and lip-sync;
+- AI scene generation;
+- campaign variants and quality inspection.
+
+It emits a reviewable plan and cannot bypass human approval, cost caps or rights checks. See [`AI_PRODUCTION_DIRECTOR.md`](AI_PRODUCTION_DIRECTOR.md).
+
+### 8.4 Provider adapters
+
+All external or heavyweight capabilities sit behind a typed adapter:
+
+```
+Director
+  -> job request
+       -> adapter.estimate()
+       -> founder / user cost gate
+       -> adapter.run()
+       -> stored asset + provenance + cost record
+```
+
+Adapters exist for ASR, TTS, translation, segmentation, image generation, video generation, presenters, LLM planning and music. A provider can be replaced without changing the director's plan format.
+
+The browser never holds a provider key. The static app may call only a same-origin API endpoint after an explicit founder-approved integration.
+
+### 8.5 Data model
+
+Core records:
+
+| Record | Purpose |
+|---|---|
+| `users` / `workspaces` | Identity and tenant isolation |
+| `brands` | Brand kit and voice |
+| `products` | Product facts and evidence |
+| `assets` | Immutable source, proxy, thumbnail, audio, generated clip |
+| `projects` | Campaign brief and state |
+| `edl_versions` | Versioned non-destructive edit decisions |
+| `job_runs` | Queue state, provider, attempts, cost |
+| `approvals` | Human gate decisions |
+| `exports` | Format, hash, signed URL, retention |
+| `consents` | Face, voice and testimonial permission |
+| `licences` | Music, footage, model and provider records |
+| `usage_ledger` | Future credits and paid usage; not active |
+| `audit_events` | Security and production trace |
+
+### 8.6 Job state
+
+```
+QUEUED -> VALIDATING -> ANALYSING -> AWAITING_REVIEW
+       -> RENDERING -> INSPECTING -> AWAITING_APPROVAL -> READY
+                                      \-> FAILED -> RETRY / CANCELLED
+```
+
+A render is final only after an approved EDL and a passed quality inspection. Partial or preview output is never presented as a deliverable.
+
+---
+
+## 9. Migration and compatibility
+
+1. **Keep the static app.** The existing `site/` pages remain the free, local-first entry point.
+2. **Do not rewrite the engine.** Reuse `studio-copy.js`, `studio-intel.js`, `studio-render.js` and `studio-video.js` where they solve the problem.
+3. **Add the backend separately.** A future `server/` or separate service repository can own API, workers and storage. It is not part of the published `site/`.
+4. **Feature-flag the connection.** The static app must detect the absence of a backend and fall back to local tools.
+5. **Do not loosen CSP globally.** Add only the approved API origin; keep `script-src 'self'`.
+6. **Do not migrate local data silently.** If accounts arrive, offer an explicit import with consent.
+7. **Keep the current tests green.** The 68 checks remain the regression gate.
+8. **Do not activate payments or credits.** The commercial model is prepared, not live.
+
+### 9.1 Known compatibility pressures
+
+| Existing behaviour | Pressure from the expansion | Safe resolution |
+|---|---|---|
+| `connect-src 'self'` CSP | Backend API is a different origin | Add only the approved API origin; keep scripts same-origin |
+| No build step or package manager | Editor complexity may invite a framework | Keep the static app build-free; add a separate editor app only with approval |
+| Browser `MediaRecorder` video | Server FFmpeg produces final MP4 | Keep the local path as preview; do not remove it |
+| Canvas video is generated, not real-footage editing | Real demonstration requires a timeline | Add a separate real-video editor; do not pretend the canvas is one |
+| `localStorage` drafts | Accounts and cloud projects | Offer explicit import; never upload silently |
+| Rule-based Creative Director | Advanced AI director | Keep the deterministic path and label any LLM path |
+| 68 static checks | Backend/media tests | Add tests; do not weaken the existing suite |
+| Display-only plans/currencies | Credits and payments | Keep display-only until founder records pricing and payment decisions |
+| No authentication | Multi-user workspaces | Do not add multi-user features before auth and tenant isolation |
+
+---
+
+## 10. Deployment modes
+
+| Mode | What runs | Cost | Status |
+|---|---|---|---|
+| Local-only | Static site + browser tools | $0 | Current |
+| Self-hosted pilot | Static site + API + CPU worker + Postgres + storage | Small monthly | Not built |
+| Managed pilot | Same, with managed database/storage | Higher | Not built |
+| GPU burst | CPU platform + on-demand GPU worker | Usage-based | Not built |
+| Public commercial | Auth, payments, limits, support | Founder decision | Not approved |
+
+The first implementation milestone is the self-hosted CPU pilot, not a public commercial launch.
+
+---
+
+## 11. Security boundary
+
+The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model.
+
+See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, signed URLs, tenant isolation, consent, retention, deletion, FFmpeg sandboxing, provider key isolation and synthetic-media disclosure.
+
+---
+
+## 12. Architecture decisions still open
+
+- Hosting provider and data region.
+- Whether the backend lives in this repository or a separate private service repository.
+- Account provider and session model.
+- Object storage choice under the AGPL/commercial review.
+- GPU provider and monthly cap.
+- Which languages are validated first.
+- Whether synthetic presenters are offered at all.
+- H.264/AAC patent-licensing posture.
+- Payment provider, currency settlement and credit definition.
+
+None of these may be invented by an agent. See [`DECISIONS.md`](DECISIONS.md).

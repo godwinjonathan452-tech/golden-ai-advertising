@@ -22,6 +22,32 @@ node tests/check_webm.js
 
 **Total automated checks: 68 passed.**
 
+## Architecture expansion — documentation-only verification
+
+The master architecture expansion changed documentation and no runtime file under `site/` or `tests/`. The existing suites were rerun on the documentation branch on 2 Dec 2026:
+
+| Suite | Result |
+|---|---|
+| `tests/check_app.py` | 23/23 PASS |
+| `tests/check_text.js` | 10/10 PASS |
+| `tests/check_image.js` | 3/3 PASS |
+| `tests/check_studio.js` | 27/27 PASS |
+| `tests/check_webm.js` | 5/5 PASS |
+| **Total** | **68/68 PASS** |
+
+Documentation review checked that:
+
+- all four production methods are recorded;
+- all 15 approved features appear in the register;
+- the AI Production Director is mapped to its specialists;
+- code and weight licences are separated;
+- commercial-use findings distinguish cleared, conditional, unverified and rejected components;
+- CPU, GPU and storage requirements are separated;
+- the five delivery phases map to the features;
+- no document claims that an unbuilt feature is operational.
+
+This is a documentation and research result, not evidence that a backend, model, presenter, voice service, GPU job, account, credit or payment exists.
+
 ## Browser verification
 
 | View | Scope | Result |

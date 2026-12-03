@@ -1,0 +1,198 @@
+# Infrastructure and cost analysis
+
+**Status:** planning estimate. No infrastructure has been purchased or activated.
+**Currency:** US dollars unless stated. All costs are planning envelopes, not vendor quotes or financial commitments.
+
+The founder has a zero-naira starting budget. The architecture therefore separates what is free today, what can run on a small CPU server, and what must wait for a deliberate GPU budget.
+
+---
+
+## 1. Cost tiers at a glance
+
+| Tier | What it enables | Planning cost | Paid activation |
+|---|---|---:|---|
+| T0 — current | Existing browser-only studio: posters, copy, browser video, device voice | **$0/month** | None |
+| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$25–80/month** | None; free/open-source stack |
+| T2 — photo and campaign | Background removal, product photography, campaign versions, more storage | **$80–250/month** | None, unless GPU image generation is enabled |
+| T3 — GPU generation | Wan/Cog/FLUX/presenter experiments, queued and capped | **$0.30–$1.50 per GPU-hour** + storage/egress | Requires founder cap |
+| T4 — commercial scale | Multiple workers, CDN, monitoring, support | Usage-based | Requires pricing and payment decisions |
+
+The T1 range assumes a single small CPU worker, a small database and a few hundred gigabytes of object storage. It excludes a paid domain, SMS, email, support staff and payment fees.
+
+---
+
+## 2. Reference architecture by phase
+
+### Phase 1 — CPU pilot
+
+```
+Static site (existing)
+  -> API (FastAPI)
+  -> PostgreSQL
+  -> queue (Celery + RabbitMQ or Valkey)
+  -> CPU worker (FFmpeg, faster-whisper, Kokoro)
+  -> object storage (SeaweedFS or S3-compatible)
+  -> signed downloads
+```
+
+Minimum sizing:
+
+| Component | Pilot sizing | Notes |
+|---|---|---|
+| API | 1–2 vCPU, 1–2 GB RAM | Stateless |
+| Worker | 4–8 vCPU, 8–16 GB RAM | FFmpeg and Whisper are CPU-heavy |
+| PostgreSQL | 2 vCPU, 2–4 GB RAM, 20–50 GB disk | Start small; back up |
+| Queue | 1 small broker | RabbitMQ or Valkey |
+| Object storage | 100–500 GB | Originals, proxies, renders, thumbnails |
+| Bandwidth | Metered | Downloads can exceed compute cost at scale |
+
+A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in service fees. That is the recommended first build and test environment.
+
+### Phase 2–3 — product photography and campaigns
+
+Add:
+
+- a second CPU worker for renders and segmentation;
+- 0.5–2 TB object storage;
+- a separate preview/CDN path;
+- monitoring and backups;
+- optional GPU image generation with a hard cap.
+
+### Phase 4 — GPU generation and presenters
+
+Add:
+
+- one on-demand GPU worker (24 GB class is the practical starting point for experiments);
+- a model registry and weights volume;
+- a GPU job queue with a per-job cap and auto-shutdown;
+- separate cold storage for generated clips;
+- a benchmark log for latency, failures and cost per accepted output.
+
+Do not keep a GPU running idle. Start it per job or per batch and stop it when the queue is empty.
+
+---
+
+## 3. Storage and bandwidth model
+
+A rough planning model for one uploaded minute:
+
+| Artifact | Approximate size | Notes |
+|---|---:|---|
+| Original 1080p source | 50–150 MB | Depends on codec and bitrate |
+| Analysis proxy | 20–60 MB | Lower bitrate, same duration |
+| Audio / waveform / transcript | < 5 MB | Text and small audio files |
+| One 30 s 1080p export | 20–80 MB | H.264/AAC |
+| Three format variants | 60–240 MB | 9:16, 1:1, 16:9 |
+| Thumbnails and preview | 5–20 MB | Derived |
+| **Planning total** | **~0.2–0.6 GB per source minute + variants** | Use 0.5 GB as a conservative planning unit |
+
+At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. Keep failed and partial renders on a short retention policy.
+
+Egress is a separate cost. A single 30 s 1080p download can be 20–80 MB; 10,000 downloads can be 0.2–0.8 TB. Use signed URLs, expiry, download limits and a CDN only when the volume justifies it.
+
+---
+
+## 4. GPU cost model
+
+The published Wan2.1 example is the anchor:
+
+- Wan2.1 T2V-1.3B: 8.19 GB VRAM;
+- 5-second 480p clip: about 4 minutes on an RTX 4090 without extra optimisation.
+
+At a planning rate of **$0.50 per GPU-hour**:
+
+```
+4 minutes = 0.0667 GPU-hours
+0.0667 × $0.50 ≈ $0.033 per generated 5-second clip
+```
+
+That is only the successful generation. Add retries, failed jobs, model loading, upscaling and assembly. A practical planning range is **$0.05–$0.15 per accepted 5-second generated clip** at a $0.50/hour GPU rate, before storage and egress.
+
+At **$1.50/hour**, the same 4-minute generation is about **$0.10**, and a 10%–30% retry rate raises the accepted-output cost further.
+
+For presenters and lip-sync, do not publish a price until a benchmark exists. Measure:
+
+- seconds of output per GPU-minute;
+- VRAM at the chosen resolution;
+- failure and retry rate;
+- manual review time;
+- storage per accepted clip.
+
+A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour to several GPU-hours depending on the model and resolution. That is a benchmark question, not a guess to put on a pricing page.
+
+---
+
+## 5. Monthly planning envelopes
+
+### T1 — real video pilot
+
+| Item | Low | High |
+|---|---:|---:|
+| CPU worker + API | $15 | $50 |
+| Database | $5 | $15 |
+| Object storage | $3 | $10 |
+| Backups / monitoring | $2 | $10 |
+| **Total** | **$25** | **$85** |
+
+Assumptions: one small region, a few hundred uploaded minutes, no CDN, no paid AI, no 24/7 GPU.
+
+### T2 — photo and campaign
+
+| Item | Low | High |
+|---|---:|---:|
+| 2–3 CPU workers | $40 | $120 |
+| Database and queue | $10 | $30 |
+| 1 TB object storage + backups | $10 | $30 |
+| Monitoring / email / domain | $5 | $20 |
+| **Total** | **$65** | **$200** |
+
+### T3 — GPU experiments
+
+| Item | Planning figure |
+|---|---:|
+| GPU | $0.30–$1.50 per GPU-hour |
+| 20 GPU-hours/month | $6–$30 |
+| 100 GPU-hours/month | $30–$150 |
+| Storage/egress | Add 10–30% |
+| Recommended first cap | **$50/month**, founder-approved |
+
+The first cap should be a hard stop, not a target to spend. A GPU job that would exceed the cap must be blocked before it starts.
+
+---
+
+## 6. Cost controls
+
+1. **CPU first.** Trim, captions, loudness and MP4 export do not need a GPU.
+2. **Preview before render.** Do not render every variant at full quality while the seller is still editing.
+3. **Estimate before paid work.** Show the cost and require approval.
+4. **Per-job cap.** Reject a job whose estimate exceeds the cap.
+5. **Monthly cap.** Stop paid jobs at the cap; queue or reject with a clear message.
+6. **Idempotency.** A retry must not create a second charge.
+7. **Auto-shutdown.** Stop GPU workers when the queue is empty.
+8. **Retention.** Delete failed/partial renders and old proxies on a schedule.
+9. **No idle GPU.** A development GPU is not a production service.
+10. **Measure accepted output.** Track cost per approved advertisement, not cost per API call.
+
+---
+
+## 7. What remains free
+
+- The current static studio and its 68 automated checks.
+- Local browser posters, copy, Creative Director, intelligence review and WebM recording.
+- Local Docker Compose development.
+- FFmpeg, faster-whisper, Kokoro, Piper, BiRefNet, PySceneDetect, PostgreSQL, Celery and SeaweedFS under their respective licences.
+- Generated tone beds and simple sound effects.
+
+Free software still has operating costs: CPU time, storage, bandwidth and engineering time are not free.
+
+---
+
+## 8. What must not be claimed
+
+- That GPU video generation is free.
+- That a phone can run FLUX, Wan, CogVideoX or a presenter model.
+- That a monthly plan price is set.
+- That a credit balance or payment provider is active.
+- That a storage or egress estimate is a vendor quote.
+
+Pricing, credit definition and provider selection remain open founder decisions. See [`COMMERCIAL_FOUNDATION.md`](COMMERCIAL_FOUNDATION.md) and [`DECISIONS.md`](DECISIONS.md).

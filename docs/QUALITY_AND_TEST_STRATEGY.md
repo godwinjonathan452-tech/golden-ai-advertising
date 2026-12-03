@@ -1,0 +1,225 @@
+# Quality and test strategy
+
+**Status:** target strategy for the approved expansion. The current suite remains the release gate for v1.2.1.
+
+The existing studio has 68 automated checks. The expansion must add tests without weakening or replacing them.
+
+---
+
+## 1. Test pyramid
+
+| Layer | Purpose | Examples |
+|---|---|---|
+| Static / contract | Files, routes, versions, secrets, links, CSP | Current `tests/check_app.py` |
+| Unit | Pure logic and time arithmetic | EDL validation, caption segmentation, cost estimate, claim scan |
+| Engine | Real modules, no mocks | Existing canvas, copy, image and WebM suites |
+| Integration | API + database + queue + storage | Upload, job state, signed URL, render record |
+| Media validation | Real media files | `ffprobe` assertions, loudness, frame count, playability |
+| End-to-end | Real browser + backend | Record/upload, approve cuts, export, download |
+| Model quality | Accuracy and safety on a fixed fixture set | ASR WER, translation review, caption accuracy |
+| Human review | Truthfulness, brand, accessibility, policy | Required before publishing |
+
+Do not replace a real-path test with a mock. A mock may isolate a failure, but it cannot prove the integration works.
+
+---
+
+## 2. Current suite must remain green
+
+Run before and after every change:
+
+```bash
+python3 tests/check_app.py        # 23 checks
+node tests/check_text.js          # 10 checks
+node tests/check_image.js          # 3 checks
+node tests/check_studio.js        # 27 checks
+node tests/check_webm.js           # 5 checks
+```
+
+Total: **68 checks**.
+
+The browser-only path must keep working when the backend is unavailable. A failed backend must not break the existing poster, copy or local video tools.
+
+---
+
+## 3. New test fixtures
+
+Use consent-cleared, synthetic or public-domain fixtures. Do not put a real customer's face, voice, product or testimonial in the repository.
+
+| Fixture | Purpose |
+|---|---|
+| Short product clip with speech | ASR, cuts, captions |
+| Clip with a long pause and a repeated take | Edit proposal |
+| Vertical, square and horizontal source | Format adaptation |
+| Noisy audio | Denoise and loudness |
+| Silent clip | Caption and audio fallback |
+| Product photo on plain background | Cut-out |
+| Product photo on complex background | Failure / manual mask path |
+| Short music clip with known rights | Mix and ducking |
+| Synthetic presenter sample | Consent and disclosure gate only |
+
+Fixtures must be small enough for CI. Keep large media in a private test bucket or generate them from a script.
+
+---
+
+## 4. Media assertions
+
+Every exported video should be checked with `ffprobe`:
+
+- container and codec;
+- duration within one frame of the EDL;
+- width, height, frame rate and pixel format;
+- audio presence, sample rate and channel count;
+- no unexpected data or subtitle stream;
+- faststart / moov placement where required;
+- file size within a budget;
+- playable by a real browser in at least one automated check.
+
+Additional checks:
+
+- loudness target within tolerance;
+- no clipped samples;
+- caption text is present and timed;
+- no black frame at the start or end;
+- generated/real provenance metadata exists;
+- output hash is recorded.
+
+---
+
+## 5. EDL tests
+
+The EDL is the highest-risk data structure. Test:
+
+- every cut is within the source duration;
+- cuts do not overlap unless the format explicitly supports it;
+- timeline duration equals the sum of clips plus transitions;
+- frame rounding is deterministic;
+- a changed EDL creates a new version;
+- an unapproved EDL cannot produce a final download;
+- a missing source checksum fails closed;
+- a render is reproducible from the same source and EDL.
+
+Property-based tests are appropriate for time arithmetic. A malformed EDL must be rejected, not coerced silently.
+
+---
+
+## 6. Speech, translation and caption quality
+
+- Measure word error rate (WER) on a small, consented, accented fixture set.
+- Measure caption timing drift against the audio.
+- Check reading speed and line length.
+- Check that names, prices, numbers and medical terms are preserved.
+- Mark machine translation and require human review.
+- Test language pairs individually; do not infer coverage from a language list.
+- Test profanity, claim and safety filters.
+
+No ASR model is "accurate" in general. The release gate is measured performance on the project's own fixtures.
+
+---
+
+## 7. Voice and presenter quality
+
+- Verify the voice licence and language before generation.
+- Check pronunciation of brand and product names.
+- Check loudness and sync against the timeline.
+- Verify consent and disclosure records.
+- Verify that a synthetic voice or face is labelled.
+- Verify that a no-presenter fallback works.
+- Never use a real person's voice or face in a test without permission.
+
+Presenter quality is not only visual. It includes identity consistency, lip sync, artifacts, consent and disclosure.
+
+---
+
+## 8. Security and privacy tests
+
+- File type and magic-byte mismatch.
+- Oversized upload.
+- Corrupt container.
+- Decompression bomb.
+- Path traversal and object-key injection.
+- FFmpeg argument injection through metadata or filenames.
+- Unauthorised access to another workspace's asset.
+- Expired signed URL.
+- Deleted asset cannot be downloaded.
+- Provider key never returned to the browser.
+- Rate limit and cost cap.
+- Logs do not contain secrets or full personal data.
+
+Run dependency and container scans in CI when the backend exists.
+
+---
+
+## 9. Performance and cost tests
+
+- Measure upload-to-proxy time.
+- Measure transcript time per minute of audio on the target CPU.
+- Measure render time per output minute.
+- Measure GPU seconds per accepted clip.
+- Measure peak VRAM and RAM.
+- Measure queue wait and failure rate.
+- Fail a release if a documented cost envelope is exceeded by an agreed margin.
+
+Performance tests must use the production-like worker size. A laptop benchmark is not a server estimate.
+
+---
+
+## 10. Accessibility and mobile
+
+- Keyboard-only operation for the editor.
+- Visible focus and labelled controls.
+- Captions and transcripts.
+- Contrast and reduced-motion support.
+- 44px touch targets for primary controls.
+- No horizontal overflow at 320px, 360px, 390px, 768px and desktop widths.
+- Camera permission denial and recovery.
+- Upload cancel and retry.
+- Download on iOS and Android where supported.
+- Screen-reader names for timeline controls and status announcements.
+
+The current mobile checks must continue to pass.
+
+---
+
+## 11. Release gates
+
+A phase is not releasable until:
+
+1. The current 68 checks pass.
+2. New unit and integration tests pass.
+3. Media outputs pass `ffprobe` and browser playback.
+4. A consent-cleared fixture set passes.
+5. A human reviews truthfulness, brand, captions and accessibility.
+6. Security checks pass.
+7. Cost estimates and caps are recorded.
+8. The interface labels unconnected features honestly.
+9. No secret, paid key or personal data is committed.
+10. The founder approves the release and any paid activation.
+
+---
+
+## 12. Evidence discipline
+
+- Record the command, date, environment and actual output.
+- A screenshot is supporting evidence, not a substitute for a test.
+- Do not mark a model or provider "working" from a demo.
+- Do not mark a browser path "working" from a desktop-only run when mobile is claimed.
+- Keep known limitations in the release notes and interface.
+- Update [`TEST_REGISTER.md`](TEST_REGISTER.md) with real results.
+
+---
+
+## 13. First test milestone
+
+Before Phase 1 UI work, build the backend contract tests and the EDL tests. Before any public claim, prove:
+
+- immutable original storage;
+- proxy generation;
+- `ffprobe` validation;
+- transcript with timestamps;
+- approved cut list;
+- captions;
+- three MP4 exports;
+- signed download;
+- existing 68 checks still green.
+
+That is the minimum evidence for a truthful Phase 1.

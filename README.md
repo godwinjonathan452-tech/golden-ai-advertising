@@ -7,7 +7,7 @@ GOLDEN AI Advertising Studio turns one product photo into a professional adverti
 This repository is a **separate application** from the GOLDEN DIGITAL website. It does not modify, replace or depend on the live GOLDEN DIGITAL site.
 
 - **Founder and final authority:** Godwin Jonathan
-- **Status:** local build, verified, not pushed and not deployed
+- **Status:** v1.2.1 is on `main`, verified, not deployed. The expanded production platform is architecture and research only.
 - **Live site:** none yet
 - **Paid AI:** none connected
 - **Accounts, credits and payments:** not active
@@ -39,6 +39,26 @@ The application never claims that an unconnected AI, voice, music, presenter or 
 
 ---
 
+## Architecture expansion — approved, not built
+
+The founder approved a larger advertising-production platform: real product-video editing, photo-to-video, AI video generation, hybrid advertisements, a coordinating AI Production Director, voice and language, global adaptation and phased delivery.
+
+**None of that platform is implemented.** The current runtime remains the browser-only v1.2.1 studio. The planning documents are:
+
+- [`docs/README.md`](docs/README.md) — documentation index
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — current and target architecture
+- [`docs/FEATURES.md`](docs/FEATURES.md) — complete 15-feature register
+- [`docs/PRODUCTION_ENGINE.md`](docs/PRODUCTION_ENGINE.md) — real video and voice engine blueprint
+- [`docs/AI_PRODUCTION_DIRECTOR.md`](docs/AI_PRODUCTION_DIRECTOR.md) — director and specialist orchestration
+- [`docs/TECHNOLOGY_AND_LICENSES.md`](docs/TECHNOLOGY_AND_LICENSES.md) — model research, code/weight licences, commercial findings
+- [`docs/INFRASTRUCTURE_AND_COST.md`](docs/INFRASTRUCTURE_AND_COST.md) — CPU/GPU/storage cost analysis
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — phased delivery plan
+- [`docs/QUALITY_AND_TEST_STRATEGY.md`](docs/QUALITY_AND_TEST_STRATEGY.md) — future test strategy
+
+No backend, GPU model, provider key, account, credit or payment is active.
+
+---
+
 ## Quick start
 
 ```bash
@@ -63,6 +83,8 @@ node tests/check_webm.js
 ```
 
 The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch.
+
+Total: **68 automated checks**.
 
 ---
 
@@ -90,6 +112,12 @@ tests/
   check_studio.js         inherited studio engine checks
   check_webm.js           WebM duration metadata checks
 docs/                     architecture, features, security, decisions and provenance
+  README.md               documentation index
+  PRODUCTION_ENGINE.md    real video, voice and export blueprint
+  AI_PRODUCTION_DIRECTOR.md
+  TECHNOLOGY_AND_LICENSES.md
+  INFRASTRUCTURE_AND_COST.md
+  QUALITY_AND_TEST_STRATEGY.md
 .github/workflows/        verification and manual Pages deployment
 ```
 

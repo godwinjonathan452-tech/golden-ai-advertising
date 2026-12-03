@@ -96,3 +96,53 @@ The browser must never receive a secret provider key. A static page cannot safel
 5. What is the refund and cancellation policy?
 6. Is the repository public or private?
 7. Which AI providers, if any, are approved and at what monthly cap?
+
+---
+
+## 8. Future production cost classes
+
+The expanded studio adds CPU and GPU work. No class below is priced or active. The definition of one AI use must eventually distinguish them, otherwise a short caption job and a GPU video generation would consume the same credit.
+
+| Class | Example | Cost driver | Status |
+|---|---|---|---|
+| Local rule-based | Poster, copy, existing Creative Director | User's device | Free in this build |
+| Basic render | Trim, captions, 1080p MP4 | CPU minutes, storage, egress | Not active |
+| Photo cut-out / composition | Segmentation and product scene | CPU or GPU, storage | Not active |
+| Voice / translation | TTS, ASR, machine translation | Model compute, language package | Not active |
+| Generative image | Product scene or background | GPU seconds, retries | Not active |
+| Generative video | 5–10 s AI scene | GPU minutes, storage, review | Not active |
+| Presenter / lip-sync | Synthetic spokesperson | GPU minutes, consent review | Not active |
+| Campaign package | Multiple variants and formats | CPU/GPU, storage, review | Not active |
+
+A future plan must state which classes are included, which consume credits and which are unlimited. The founder must approve the definition before any price is shown.
+
+## 9. Free-tier guardrails
+
+If a free tier is introduced, it must not expose an uncapped GPU or a paid provider. It must have:
+
+- a server-side entitlement check;
+- a per-account and per-IP limit;
+- a storage and duration cap;
+- a queue priority rule;
+- abuse and duplicate-account controls;
+- a clear statement that local rule-based tools are not the same as paid AI generation.
+
+The five-free-AI-use offer remains not active.
+
+## 10. Payment architecture boundary
+
+The future checkout remains server-side:
+
+```
+Checkout UI (future)
+  -> application server
+       -> create transaction
+       -> verify provider webhook
+       -> credit ledger entry
+       -> job entitlement
+       -> receipt / refund / failure
+```
+
+The browser never receives the provider secret. A paid generation begins only after the ledger entry and the job cap are confirmed.
+
+Nothing in this section is implemented.

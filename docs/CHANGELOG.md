@@ -1,5 +1,47 @@
 # Changelog
 
+## Unreleased — master architecture expansion (documentation only)
+
+**Goal:** record the founder-approved advertising-production scope without implementing, deploying or activating a paid service.
+
+### Added
+
+- `docs/README.md`: documentation index and status language.
+- `docs/PRODUCTION_ENGINE.md`: real product-video architecture, non-destructive EDL, video/voice/audio/caption/export blueprint.
+- `docs/AI_PRODUCTION_DIRECTOR.md`: coordinating director, specialist roster, approval gates, provider adapter contract.
+- `docs/TECHNOLOGY_AND_LICENSES.md`: model and technology research, code/weight licence register and commercial-use findings.
+- `docs/INFRASTRUCTURE_AND_COST.md`: CPU, GPU, storage, bandwidth and operating-cost analysis.
+- `docs/QUALITY_AND_TEST_STRATEGY.md`: future test pyramid, media validation, security and release gates.
+
+### Changed
+
+- `docs/ARCHITECTURE.md`: added the target platform architecture, service boundaries, four production methods, data model and migration rules.
+- `docs/FEATURES.md`: added the four production methods, the complete 15-feature register and the AI Production Director.
+- `docs/ROADMAP.md`: replaced the earlier v1.3/v1.4/v2.0 sequence with Phase 0–5 delivery, dependencies and gates.
+- `docs/SECURITY.md`: added future video/voice/upload privacy, consent, storage, sandboxing and synthetic-media controls.
+- `docs/DECISIONS.md`: recorded the approved expanded scope and new open founder decisions.
+- `docs/COMMERCIAL_FOUNDATION.md`: added future production cost classes and free-tier guardrails.
+- `docs/EXTERNAL_SERVICES.md`: added the expanded adapter categories and provider selection rule.
+- `README.md` and `AGENTS.md`: linked the planning documents and corrected the version/test count.
+
+### Preserved
+
+- All 12 departments, formats, templates, plans and currencies.
+- The browser-only poster, copy, Creative Director, intelligence, video, voice and download engines.
+- The 68 automated checks.
+- The original GOLDEN DIGITAL repository remains untouched.
+
+### Not activated
+
+- Backend, accounts, cloud storage, job queue, object storage.
+- Any paid AI, GPU provider, subscription or payment.
+- AI presenters, virtual models, lip-sync or licensed music.
+- Deployment, Pages activation or merge.
+
+### Verification
+
+Documentation review and the existing automated suites. See the final report and `docs/TEST_REGISTER.md`.
+
 ## v1.2.1 — quality improvement update
 
 **Goal:** close the v1.2 product-audit findings without changing the architecture, removing features or activating a paid service.
