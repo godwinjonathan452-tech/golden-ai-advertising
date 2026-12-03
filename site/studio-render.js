@@ -1,6 +1,6 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — render engine
- * Version 1.2 · Founder: Godwin Jonathan
+ * Version 1.2.1 · Founder: Godwin Jonathan
  *
  * Canvas poster templates, image enhancement, plain-background removal,
  * multi-scene video frames and subtitle export. Everything runs locally.

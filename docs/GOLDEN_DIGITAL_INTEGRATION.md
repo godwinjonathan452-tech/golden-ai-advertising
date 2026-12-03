@@ -26,7 +26,7 @@ No option is implemented.
 ```js
 window.GOLDEN_ADVERTISING_INTEGRATION = {
   product: "GOLDEN AI ADVERTISING STUDIO",
-  version: "1.2.0",
+  version: "1.2.1",
   mode: "standalone-local",
   storage: "localStorage",
   auth: { status: "not-connected" },

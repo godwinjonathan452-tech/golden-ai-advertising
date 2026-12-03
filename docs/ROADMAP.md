@@ -1,6 +1,17 @@
 # Roadmap
 
-## v1.2 — independent application (current local build)
+## v1.2.1 — quality improvement update (current local build)
+
+- Department deep links for all 12 homepage cards.
+- Responsive navigation fix for 761–869px tablet and landscape widths.
+- Mobile touch-target improvements.
+- Department-specific headlines and description language.
+- WebM duration metadata repair for exported video.
+- Corrected male/female voice documentation.
+
+**Gate:** founder approval before any push or deployment.
+
+## v1.2 — independent application
 
 - Separate repository and filtered studio history.
 - Independent homepage, dashboard and navigation.
@@ -9,7 +20,6 @@
 - Static, text and engine test suites.
 - Manual-only Pages workflow.
 
-**Gate:** founder approval before any push or deployment.
 
 ## v1.3 — accounts and commercial foundation
 

@@ -1,5 +1,40 @@
 # Changelog
 
+## v1.2.1 — quality improvement update
+
+**Goal:** close the v1.2 product-audit findings without changing the architecture, removing features or activating a paid service.
+
+### Added
+
+- Department query hand-off: each homepage department card opens `studio.html?department=<id>` and the studio validates and preselects it.
+- Department-specific headline voices and description angles for all 12 departments.
+- `site/studio-video.js`: local EBML WebM duration repair for `MediaRecorder` exports.
+- Regression checks for department links, department copy uniqueness, responsive navigation and touch-target CSS.
+- WebM duration-patch unit test.
+
+### Changed
+
+- Studio navigation breakpoint moved to 880px so tablets and landscape phones do not overflow.
+- Mobile controls increased toward a 44px touch target, with expanded hit areas where visual size must stay compact.
+- Runtime and public version identifiers now report `1.2.1`.
+- Male/female voice documentation now states that no gender selector exists.
+
+### Preserved
+
+- All 12 departments, formats, templates, plans and currencies.
+- Poster, copy, Creative Director, intelligence, video, voice and download engines.
+- Local-first storage, CSP, no-network behaviour and honest capability labels.
+- The original GOLDEN DIGITAL repository remains untouched.
+
+### Not activated
+
+- Paid AI text, image, video or voice services.
+- AI presenters, virtual models or lip synchronisation.
+- Licensed music.
+- Accounts, cloud storage, GOLDEN Credits or payments.
+- Marketplace submission.
+- Public deployment.
+
 ## v1.2 — independent application
 
 **Goal:** turn the inherited Advertising Studio v1.1 into a separate, usable application for `godwinjonathan452-tech/golden-ai-advertising`.

@@ -1,6 +1,6 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — data layer
- * Version 1.2 · Founder: Godwin Jonathan
+ * Version 1.2.1 · Founder: Godwin Jonathan
  *
  * Departments, formats, templates, plans, currencies and small utilities.
  * No network calls. No AI provider. Everything here runs in the browser.
@@ -9,7 +9,7 @@
 (function (global) {
     "use strict";
 
-    const VERSION = "1.2.0";
+    const VERSION = "1.2.1";
 
     const DEPARTMENTS = [
         {

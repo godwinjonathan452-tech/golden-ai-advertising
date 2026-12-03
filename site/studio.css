@@ -52,6 +52,9 @@ img, canvas, video { max-width: 100%; }
   position: absolute;
   left: -9999px;
   top: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   z-index: 100;
   background: var(--gold);
   color: #17130b;
@@ -90,6 +93,7 @@ textarea:focus-visible,
 .brand {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 11px;
   font: 800 15px 'Manrope', sans-serif;
   letter-spacing: 1.5px;
@@ -127,6 +131,9 @@ textarea:focus-visible,
 
 .menu-toggle {
   display: none;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: 0;
   color: var(--text);
@@ -192,6 +199,7 @@ textarea:focus-visible,
   justify-content: center;
   gap: 10px;
   border-radius: 9px;
+  min-height: 44px;
   padding: 13px 20px;
   border: 1px solid transparent;
   font: 700 13px 'DM Sans', sans-serif;
@@ -455,6 +463,7 @@ textarea {
   background: #111116;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
+  min-height: 44px;
   padding: 11px 12px;
   color: var(--text);
   font: 13px 'DM Sans', Arial, sans-serif;
@@ -469,7 +478,7 @@ textarea:focus { border-color: var(--gold); }
 
 input[type="color"] {
   width: 100%;
-  height: 42px;
+  height: 44px;
   padding: 3px;
   background: #111116;
   border: 1px solid var(--line-strong);
@@ -479,6 +488,7 @@ input[type="color"] {
 
 input[type="file"] {
   width: 100%;
+  min-height: 44px;
   font-size: 12px;
   color: var(--muted);
   background: #111116;
@@ -489,6 +499,7 @@ input[type="file"] {
 
 input[type="range"] {
   width: 100%;
+  min-height: 28px;
   accent-color: var(--gold);
 }
 
@@ -530,6 +541,7 @@ output {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 44px;
   gap: 16px;
   padding: 10px 0;
   margin: 6px 0;
@@ -627,9 +639,12 @@ output {
 .file-name { font-size: 11px; color: var(--muted); margin: 0 0 4px; word-break: break-word; }
 
 .text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: none;
   border: 0;
-  padding: 0;
+  padding: 0 2px;
   color: var(--gold);
   font: 600 11px 'DM Sans', sans-serif;
   text-decoration: underline;
@@ -785,6 +800,8 @@ output {
 }
 
 .copy-button {
+  position: relative;
+  min-height: 32px;
   background: none;
   border: 1px solid rgba(231, 189, 101, 0.45);
   color: var(--gold);
@@ -793,6 +810,12 @@ output {
   font: 600 10px 'DM Sans', sans-serif;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.copy-button::before {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
 }
 
 .copy-button:hover { background: var(--gold-dim); }
@@ -1022,7 +1045,7 @@ output {
 }
 
 .ad-footer p { margin: 0; }
-.ad-footer a:not(.brand) { color: var(--gold); }
+.ad-footer a:not(.brand) { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); }
 
 @media (max-width: 1100px) {
   .department-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1048,9 +1071,9 @@ output {
   #posterCanvas { max-height: 58vh; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .ad-header { height: 66px; padding: 0 5%; }
-  .menu-toggle { display: block; }
+  .menu-toggle { display: grid; }
   .ad-header nav {
     display: none;
     position: absolute;
@@ -1066,8 +1089,11 @@ output {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   }
   .ad-header nav.open { display: flex; }
-  .ad-header nav a { padding: 9px 0; }
-  .ad-header nav .nav-back { text-align: center; margin-top: 6px; }
+  .ad-header nav a { display: flex; align-items: center; min-height: 44px; padding: 9px 0; }
+  .ad-header nav .nav-back { display: flex; align-items: center; justify-content: center; text-align: center; margin-top: 6px; }
+}
+
+@media (max-width: 760px) {
   .section { padding: 58px 5%; }
   .studio-hero { padding: 46px 5% 40px; }
   .hero-card { padding: 20px; }
@@ -1137,7 +1163,7 @@ input[type="file"]::file-selector-button:hover { background: var(--gold-2); }
 .quality-item.fail .quality-badge{color:#ef8b8b}
 .quality-item strong{color:var(--text);font-weight:600}
 .rating-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.rating-button{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:#ffffff06;color:var(--text);font:700 14px Manrope,sans-serif;cursor:pointer}
+.rating-button{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#ffffff06;color:var(--text);font:700 14px Manrope,sans-serif;cursor:pointer}
 .rating-button:hover,.rating-button:focus-visible{border-color:var(--gold);color:var(--gold)}
 .autopilot-panel{margin-top:20px}
 .autopilot-steps{list-style:none;counter-reset:step;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

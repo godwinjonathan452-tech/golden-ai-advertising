@@ -17,6 +17,7 @@ Browser
        ├─ studio-copy.js      copy, scripts, Creative Director
        ├─ studio-intel.js     product brief, quality, market, coach, learning
        ├─ studio-render.js    canvas posters, image tools, video frames, SRT
+       ├─ studio-video.js     local WebM duration metadata repair
        └─ studio-app.js       DOM wiring, uploads, downloads, recording, storage
 ```
 
@@ -30,6 +31,7 @@ The public deployment publishes only `site/`.
 | `studio-copy.js` | Deterministic copy generation | Claim factual product performance |
 | `studio-intel.js` | Rule-based review and planning | Pretend to be a trained AI model |
 | `studio-render.js` | Canvas drawing and image processing | Upload images |
+| `studio-video.js` | Local EBML duration repair for `MediaRecorder` WebM | MediaRecorder output |
 | `studio-app.js` | UI state and user actions | Store paid keys |
 | `shell.js` | Homepage/dashboard navigation and local summaries | Mutate studio drafts |
 | `integration.js` | Describe current integration status | Perform authentication or payment |
@@ -40,6 +42,7 @@ Modules communicate through globals:
 - `window.GOLDEN_STUDIO_COPY`
 - `window.GOLDEN_STUDIO_INTEL`
 - `window.GOLDEN_STUDIO_RENDER`
+- `window.GOLDEN_STUDIO_VIDEO`
 - `window.GOLDEN_ADVERTISING_INTEGRATION`
 
 `studio-app.js` is the only module that wires DOM events and browser APIs.
@@ -50,9 +53,10 @@ Modules communicate through globals:
 2. The user uploads a product photo. The file is read locally into an image element.
 3. `studio-app.js` reads the form and calls `studio-copy.js` and `studio-render.js`.
 4. `studio-render.js` paints the poster or video frame on a canvas.
-5. `studio-intel.js` reviews the text and returns structured findings.
-6. Downloads are generated from the canvas, text blobs and `MediaRecorder`.
-7. Optional draft, brand and learning records are written to `localStorage`.
+5. `studio-video.js` adds duration metadata to the recorded WebM before preview and download.
+6. `studio-intel.js` reviews the text and returns structured findings.
+7. Downloads are generated from the canvas, text blobs and `MediaRecorder`.
+8. Optional draft, brand and learning records are written to `localStorage`.
 
 No product photo, campaign or brand record leaves the browser.
 

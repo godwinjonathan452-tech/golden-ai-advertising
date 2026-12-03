@@ -1,6 +1,6 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — intelligence layer
- * Version 1.2 · Founder: Godwin Jonathan
+ * Version 1.2.1 · Founder: Godwin Jonathan
  *
  * RULE-BASED ONLY. Product intelligence, workforce briefs, market notes,
  * competitor text analysis, quality judging, sales-readiness checks, coaching,
@@ -580,7 +580,7 @@
     }
 
     global.GOLDEN_STUDIO_INTEL = {
-        version: "1.2.0",
+        version: "1.2.1",
         workforceRoles: WORKFORCE_ROLES,
         markets: MARKETS,
         formatLimits: FORMAT_LIMITS,

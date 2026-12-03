@@ -1,6 +1,6 @@
 # GOLDEN AI ADVERTISING STUDIO
 
-**Version 1.2 — independent local-first application**
+**Version 1.2.1 — independent local-first application**
 
 GOLDEN AI Advertising Studio turns one product photo into a professional advertising campaign: posters, headlines, descriptions, commercial scripts, storyboards, multi-scene video ads, subtitles and a local campaign pack.
 
@@ -18,8 +18,8 @@ This repository is a **separate application** from the GOLDEN DIGITAL website. I
 
 | Area | Status |
 |---|---|
-| Homepage and dashboard | Working |
-| 12 advertising departments | Working |
+| Homepage and dashboard | Working; department cards deep-link correctly |
+| 12 advertising departments | Working, department-specific language |
 | 4 poster formats and 5 templates | Working |
 | Poster PNG download | Working |
 | Headlines, descriptions, CTAs and scripts | Working |
@@ -28,7 +28,7 @@ This repository is a **separate application** from the GOLDEN DIGITAL website. I
 | Plain-background removal and replacement | Working, heuristic |
 | Creative Director | Working, rule-based |
 | GOLDEN Intelligence review layer | Working, rule-based |
-| 5-scene video plan and WebM export | Working, desktop-first |
+| 5-scene video plan and WebM export | Working, desktop-first; duration metadata repaired locally |
 | Browser voice preview | Working, device voices |
 | Subtitle SRT export | Working |
 | Brand Memory and local drafts | Working, browser storage |
@@ -59,9 +59,10 @@ python3 tests/check_app.py
 node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
+node tests/check_webm.js
 ```
 
-The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time.
+The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch.
 
 ---
 
@@ -80,12 +81,14 @@ site/                     public application, published directory
   studio-copy.js          copy and Creative Director engine
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
+  studio-video.js         local WebM duration metadata repair
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
   check_text.js           canvas text fitting checks
   check_image.js          plain-background removal checks
   check_studio.js         inherited studio engine checks
+  check_webm.js           WebM duration metadata checks
 docs/                     architecture, features, security, decisions and provenance
 .github/workflows/        verification and manual Pages deployment
 ```

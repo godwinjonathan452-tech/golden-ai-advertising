@@ -161,6 +161,24 @@ check("every department generates complete copy", () => {
     }
 });
 
+check("all 12 departments use distinct advertising language", () => {
+    const inputWithoutTagline = Object.assign({}, sampleInput, { tagline: "" });
+    for (let variation = 0; variation < 6; variation += 1) {
+        const campaigns = DATA.departments.map((department) => COPY.generateCampaign(
+            Object.assign({}, inputWithoutTagline, { departmentId: department.id }),
+            { variation }
+        ));
+        for (const field of ["headline", "description", "script"]) {
+            const values = campaigns.map((campaign) => campaign[field]);
+            assert(new Set(values).size === values.length, `${field} repeats at variation ${variation}`);
+        }
+        const bodies = campaigns.map((campaign) => campaign.description.replace(campaign.cta, "").trim());
+        assert(new Set(bodies).size === bodies.length, `description body repeats at variation ${variation}`);
+        const subheads = campaigns.map((campaign) => campaign.subheadline);
+        assert(new Set(subheads).size === subheads.length, `subheadline repeats at variation ${variation}`);
+    }
+});
+
 check("copy is deterministic for the same input", () => {
     const first = COPY.generateCampaign(sampleInput);
     const second = COPY.generateCampaign(sampleInput);

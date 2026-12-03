@@ -7,18 +7,20 @@ python3 tests/check_app.py
 node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
+node tests/check_webm.js
 ```
 
 ## Automated results
 
 | Suite | Checks | Result | What it proves |
 |---|---:|---|---|
-| `tests/check_app.py` | 20 | PASS | Pages, required IDs, links, relative paths, local scripts, no network calls, no secrets, no paid endpoints, clean public directory, titles/version, positioning, dashboard state, storage namespacing, identity spelling, runtime version consistency, integration descriptor and safe workflows |
+| `tests/check_app.py` | 23 | PASS | Pages, required IDs, links, relative paths, local scripts, no network calls, no secrets, no paid endpoints, clean public directory, titles/version, positioning, dashboard state, department deep links, responsive navigation, touch targets, storage namespacing, identity spelling, runtime version consistency, integration descriptor and safe workflows |
 | `tests/check_text.js` | 10 | PASS | The real `studio-render.js` wraps, fits, truncates and draws canvas text without overflow |
 | `tests/check_image.js` | 3 | PASS | Plain-background removal clears a connected background and keeps the product centre opaque |
-| `tests/check_studio.js` | 26 | PASS | The inherited engine still has 12 departments, complete copy, claims checks, formats, scenes, camera, intelligence, quality, market, adaptation and no unresolved placeholders |
+| `tests/check_studio.js` | 27 | PASS | The inherited engine still has 12 departments, distinct department language across six variations, complete copy, claims checks, formats, scenes, camera, intelligence, quality, market, adaptation and no unresolved placeholders |
+| `tests/check_webm.js` | 5 | PASS | The real WebM duration patch inserts or updates Duration, preserves the Segment and updates Info size |
 
-**Total automated checks: 59 passed.**
+**Total automated checks: 68 passed.**
 
 ## Browser verification
 
@@ -30,10 +32,15 @@ node tests/check_studio.js
 | Identity audit 1440×1000 | Exact titles, visible brand text, integration descriptor, localStorage keys, dashboard read | 10/10 checks passed |
 | Console | JavaScript page errors | 0 |
 | Downloads | Poster PNG 1,675,171 bytes; campaign copy 1,923 chars; SRT 20 lines; WebM 2,926,471 bytes | Passed |
+| v1.2.1 department links 1200×900 | All 12 homepage cards -> matching studio department | 12/12 passed |
+| v1.2.1 navigation 760–1200px | Homepage, dashboard and studio: 768px, 851px and 880px use the 44px mobile menu; 881px+ use desktop navigation; no horizontal overflow | Passed |
+| v1.2.1 mobile controls 393×851 | Menu toggle 44×44; inputs/selects 44px; text buttons 44px; switch row 50px; rating 44×44; no visible control below 24px or clipped; only the unfocused skip link sits offscreen | Passed |
+| v1.2.1 department language 1200×900 | Same product in all 12 departments produced 12 distinct headlines, descriptions and scripts | 12/12 passed |
+| v1.2.1 video export | 6.0s WebM, 720×1280, finite duration, playback advanced to 0.64s, download 1,294,900 bytes | Passed |
 
-**Total browser checks: 50 passed (40 core + 10 identity).**
+**v1.2 baseline browser checks: 50 passed (40 core + 10 identity). v1.2.1 regression runs: 27 checks listed above passed.**
 
-The WebM export used the default 12-second duration and completed in about 14 seconds in headless Chromium. It is still labelled desktop-first because `MediaRecorder` support varies by browser and device.
+The WebM export still depends on `MediaRecorder` support and is labelled desktop-first. v1.2.1 adds a local EBML Duration patch; a 6-second export reported `duration: 6` instead of `Infinity`. Seeking support remains browser-dependent.
 
 ## Inherited tests not carried over
 
@@ -43,7 +50,7 @@ The original GOLDEN DIGITAL site suites `check_site.py`, `check_canvas_text.js` 
 
 - Automated checks do not prove advertising compliance, creative quality or real campaign performance.
 - Browser voice availability depends on the device and operating system. Headless Chromium exposed the speech API but reported zero voices, so audible narration is **UNVERIFIED**; only the control and the honest status text were checked.
-- WebM export depends on `MediaRecorder` support.
+- WebM export depends on `MediaRecorder` support. Duration metadata is patched locally; seeking support remains browser-dependent.
 - Background removal is a plain-background heuristic.
 - No paid AI or payment service is tested because none is connected.
 
