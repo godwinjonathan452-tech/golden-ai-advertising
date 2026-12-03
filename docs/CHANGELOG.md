@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased — founder-approved zero-budget hosting decisions
+
+**Goal:** record the founder’s zero-budget hosting decisions without starting implementation or activating anything.
+
+### Recorded
+
+- **A-024 / O-009:** development begins locally; no production hosting provider or data region is selected; production hosting is deferred until deployment planning; future worldwide deployment and local-to-cloud migration must not require a complete rebuild.
+- **A-025 / O-018:** Oracle Cloud Always Free may be evaluated later as a staging option; it is not approved for activation now; no Oracle account, Oracle service or VPS purchase; local development is the immediate priority.
+- **A-026:** zero-budget development policy — **$0** service budget; free/open-source only; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development.
+
+### Reconciled
+
+- Removed the unapproved $50 cap from hosting and infrastructure cost policy.
+- Marked the old A-015 single-VPS recommendation as superseded research, not an activation recommendation.
+- Kept hosting alternatives and future cost estimates as planning references only.
+- Updated the contract, infrastructure, external-services and decision registers to match A-024/A-025/A-026.
+
+### Preserved
+
+- All four production methods.
+- All 15 approved features.
+- All 12 existing departments.
+- The existing static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No backend, hosting, account, email, API, GPU, subscription, payment or deployment activated.
+- No real customer data used.
+
 ## Unreleased — decision preparation and operational plan
 
 **Goal:** prepare Phase 1 for founder review without implementing or activating anything.
@@ -7,7 +37,7 @@
 ### Fixed
 
 - Reconciled six cross-document inconsistencies:
-  - T1 cost estimate is labelled unconstrained; the Phase 1 $50 cap controls.
+  - T1 cost estimate is labelled unconstrained; no paid service or spending cap is approved.
   - Production Engine upload limits now point to O-016 and the contract proposal.
   - Production Engine loudness target is -14 LUFS.
   - Production Engine EDL narration now uses the contract narration object; WebM is labelled future-only.

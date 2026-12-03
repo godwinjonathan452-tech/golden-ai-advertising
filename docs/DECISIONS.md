@@ -18,15 +18,18 @@
 | A-012 | Real product footage is immutable and editing is non-destructive through a versioned EDL; every proposed edit and final export requires human review. | `docs/PRODUCTION_ENGINE.md`. |
 | A-013 | Generated scenes, synthetic voices and presenters must be labelled; invented product demonstrations, testimonials, results and claims are prohibited. | `docs/FEATURES.md`; `docs/SECURITY.md`. |
 | A-014 | Free/open-source and CPU-first components are preferred; GPU generation is optional and must have a hard cost cap. | `docs/TECHNOLOGY_AND_LICENSES.md`; `docs/INFRASTRUCTURE_AND_COST.md`. |
-| A-015 | Phase 1 hosting recommendation: single-VPS Docker Compose CPU pilot; Oracle Always Free as a zero-cost staging fallback; no Kubernetes. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §3. |
+| A-015 | Phase 1 hosting recommendation: **superseded** by A-024/A-025. The original single-VPS/Oracle research is retained for history; no host, region or Oracle activation is approved. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §3; A-024/A-025. |
 | A-016 | Phase 1 storage recommendation: S3-compatible abstraction, self-hosted SeaweedFS for the pilot, optional Cloudflare R2 later; private buckets and content-addressed immutable sources. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4. |
 | A-017 | Phase 1 auth recommendation: self-hosted Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Final provider selection remains O-011. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5. |
 | A-018 | Phase 1 processing contract: presigned staging upload, immutable source, staged ingest/analyse/render jobs, versioned EDL and approval before render. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §6–§8. |
 | A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
-| A-020 | Phase 1 cost policy: CPU only, 1 GB upload, 10-minute source, 60-second output, 10 GB workspace quota and no GPU/paid API. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12. |
+| A-020 | Phase 1 technical limits: CPU only, 1 GB upload, 10-minute source, 60-second output, 10 GB workspace quota and no GPU/paid API. Budget portion superseded by A-026. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026. |
 | A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
 | A-022 | Phase 1 retention defaults: source 90 days, proxy 7 days, renders 30 days, transcript 90 days; configurable and subject to founder approval. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4. |
 | A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 existing checks. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
+| A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
+| A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
+| A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -40,7 +43,6 @@
 | O-006 | Which AI providers are approved, and what is the monthly cost cap? | Required before any paid AI integration. |
 | O-007 | Should GOLDEN DIGITAL link, embed or share identity with this application? | Required before integration work. |
 | O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
-| O-009 | Where will the backend run, and in which data region? | Required before storing seller footage, faces or voices. |
 | O-010 | Should the backend live in this repository or a separate private service repository? | Affects access control, deployment and commercial-source exposure. |
 | O-011 | Which account provider is approved: Supabase Auth, FastAPI-Users, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
 | O-012 | Which object-storage backend is approved for the first deployment: SeaweedFS or Cloudflare R2? | Required before upload and storage implementation. |
@@ -49,7 +51,6 @@
 | O-015 | What is the H.264/AAC patent-licensing posture? | MP4 delivery may carry codec patent obligations separate from FFmpeg's copyright licence. |
 | O-016 | What are the maximum upload size and source duration? | Required before upload validation and quota enforcement. |
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
-| O-018 | Is Oracle Cloud Always Free acceptable for staging only, or is a paid VPS required from day one? | Free-tier capacity and terms can change; it is not a production SLA. |
 | O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
 | O-020 | Where will encrypted backups live, and when will a restore test be performed? | Required before accepting public customer media. |
 | O-021 | Are the proposed retention defaults approved: source 90 days, proxy 7 days, renders 30 days, transcript 90 days? | Required before any deletion policy is published. |
@@ -80,7 +81,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-006 | **E** | Paid AI providers are outside Phase 1. Local CPU components continue without this decision. |
 | O-007 | **E** | GOLDEN DIGITAL identity/embedding is an integration decision, not a Phase 1 dependency. |
 | O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
-| O-009 | **C** | Hosting and region must be approved before real footage, faces or voices are stored. Local synthetic tests can run without a hosted region. |
 | O-010 | **A** | The backend repository location determines access control and where the local skeleton is developed; a temporary folder does not remove the need to decide before real code is committed. |
 | O-011 | **A** | The auth provider determines accounts, sessions and tenant-isolation design, so it blocks the local backend skeleton's account layer. |
 | O-012 | **A** | The storage backend determines the upload and object-key design. A local adapter is still needed for the skeleton. |
@@ -89,7 +89,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-015 | **D** | H.264/AAC patent posture must be reviewed before public paid delivery. Local tests can use the codec under a development posture. |
 | O-016 | **A** | Upload validation and quota code need the byte and duration limits. The contract proposes 1 GB / 10 minutes, but O-016 is not yet recorded. |
 | O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
-| O-018 | **B** | Oracle staging affects private hosted testing. Local Compose does not depend on it. |
 | O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
 | O-020 | **C** | Backup destination and restore testing are required before accepting real customer media. |
 | O-021 | **C** | Retention and deletion policy must be approved before real customer data and a privacy notice. |
@@ -100,13 +99,17 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the 10 GB workspace quota, 160 GB pilot disk and later 100–500 GB tier. It is classified **A** because the local quota and capacity checks need the model, while purchase of any storage remains a separate founder spending decision.
 
-## Phase 1 decision records — recommendations, not activation
+O-009 and O-018 are no longer open decisions. They are recorded as decided in **A-024** and **A-025**.
+
+## Phase 1 decision records — decisions and recommendations, not activation
 
 These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). None authorises implementation, spending, hosting, accounts or deployment. The founder must approve the open items above.
 
-### A-015 — Phase 1 hosting
+### A-015 — Phase 1 hosting (superseded)
 
-**Recommended approach:** a single VPS running Docker Compose: Caddy, FastAPI, Supabase Auth, PostgreSQL, RabbitMQ, Celery worker and SeaweedFS. Use a 4 vCPU / 8 GB / 160 GB SSD pilot and keep every service except Caddy private. Use Oracle Cloud Always Free only as a zero-cost development/staging option, not as the sole production copy.
+**Status:** superseded by **A-024** and **A-025**. Retained for research history. This is **not** a recommendation to purchase or activate a VPS, Oracle account or hosting service.
+
+**Original recommendation (superseded):** a single VPS running Docker Compose: Caddy, FastAPI, Supabase Auth, PostgreSQL, RabbitMQ, Celery worker and SeaweedFS. Use a 4 vCPU / 8 GB / 160 GB SSD pilot and keep every service except Caddy private. Oracle Cloud Always Free was proposed only as a zero-cost development/staging option, not as the sole production copy.
 
 **Confirmed fact:** Oracle's Always Free tier provides 1,500 OCPU-hours and 9,000 GB-hours per month on Ampere A1, equivalent to 2 OCPU / 12 GB, plus 200 GB block storage. Source: <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>. Free-tier capacity and terms can change; it is not a production SLA.
 
@@ -116,13 +119,13 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Disadvantages:** single point of failure; the founder must patch, back up, monitor and restore; vertical scaling only; no high availability.
 
-**Cost implications:** planning range **$15–$40/month** for the VPS, plus domain/backups; hard pilot ceiling **$50/month**. Oracle can be **$0** within its free allowance. These are estimates, not quotes.
+**Cost implications (historical):** planning range **$15–$40/month** for a future VPS, plus domain/backups. Oracle could be **$0** within its free allowance. These are estimates, not quotes and not spending authorization. The **$50/month cap is not approved**. See A-026.
 
 **Capacity note:** the **160 GB** figure is the total host disk, not the per-workspace entitlement. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. A **10 GB** workspace quota is logical and separate. At **0.5 GB per source-minute equivalent**, the pilot disk supports about **180–240 source-minute equivalents across all workspaces** after headroom; one workspace supports about 20. The **100–500 GB** figure is a later shared tier and does not fit on this disk. See `INFRASTRUCTURE_AND_COST.md` §3.1 and `PHASE_1_TECHNICAL_CONTRACT.md` §4.7.
 
 **Security implications:** requires firewall, SSH keys only, TLS, no public database/queue/storage, least-privilege containers, patched host and encrypted offsite backups. A single VPS concentrates risk.
 
-**Unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, approval of the 10 GB / 160 GB / later 100–500 GB capacity model, and whether the backend lives in this repository or a separate private one.
+**Historical unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, approval of the 10 GB / 160 GB / later 100–500 GB capacity model, and whether the backend lives in this repository or a separate private one. The hosting/Oracle portion is now decided in A-024/A-025; the capacity model remains open.
 
 ### A-016 — Object storage
 
@@ -136,7 +139,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Disadvantages:** SeaweedFS is more complex than local disk; self-hosted storage needs backups; a single disk is not durable; Object Lock support must be verified before relying on it.
 
-**Cost implications:** included in VPS disk for the pilot; R2 costs are usage-based after the 10 GB free allowance. Storage growth is estimated at **0.2–0.6 GB per source minute plus variants**; use 0.5 GB as a planning unit.
+**Cost implications:** included in a future VPS planning estimate; R2 costs are usage-based after the 10 GB free allowance. Storage growth is estimated at **0.2–0.6 GB per source minute plus variants**; use 0.5 GB as a planning unit. No paid storage is approved.
 
 **Capacity reconciliation:** the **10 GB** workspace quota, **160 GB** pilot disk and **100–500 GB** later shared tier are not interchangeable. Using 0.5 GB per source-minute equivalent: one 10 GB workspace supports about **20 source-minute equivalents**; the 160 GB disk supports about **180–240 source-minute equivalents across all workspaces** after 40 GB overhead and 20% headroom; the later 100–500 GB tier supports about **200–1,000** before backups. These are planning bounds, not guarantees.
 
@@ -156,7 +159,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Disadvantages:** extra service and upgrade burden; full Supabase self-hosting has several containers; the operator owns security hardening and backups; auth UI still needs building.
 
-**Cost implications:** included in the VPS. No paid auth service. Email delivery may need a free/low-cost SMTP provider, which is an open decision.
+**Cost implications:** included in a future VPS planning estimate. No paid auth service or paid service is approved. Email delivery remains an open decision and must be free/local during development.
 
 **Security implications:** secure HttpOnly cookies, token rotation, CSRF protection, email verification, rate limits, session revocation, no tokens in `localStorage`, no service-role key in the browser, least-privilege database roles.
 
@@ -200,7 +203,9 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 ### A-020 — Cost, limits and quotas
 
-**Recommended approach:** CPU-only Phase 1. Enforce 1 GB upload, 10-minute source, 60-second output, 10 GB workspace storage, 2 concurrent jobs, 10 renders/day, 3 retries, 30-minute render timeout and no GPU/paid API. Set a **$50/month** hard pilot ceiling with a **$25 warning**.
+**Status:** technical limits remain planning recommendations until approved. The budget portion is superseded by **A-026**. No paid service and no **$50/month** cap is approved.
+
+**Recommended approach:** CPU-only Phase 1. Enforce 1 GB upload, 10-minute source, 60-second output, 10 GB workspace storage, 2 concurrent jobs, 10 renders/day, 3 retries, 30-minute render timeout and no GPU/paid API. The **$0 zero-budget policy** in A-026 applies.
 
 **Alternatives considered:** unlimited free usage; GPU from day one; paid ASR/TTS; autoscaling workers; per-minute billing. Unlimited usage risks runaway cost; GPU and paid APIs are not approved; autoscaling is unnecessary for a pilot.
 
@@ -210,11 +215,11 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Capacity note:** 10 GB is a per-workspace quota; 160 GB is the host disk; 100–500 GB is a later shared tier. At 0.5 GB per source-minute equivalent, one workspace holds about 20 source-minute equivalents and the 160 GB pilot holds about 180–240 across all workspaces. This is a planning bound, not a promise.
 
-**Cost implications:** fixed VPS plus storage/backups; planning **$15–$40/month**, hard ceiling **$50**. No paid API. GPU and egress costs are excluded because they are disabled.
+**Cost implications:** no paid service, hosting, API, GPU or subscription is approved. Historical VPS/storage estimates are not spending authorization, and the **$50/month cap is not approved**. GPU and paid egress paths are disabled.
 
 **Security implications:** server-side quota enforcement, upload caps before decode, rate limits, queue limits, no GPU secrets, no auto-billing; a compromised account can still consume CPU/storage within quota.
 
-**Unresolved questions:** whether the limits and the 10 GB / 160 GB / later 100–500 GB capacity model are approved, whether to offer a paid higher tier later, exact quota reset windows, and who receives cost alerts.
+**Unresolved questions:** whether the limits and the 10 GB / 160 GB / later 100–500 GB capacity model are approved, whether to offer a paid higher tier later, and exact quota reset windows. Cost alerts are not active because no paid service is approved.
 
 ### A-021 — Export formats
 
@@ -268,7 +273,31 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Security implications:** tests must cover unauthorised access, expired URLs, checksum mismatch, malformed media, quota and retry/idempotency.
 
-**Unresolved questions:** who signs off each criterion, which fixture set is approved, and whether acceptance runs on the VPS or a local reference environment.
+**Unresolved questions:** who signs off each criterion and which fixture set is approved. Acceptance runs on the local reference environment; no hosted VPS is approved.
+
+### A-024 — O-009 production hosting and data region (founder-approved)
+
+**Decision:** development must begin locally. No production hosting provider is selected yet. No production data region is selected yet. Production hosting decisions are deferred until deployment planning. The architecture must support future worldwide deployment and must be designed to migrate from local development to cloud infrastructure without requiring a complete rebuild.
+
+**Implications:** local Docker Compose is the immediate development environment. Hosting provider, region, data residency, backups and production deployment remain undecided. This decision does not approve spending, hosting activation, account creation or deployment.
+
+**Record:** O-009 is decided by this record and is no longer open.
+
+### A-025 — O-018 Oracle staging (founder-approved)
+
+**Decision:** Oracle Cloud Always Free may be evaluated as a future staging option. Oracle is **not approved for activation now**. Do not create an Oracle account. Do not activate Oracle services. Do not purchase a VPS. Local development is the immediate priority.
+
+**Implications:** Oracle is not a current staging environment. Any future evaluation requires separate founder approval and a privacy/security review. No production customer data may be placed on Oracle staging.
+
+**Record:** O-018 is decided by this record and is no longer open.
+
+### A-026 — Zero-budget development policy (founder-approved)
+
+**Decision:** the available service budget is **$0**. Prefer free and open-source technologies. No paid hosting, paid APIs, paid GPU services, subscriptions, paid email services, payment integrations or payment-service activation. Do not borrow money or spend money to continue development. The proposed **$50/month cap is NOT approved**. No real customer data during development.
+
+**Implications:** local development may use free/open-source components only. Any paid service, account, hosting, email, GPU, API or payment path requires a separate founder decision. Estimates in planning documents are not spending authorization.
+
+**Record:** this policy controls all development until the founder changes it in writing.
 
 ## Not decided by an agent
 

@@ -90,11 +90,11 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 
-**Infrastructure:** CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth on a small VPS. No GPU, no paid provider.
+**Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved.
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 
-**Founder decisions still required:** host/region, auth choice, storage/backup, retention, limits, French beta, TTS/voice inventory, account-deletion windows and H.264/AAC posture. See [`DECISIONS.md`](DECISIONS.md).
+**Founder decisions still required:** auth choice, storage/backup, retention, limits, French beta, TTS/voice inventory, account-deletion windows and H.264/AAC posture. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

@@ -111,8 +111,8 @@ The real-video pilot needs platform services, not only AI providers. None is pur
 
 | Category | Candidate | Status | Boundary |
 |---|---|---|---|
-| Hosting | Single VPS + Docker Compose | **Recommended; not activated** | Fixed-cost pilot; founder must approve provider/region |
-| Free staging | Oracle Cloud Always Free | **Optional; not activated** | 2 OCPU/12 GB equivalent within the published allowance; no production SLA |
+| Hosting | Local-first development | **Founder-approved; no provider selected** | A-024: production hosting and region deferred; no paid hosting approved |
+| Free staging | Oracle Cloud Always Free | **Future evaluation only; not approved** | A-025: do not create an account or activate Oracle; staging may be evaluated later with separate approval |
 | Object storage | Self-hosted SeaweedFS | **Recommended; not activated** | Private S3-compatible gateway; presigned upload/download |
 | Object storage | Cloudflare R2 | **Alternative; not activated** | 10 GB-month free, no egress fees, paid beyond; vendor dependency |
 | Auth | Self-hosted Supabase Auth (GoTrue) | **Recommended; not activated** | MIT; PostgreSQL; secure cookies via API |

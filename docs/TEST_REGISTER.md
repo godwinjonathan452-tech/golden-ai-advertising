@@ -161,3 +161,21 @@ Run the commands above and record the final output in the release report. A test
 | Deployment or paid activation | None |
 
 **Honesty note:** this pass does not prove a support desk, incident-response capability, backup restore, Docker stack or Phase 1 backend exists.
+
+## Founder zero-budget hosting decision pass
+
+**Scope:** documentation only. No backend, hosting, account, service or spending activation.
+
+| Check | Result |
+|---|---|
+| O-009 recorded as A-024 | Pass |
+| O-018 recorded as A-025 | Pass |
+| Zero-budget policy recorded as A-026 | Pass |
+| Unapproved $50 cap removed or explicitly marked not approved | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Hosting/account/service activation | None |
+| Real customer data | None |
+
+**Honesty note:** this pass records decisions. It does not create a backend, start local containers, test a host, open an Oracle account, buy a VPS or deploy anything.

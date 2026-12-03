@@ -24,7 +24,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 
 | Decision | Recommendation | Record |
 |---|---|---|
-| Hosting | Single-VPS Docker Compose CPU pilot; Oracle Always Free as a zero-cost development fallback; no Kubernetes in Phase 1 | A-015 |
+| Hosting | Local-first development; production hosting and data region deferred; no provider selected; Oracle staging may be evaluated later only with separate approval; future architecture must remain portable to cloud | A-024/A-025 |
 | Object storage | S3-compatible adapter; self-hosted SeaweedFS for the pilot; optional Cloudflare R2 later | A-016 |
 | User accounts | Self-hosted Supabase Auth (GoTrue) with Postgres; secure server-side sessions; workspace ownership | A-017 |
 | Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
@@ -60,9 +60,9 @@ Caddy (TLS, reverse proxy, request IDs, rate limits)
                 |-- renderer and inspector
 ```
 
-**Recommendation:** run this as one hardened Docker Compose stack on a single VPS for the pilot. Keep the API, worker, database, queue and storage private. Expose only Caddy on 443.
+**Future deployment reference only:** this stack can run as one hardened Docker Compose deployment when deployment planning begins. No host or region is selected, and no VPS is approved. Keep the API, worker, database, queue and storage private; expose only Caddy on 443.
 
-**Assumption:** a 4 vCPU / 8 GB RAM / 160 GB SSD VPS is enough for one or two concurrent short-video jobs. Measure before publishing a capacity claim.
+**Future capacity reference:** a 4 vCPU / 8 GB RAM / 160 GB SSD host is a planning assumption, not a purchase. Measure locally before publishing a capacity claim.
 
 ### 2.1 Service responsibilities
 
@@ -104,22 +104,24 @@ These Phase 1 non-goals do not remove approved later scope. The four production 
 | **Managed Kubernetes** | Horizontal scale; separation of workloads | Heavy operational and cost overhead; unnecessary for one pilot | Higher and variable | Strong only when operated correctly; not justified yet. |
 | **Home/office server** | Near-zero monthly fee | Power, outages, residential IP, physical security, backups | Hardware and electricity | Not recommended for public customer media. |
 
+These are evaluation options. **No hosting provider or region is selected, and none is approved for activation.** The founder decision is A-024; Oracle is A-025.
+
 **Confirmed source:** Oracle Always Free resources: <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
 **Reference for current VPS prices:** <https://www.hetzner.com/cloud/> (verify before purchase; prices and plan names change).
 
-### 3.2 Recommendation
+### 3.2 Founder decision on hosting (A-024/A-025)
 
-Use a **single VPS + Docker Compose** for the pilot:
+**Start locally.** No production hosting provider or data region is selected. Production hosting is deferred until deployment planning. The architecture must support future worldwide deployment and must not require a complete rebuild to move from local development to cloud infrastructure.
 
-- EU region first if most early users are in Europe/Africa-facing networks; final region is an open decision.
-- 4 vCPU / 8 GB RAM / 160 GB SSD minimum.
-- Caddy for TLS.
-- Daily PostgreSQL backup to a separate disk or object store.
-- Uptime and disk-space alerts.
-- No public database, queue or storage port.
-- No auto-scaling and no GPU.
+A future VPS evaluation may consider:
 
-Use **Oracle Always Free** only as a zero-cost development or staging option. Do not make it the only copy of customer footage.
+- A region chosen when deployment planning begins, not now.
+- 4 vCPU / 8 GB RAM / 160 GB SSD as a future reference, not a purchase.
+- Caddy, daily backup, uptime/disk alerts and private services.
+
+**Oracle Cloud Always Free** may be evaluated later as a staging option only. It is **not approved for activation now**. Do not create an account, activate services or purchase a VPS. Local development is the immediate priority.
+
+**No paid hosting is approved. The $50/month cap is not approved.** See A-026.
 
 ### 3.3 Background job processing
 
@@ -132,9 +134,9 @@ Use **Oracle Always Free** only as a zero-cost development or staging option. Do
 
 **Recommendation:** Celery with RabbitMQ, one worker container, `worker_concurrency=2`, `max-tasks-per-child=20`, and a dead-letter queue.
 
-### 3.4 Scalability path
+### 3.4 Future scalability path (after deployment planning)
 
-1. One VPS for API, worker, database, queue and storage.
+1. One host for API, worker, database, queue and storage when a production host is approved.
 2. Separate the worker onto its own VPS when CPU contention appears.
 3. Move storage to an S3-compatible provider when disk or egress becomes the constraint.
 4. Add a second API instance behind a load balancer only after sessions and rate limits are stateless.
@@ -251,7 +253,7 @@ Three storage figures describe three different limits:
 | Figure | Meaning |
 |---|---|
 | **10 GB** | Per-workspace logical quota. It limits one workspace's source, proxy, transcript and render storage. |
-| **160 GB** | Total pilot VPS disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
+| **160 GB** | Future pilot host disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
 | **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
 
 Planning unit: **one source-minute equivalent = 0.5 GB**, meaning one minute of source plus its normal proxy, transcript, thumbnails and one approved three-format render set.
@@ -1050,19 +1052,18 @@ Language support is evaluated **per component**. A language is not “supported�
 
 **Capacity interpretation:** the 10 GB figure is a per-workspace logical quota. The 160 GB figure is the total pilot disk, of which about 100–120 GB is usable media after overhead. The 100–500 GB figure is a later shared tier, not Phase 1 capacity. See §4.7.
 
-### 12.2 Budget policy
+### 12.2 Budget policy — founder-approved zero budget (A-026)
 
-**Recommendation:** a **$50/month hard ceiling** for the Phase 1 pilot, with a **$25 warning**. The component-level T1 table in [`INFRASTRUCTURE_AND_COST.md`](INFRASTRUCTURE_AND_COST.md) is an unconstrained estimate; the $50 cap controls.
+**Founder decision:** the available service budget is **$0**. Prefer free and open-source technologies. No paid hosting, paid APIs, paid GPU services, subscriptions, paid email services, payment integrations or payment-service activation. Do not borrow or spend money to continue development. The proposed **$50/month cap is NOT approved**. No real customer data during development.
 
-- Fixed VPS/domain/backup costs must fit inside the ceiling before launch.
 - No auto-scaling and no GPU.
 - No paid API or cloud AI service.
-- Provider budget alerts at $25 and $45.
-- If a provider cannot hard-stop, use prepaid credits or a separate low-limit account.
-- Stop accepting new jobs at 100% of quota; let active jobs finish.
-- Track cost per accepted export, not only cost per API call.
+- No paid hosting, domain, email or subscription.
+- No payment or checkout activation.
+- Estimates in planning documents are not spending authorization.
+- Developer hardware, electricity and time are not covered by the service budget.
 
-**Assumption:** 4 vCPU / 8 GB VPS at $15–$40/month; domain and backups may add $5–$15/month. Verify current provider pricing before purchase.
+**Planning note:** the T1 table in [`INFRASTRUCTURE_AND_COST.md`](INFRASTRUCTURE_AND_COST.md) is an unconstrained estimate for future planning. It is not approved and cannot be used to authorize a VPS or any other paid service.
 
 ### 12.3 Queue controls
 
@@ -1074,15 +1075,17 @@ Language support is evaluated **per component**. A language is not “supported�
 
 ### 12.4 Prevention of unexpected cloud bills
 
+No paid service or cloud provider is active under the zero-budget policy.
+
 1. No payment method attached to a paid AI provider.
 2. No GPU autoscaling.
 3. No public bucket or egress-heavy CDN in Phase 1.
-4. Provider budget alerts and a prepaid/credit limit where available.
+4. If a paid service is separately approved later, require provider budget alerts and a prepaid/credit limit where available.
 5. Storage and render quotas enforced server-side.
 6. Upload and duration caps before decode.
 7. Delete staging and failed renders.
-8. A daily cost/quota report to the founder during the pilot.
-9. Stop the pilot if the monthly ceiling is reached.
+8. Report local resource use to the founder during the pilot.
+9. Stop accepting jobs if a future approved paid ceiling is reached.
 
 ---
 
@@ -1126,7 +1129,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 | AC-12 | Errors retry safely | Transient failure retries per policy; permanent failure does not; same idempotency key produces no duplicate export |
 | AC-13 | Existing studio remains intact | All **68** existing checks pass; no `site/` regression |
 
-**Test environment assumption:** 4 vCPU / 8 GB RAM, a 30–60 second 1080p H.264/AAC fixture, and a clean database. Timing targets are measurements, not release claims.
+**Test environment assumption:** local Docker Compose with synthetic or founder-owned footage; the 4 vCPU / 8 GB VPS figure is a future planning reference only and is not approved. Timing targets are measurements, not release claims.
 
 **Conditional voice/audio gate:** if narration is enabled, the checks in §9.4.6 must pass before AC-10 is accepted. This is conditional until a TTS provider and voice inventory are approved.
 
@@ -1136,8 +1139,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 
 ## 15. Unresolved decisions
 
-- Primary VPS provider, region and data residency.
-- Whether Oracle Always Free is acceptable for staging only.
+- Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Final auth choice: Supabase Auth versus FastAPI-Users.
 - Email delivery provider for verification and password reset.
 - Storage backend for the first deployment: SeaweedFS local versus R2.

@@ -313,7 +313,7 @@ Caddy (443)
         +-- Celery worker (FFmpeg, faster-whisper, TTS, renderer)
 ```
 
-One VPS, Docker Compose, no Kubernetes, no GPU, no paid API. The API and worker are separate containers. PostgreSQL, RabbitMQ and SeaweedFS are private.
+Local-first Docker Compose. Future production hosting is deferred by A-024; no VPS, region, Kubernetes, GPU or paid API is selected or approved. The API and worker are separate containers. PostgreSQL, RabbitMQ and SeaweedFS are private.
 
 ### 13.2 Module boundaries for a future implementation
 

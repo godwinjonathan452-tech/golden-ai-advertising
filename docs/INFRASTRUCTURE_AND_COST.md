@@ -12,7 +12,7 @@ The founder has a zero-naira starting budget. The architecture therefore separat
 | Tier | What it enables | Planning cost | Paid activation |
 |---|---|---:|---|
 | T0 — current | Existing browser-only studio: posters, copy, browser video, device voice | **$0/month** | None |
-| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$15–$40/month planning; $50 hard cap** | None; free/open-source stack |
+| T1 — real video pilot | Upload/record, FFmpeg proxy, transcript, cuts, captions, 1080p MP4 | **$15–$40/month planning only; not approved** | None; free/open-source stack |
 | T2 — photo and campaign | Background removal, product photography, campaign versions, more storage | **$80–250/month** | None, unless GPU image generation is enabled |
 | T3 — GPU generation | Wan/Cog/FLUX/presenter experiments, queued and capped | **$0.30–$1.50 per GPU-hour** + storage/egress | Requires founder cap |
 | T4 — commercial scale | Multiple workers, CDN, monitoring, support | Usage-based | Requires pricing and payment decisions |
@@ -50,12 +50,12 @@ A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in ser
 
 ### Phase 1 pilot envelope and hosting comparison
 
-The Phase 1 contract narrows the pilot to CPU-only real video and a 10 GB workspace quota. The practical monthly envelope is **$15–$40**, with a **$50 hard ceiling** and **$25 warning**.
+The Phase 1 contract narrows the pilot to CPU-only real video and a 10 GB workspace quota. The **$15–$40** figure is a future planning estimate only. No paid service, hosting or spending cap is approved; the founder-approved service budget is **$0**.
 
 | Hosting option | Advantages | Disadvantages | Planning cost |
 |---|---|---|---:|
 | **Single VPS + Docker Compose** | Fixed cost, full control, persistent disk, easy CPU worker | Single point of failure; founder operates backups and patching | **$15–$40/month** |
-| **Oracle Cloud Always Free** | **Confirmed:** 1,500 OCPU-hours and 9,000 GB-hours/month, equivalent to 2 OCPU/12 GB, plus 200 GB block storage | Capacity varies; ARM; terms can change; no production SLA | **$0** within allowance |
+| **Oracle Cloud Always Free** | **Confirmed:** 1,500 OCPU-hours and 9,000 GB-hours/month, equivalent to 2 OCPU/12 GB, plus 200 GB block storage | Capacity varies; ARM; terms can change; no production SLA; **not approved for activation** | **$0** within allowance |
 | **Managed PaaS** | Faster setup, managed TLS/logs, API scaling | Usage-based cost, ephemeral disks, cold starts, limited workers | **$20–$100+/month** when real |
 | **Kubernetes** | Horizontal scale and isolation | Heavy operational and cost overhead | Not justified |
 | **Home server** | Near-zero monthly fee | Power, outages, residential IP, physical risk | Not recommended |
@@ -63,7 +63,7 @@ The Phase 1 contract narrows the pilot to CPU-only real video and a 10 GB worksp
 **Confirmed source:** <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
 **Reference for current VPS prices:** <https://www.hetzner.com/cloud/> (verify before purchase).
 
-**Recommendation:** a 4 vCPU / 8 GB / 160 GB SSD VPS for the pilot. Use Oracle Always Free only for development/staging, never as the only copy of customer footage.
+**Future evaluation only:** a 4 vCPU / 8 GB / 160 GB SSD VPS is a planning reference, not a purchase. No host or region is selected. Oracle Always Free may be evaluated later for staging only; it is not approved for activation, no account may be created, and it must never be the only copy of customer footage. Local development is the immediate priority.
 
 ### Phase 2–3 — product photography and campaigns
 
@@ -73,7 +73,7 @@ Add:
 - 0.5–2 TB object storage;
 - a separate preview/CDN path;
 - monitoring and backups;
-- optional GPU image generation with a hard cap.
+- optional GPU image generation only after a separate founder decision.
 
 ### Phase 4 — GPU generation and presenters
 
@@ -112,7 +112,7 @@ Phase 1 uses three different storage numbers for three different things:
 | Figure | Meaning |
 |---|---|
 | **10 GB** | Per-workspace logical quota. It is not the host disk and is not reduced by another workspace's usage. |
-| **160 GB** | Total pilot VPS disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
+| **160 GB** | Future pilot host disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
 | **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
 
 Planning unit: **one source-minute equivalent = 0.5 GB**. This means one minute of source plus its normal proxy, transcript, thumbnails and one approved three-format render set. Actual size varies with codec, bitrate, resolution and retention.
@@ -162,9 +162,9 @@ A 30-second presenter clip could plausibly consume from a fraction of a GPU-hour
 
 ## 5. Monthly planning envelopes
 
-### T1 — unconstrained component estimate (not the Phase 1 budget)
+### T1 — unconstrained component estimate (not approved)
 
-The component range below is an unconstrained estimate and is **not** spending authorization. Phase 1 is capped at **$50/month**. If high-end components are required, the founder must reduce or defer items rather than exceed the cap.
+The component range below is an unconstrained estimate and is **not** spending authorization. No paid hosting or spending cap is approved. The founder-approved service budget is **$0**; the proposed **$50/month cap is not approved**.
 
 | Item | Low | High |
 |---|---:|---:|
@@ -172,7 +172,7 @@ The component range below is an unconstrained estimate and is **not** spending a
 | Database | $3 | $15 |
 | Object storage | $1 | $10 |
 | Backups / monitoring | $1 | $10 |
-| **Total** | **$15** | **$80 unconstrained; Phase 1 cap $50** |
+| **Total** | **$15** | **$80 unconstrained; no approved cap** |
 
 Assumptions: one small region; about 180–240 source-minute equivalents across all workspaces on a 160 GB pilot after overhead; a single workspace is capped at 10 GB (about 20 source-minute equivalents); later 100–500 GB shared storage is a separate cost; no CDN, no paid AI, no 24/7 GPU.
 
@@ -194,7 +194,7 @@ Assumptions: one small region; about 180–240 source-minute equivalents across 
 | 20 GPU-hours/month | $6–$30 |
 | 100 GPU-hours/month | $30–$150 |
 | Storage/egress | Add 10–30% |
-| Recommended first cap | **$50/month**, founder-approved |
+| Recommended first cap | **No paid GPU budget approved; $0** |
 
 The first cap should be a hard stop, not a target to spend. A GPU job that would exceed the cap must be blocked before it starts.
 
