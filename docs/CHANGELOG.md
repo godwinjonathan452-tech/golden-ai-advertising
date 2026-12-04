@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — O-011 Supabase Auth approved
+
+**Goal:** record the founder’s approval of Supabase Auth and document the Free-plan boundary without activating a project.
+
+### Recorded
+
+- **A-028 / O-011:** Supabase Auth is the approved preferred authentication provider.
+- Initial hosted plan: **Supabase Free**, when separately authorised.
+- No Supabase project is activated or configured.
+- Local development uses free/open-source Supabase Auth/GoTrue.
+- Free-plan limits documented: 2 active projects, 50,000 MAU, 500 MB database, 1 GB file storage, 5 GB egress, 5 GB cached egress, 500,000 Edge Function invocations, community support, project pause after one week inactivity, no automatic backups, no PITR and no SSO.
+- Migration considerations documented: stable user mappings, auth export, password/MFA compatibility, non-portable sessions and tokens, BFF abstraction and synthetic migration tests.
+- No paid auth service, project, account, subscription or upgrade is approved.
+
+### Reconciled
+
+- Removed O-011 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, roadmap, local-development plan, external-services, technology, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No Supabase project, account, hosting, API, GPU, subscription, email, payment or deployment activated.
+
 ## Unreleased — O-010 backend repository boundary approved
 
 **Goal:** record the founder’s approval of Option A without creating a repository, changing visibility or starting implementation.

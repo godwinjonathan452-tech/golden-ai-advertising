@@ -20,7 +20,7 @@
 | A-014 | Free/open-source and CPU-first components are preferred; GPU generation is optional and must have a hard cost cap. | `docs/TECHNOLOGY_AND_LICENSES.md`; `docs/INFRASTRUCTURE_AND_COST.md`. |
 | A-015 | Phase 1 hosting recommendation: **superseded** by A-024/A-025. The original single-VPS/Oracle research is retained for history; no host, region or Oracle activation is approved. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §3; A-024/A-025. |
 | A-016 | Phase 1 storage recommendation: S3-compatible abstraction, self-hosted SeaweedFS for the pilot, optional Cloudflare R2 later; private buckets and content-addressed immutable sources. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4. |
-| A-017 | Phase 1 auth recommendation: self-hosted Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Final provider selection remains O-011. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5. |
+| A-017 | Phase 1 auth design: Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Provider approved by A-028; local development uses self-hosted GoTrue; first hosted plan is Free, not activated. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5; A-028. |
 | A-018 | Phase 1 processing contract: presigned staging upload, immutable source, staged ingest/analyse/render jobs, versioned EDL and approval before render. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §6–§8. |
 | A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
 | A-020 | Phase 1 technical limits: CPU only, 1 GB upload, 10-minute source, 60-second output, 10 GB workspace quota and no GPU/paid API. Budget portion superseded by A-026. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026. |
@@ -31,6 +31,7 @@
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
 | A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
+| A-028 | O-011 decided: Supabase Auth is the approved preferred authentication provider. Initially use the Supabase Free plan when a hosted project is separately authorised; document its limits and migration path. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -44,7 +45,6 @@
 | O-006 | Which AI providers are approved, and what is the monthly cost cap? | Required before any paid AI integration. |
 | O-007 | Should GOLDEN DIGITAL link, embed or share identity with this application? | Required before integration work. |
 | O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
-| O-011 | Which account provider is approved: Supabase Auth, FastAPI-Users, Keycloak or another? | Required before accounts, team roles and tenant isolation. |
 | O-012 | Which object-storage backend is approved for the first deployment: SeaweedFS or Cloudflare R2? | Required before upload and storage implementation. |
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
 | O-014 | Is a synthetic presenter offered at all, and under what consent/disclosure policy? | Required before presenter research becomes a product. |
@@ -81,7 +81,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-006 | **E** | Paid AI providers are outside Phase 1. Local CPU components continue without this decision. |
 | O-007 | **E** | GOLDEN DIGITAL identity/embedding is an integration decision, not a Phase 1 dependency. |
 | O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
-| O-011 | **A** | The auth provider determines accounts, sessions and tenant-isolation design, so it blocks the local backend skeleton's account layer. |
 | O-012 | **A** | The storage backend determines the upload and object-key design. A local adapter is still needed for the skeleton. |
 | O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
 | O-014 | **E** | Synthetic presenters are a later-phase feature and are not part of Phase 1. |
@@ -98,7 +97,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the 10 GB workspace quota, 160 GB pilot disk and later 100–500 GB tier. It is classified **A** because the local quota and capacity checks need the model, while purchase of any storage remains a separate founder spending decision.
 
-O-009, O-018 and O-010 are no longer open decisions. They are recorded as decided in **A-024**, **A-025** and **A-027**.
+O-009, O-010, O-011 and O-018 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028** and **A-025**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -148,7 +147,9 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 ### A-017 — User accounts and sessions
 
-**Recommended approach:** self-host Supabase Auth (GoTrue) with PostgreSQL; API/BFF issues secure HttpOnly session cookies; email verification required before upload; one personal workspace per user with schema support for future members; every query and object key scoped by `workspace_id`.
+**Status:** Supabase Auth is approved as the preferred provider by **A-028**. Local development uses the free/open-source Supabase Auth/GoTrue container. The first hosted plan, when separately authorised, is the Supabase Free plan. No hosted project is created or configured now.
+
+**Recommended approach:** use Supabase Auth (GoTrue) with PostgreSQL; API/BFF issues secure HttpOnly session cookies; email verification required before upload; one personal workspace per user with schema support for future members; every query and object key scoped by `workspace_id`.
 
 **Confirmed facts:** Supabase Auth uses JWTs, supports password, magic link, OTP, social sign-in and SSO, and stores auth data in Postgres: <https://supabase.com/docs/guides/auth>. Docker Compose is the recommended self-hosting path, and self-hosters are responsible for hardening, backups, monitoring and uptime: <https://supabase.com/docs/guides/self-hosting>. The Auth repository is MIT licensed: <https://github.com/supabase/auth>.
 
@@ -162,7 +163,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** secure HttpOnly cookies, token rotation, CSRF protection, email verification, rate limits, session revocation, no tokens in `localStorage`, no service-role key in the browser, least-privilege database roles.
 
-**Unresolved questions:** final auth choice (O-011), email provider, MFA requirement, session lifetime, account recovery policy, and whether to use Postgres RLS in addition to API authorization.
+**Unresolved questions:** email provider, MFA requirement, session lifetime, account recovery policy, whether to use Postgres RLS in addition to API authorization, and when a hosted Supabase Free project is authorised.
 
 ### A-018 — Video processing contract
 
@@ -305,6 +306,18 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 **Implications:** frontend and backend are developed and released independently. The API boundary is versioned. The public `site/` is never used to publish backend code or secrets. The exact backend repository name, owner, access rules and secret-management configuration require separate founder approval; this decision does not create a repository. A private repository is not a security guarantee: access control, 2FA, secret management and server-side authorization remain mandatory. GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
 
 **Record:** O-010 is decided by this record and is no longer open.
+
+### A-028 — O-011 authentication provider (founder-approved)
+
+**Decision:** **Supabase Auth is the approved preferred authentication provider.** Initially use the **Supabase Free plan** when a hosted project is separately authorised. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container, not a hosted project. No paid auth service is approved.
+
+**Free-plan limits recorded for planning:** Supabase’s current published Free plan provides 2 active projects, 50,000 monthly active users, 500 MB database size, 1 GB file storage, 5 GB egress, 5 GB cached egress and community support. Free projects are paused after one week of inactivity. Automatic backups, point-in-time recovery and SSO are not included on Free. The Free plan is not a production SLA. Sources: <https://supabase.com/pricing> and <https://supabase.com/docs/guides/platform/billing-on-supabase>.
+
+**Migration considerations:** auth user IDs and app-profile mappings must remain stable; password hashes, MFA enrolments and provider-specific tokens may not migrate cleanly and must be verified before any move; sessions and refresh tokens should be treated as non-portable, so users may need to sign in again; verification and reset tokens are not portable; export auth records and workspace mappings before migration; test migration with synthetic data; keep the API/BFF auth adapter provider-agnostic so self-hosted GoTrue, a later Supabase plan or another provider can be adopted without rewriting the application. No migration is approved or performed now.
+
+**Boundary:** the browser never receives the service-role key or auth admin secret. Hosted Supabase must not be used to store large video media; media remains in the private object-storage design. Any hosted project, paid upgrade, email provider or production use requires separate founder approval.
+
+**Record:** O-011 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

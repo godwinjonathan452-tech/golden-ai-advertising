@@ -28,7 +28,7 @@ The shortlist is deliberately small. It favours free, self-hostable, CPU-first c
 | API | FastAPI | MIT, small operational footprint | 1 |
 | Database | PostgreSQL | PostgreSQL licence, mature | 1 |
 | Object storage | SeaweedFS or S3-compatible storage | Apache-2.0; avoids AGPL obligation of MinIO | 1 |
-| Auth | Supabase Auth or Keycloak | Apache-2.0; choose after privacy review | 2 |
+| Auth | Supabase Auth | MIT; approved by A-028; Free plan not activated | 2 |
 | Scene detection | PySceneDetect | BSD-3-Clause | 1 |
 
 The existing static studio remains the public front door. The backend and GPU services are additive.
@@ -62,7 +62,7 @@ Legend for commercial status:
 | SeaweedFS | Apache-2.0 | None | **Cleared** | Object storage |
 | MinIO | AGPL-3.0 | None | **Conditional** | Network copyleft; legal review and source obligations if modified/distributed |
 | Supabase platform | Apache-2.0 | None | **Cleared** | Self-hosted platform; hosted service terms separate |
-| Supabase Auth / GoTrue | MIT | None | **Cleared** | Auth service used by the Phase 1 recommendation |
+| Supabase Auth / GoTrue | MIT | None | **Cleared** | Approved authentication provider (A-028) |
 | FastAPI-Users | MIT | None | **Cleared** | Embedded-auth fallback |
 | Keycloak | Apache-2.0 | None | **Cleared** | Self-hosted identity |
 | Ory Kratos | Apache-2.0 | None | **Cleared** | Headless identity alternative |

@@ -271,7 +271,7 @@ No backend, upload, voice, presenter or payment feature is public until:
 
 Recommended implementation controls from [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md):
 
-- Self-host Supabase Auth with PostgreSQL; do not use the Supabase CLI local stack as production.
+- Use Supabase Auth (approved by A-028); local development uses self-hosted GoTrue. Do not use the Supabase CLI local stack as production. The hosted Supabase Free plan is not activated and is not a production SLA: it has no automatic backups/PITR, is paused after inactivity and must not hold large video media.
 - Require email verification before upload.
 - Use short-lived access tokens and rotating refresh tokens.
 - Deliver sessions in secure `HttpOnly`, `SameSite=Lax` cookies; never store tokens in `localStorage`.

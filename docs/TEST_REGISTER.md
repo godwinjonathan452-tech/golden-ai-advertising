@@ -198,3 +198,23 @@ Run the commands above and record the final output in the release report. A test
 | Accounts/services/spending/deployment | None |
 
 **Honesty note:** this pass records a decision. It does not create the backend repository, configure access, create secrets, start a backend, modify the frontend or deploy anything.
+
+## O-011 Supabase Auth decision pass
+
+**Scope:** documentation only. No Supabase project or account was created; no implementation or service activation.
+
+| Check | Result |
+|---|---|
+| O-011 recorded as A-028 | Pass |
+| Supabase Auth recorded as approved provider | Pass |
+| Supabase Free plan recorded as initial hosted plan | Pass |
+| Free-tier limits documented with official sources | Pass |
+| Migration considerations documented | Pass |
+| O-011 removed from open table and A-E classification | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Supabase project/account/service activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records a provider decision and planning notes. It does not create a Supabase project, configure auth, create keys, start a backend or deploy anything.

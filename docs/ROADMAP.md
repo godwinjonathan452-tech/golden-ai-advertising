@@ -94,7 +94,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 
-**Founder decisions still required:** auth choice, storage/backup, retention, limits, French beta, TTS/voice inventory, account-deletion windows and H.264/AAC posture. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
+**Founder decisions still required:** storage/backup, retention, limits, French beta, TTS/voice inventory, account-deletion windows and H.264/AAC posture. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

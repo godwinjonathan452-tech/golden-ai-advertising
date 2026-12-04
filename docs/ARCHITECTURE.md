@@ -282,8 +282,9 @@ See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, sig
 
 Backend repository boundary is decided in **A-027**: the public frontend remains in this repository; the backend will live in a separate private service repository. The exact backend repository name and access configuration remain open.
 
+Authentication provider is decided in **A-028**: Supabase Auth. Local development uses self-hosted GoTrue; the first hosted plan is Supabase Free, not activated.
+
 - Hosting provider and data region.
-- Account provider and session model (Supabase Auth vs FastAPI-Users).
 - Object storage backend (SeaweedFS vs R2), backup destination and retention.
 - GPU provider and monthly cap.
 - Which languages are validated first.

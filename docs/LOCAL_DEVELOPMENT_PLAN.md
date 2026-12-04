@@ -54,7 +54,7 @@ No GPU is required. No paid account is required.
 |---|---|---:|---|
 | `caddy` | Local TLS/reverse proxy and request IDs | `8443` | Local certificate or HTTP on `localhost` |
 | `api` | FastAPI application and auth BFF | internal | Never publicly exposed |
-| `auth` | Self-hosted Supabase Auth / GoTrue | internal | Email can be captured locally |
+| `auth` | Local Supabase Auth / GoTrue | internal | Approved provider A-028; hosted Free plan not activated; email captured locally |
 | `postgres` | Users, workspaces, projects, assets, EDLs, jobs, quotas, audit | `5432` optional | Local only; no production dump |
 | `rabbitmq` | Durable job queue | `5672` optional | Management UI optional |
 | `worker` | Celery CPU worker: ffprobe, proxy, ASR, proposal, render, inspect | none | Non-root; resource-limited |

@@ -26,7 +26,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 |---|---|---|
 | Hosting | Local-first development; production hosting and data region deferred; no provider selected; Oracle staging may be evaluated later only with separate approval; future architecture must remain portable to cloud | A-024/A-025 |
 | Object storage | S3-compatible adapter; self-hosted SeaweedFS for the pilot; optional Cloudflare R2 later | A-016 |
-| User accounts | Self-hosted Supabase Auth (GoTrue) with Postgres; secure server-side sessions; workspace ownership | A-017 |
+| User accounts | Supabase Auth (GoTrue) with Postgres; local self-hosted GoTrue; first hosted plan is Supabase Free, not activated; secure server-side sessions; workspace ownership | A-017/A-028 |
 | Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
 | Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
 | Budget and quotas | CPU only; hard upload, duration, storage, queue and job limits; no GPU or paid API in Phase 1 | A-020 |
@@ -271,9 +271,9 @@ These are planning bounds, not guarantees. Measure the actual source bitrate and
 
 ## 5. User accounts and ownership
 
-### 5.1 Recommendation
+### 5.1 Approved provider and plan
 
-Use **self-hosted Supabase Auth (GoTrue)** with PostgreSQL for Phase 1.
+**Founder decision (A-028):** **Supabase Auth is the approved preferred authentication provider.** Initially use the **Supabase Free plan** when a hosted project is separately authorised. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container, not a hosted project.
 
 **Confirmed:** Supabase Auth uses JWTs, supports password, magic link, OTP, social sign-in and SSO, and stores auth data in Postgres: <https://supabase.com/docs/guides/auth>
 
@@ -282,6 +282,48 @@ Use **self-hosted Supabase Auth (GoTrue)** with PostgreSQL for Phase 1.
 **Confirmed:** the Supabase Auth repository is MIT licensed: <https://github.com/supabase/auth>
 
 Do not use the Supabase CLI local stack as a production deployment. The official documentation explicitly says it is not hardened for production and must not be exposed to external traffic.
+
+#### 5.1.1 Supabase Free plan limits
+
+The current published Supabase Free plan provides:
+
+| Limit | Free-plan value |
+|---|---:|
+| Active projects | **2** |
+| Monthly active users | **50,000** |
+| Database size | **500 MB** |
+| File storage | **1 GB** |
+| Egress | **5 GB** |
+| Cached egress | **5 GB** |
+| Edge Function invocations | **500,000** |
+| Automatic backups | **Not included** |
+| Point-in-time recovery | **Not included** |
+| SSO | **Not included** |
+| Support | **Community support** |
+| Inactivity behaviour | **Project paused after one week of inactivity** |
+
+Sources: <https://supabase.com/pricing> and <https://supabase.com/docs/guides/platform/billing-on-supabase>.
+
+**Implications:**
+
+- The Free plan is suitable for local/hosted evaluation only, not a production SLA.
+- The 500 MB database limit is for auth and application metadata, not video media.
+- The 1 GB storage limit must not be used for customer video; media stays in the private object-storage design.
+- The 5 GB egress limit is small for a worldwide advertising service.
+- A paused project would interrupt authentication and account access.
+- No automatic backup or PITR means the founder must own export and backup procedures.
+- SSO is not available on Free; do not promise it.
+
+#### 5.1.2 Migration considerations
+
+- Keep stable internal user IDs mapped to Supabase auth user IDs.
+- Export auth users, app profiles and workspace ownership mappings before any migration.
+- Password hashes, MFA enrolments and provider-specific tokens may not migrate cleanly; verify exportability and compatibility before relying on them.
+- Sessions and refresh tokens should be treated as non-portable; users may need to sign in again.
+- Email verification and password-reset tokens are not portable.
+- Keep auth behind an API/BFF adapter so self-hosted GoTrue, a later Supabase plan or another provider can be adopted without rewriting the application.
+- Test any migration with synthetic data before real customer data exists.
+- A paid Supabase upgrade or a move to self-hosted production requires separate founder approval.
 
 ### 5.2 Session design
 
@@ -352,7 +394,7 @@ No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUN
 | **Ory Kratos** | Apache-2.0; headless, modern identity | Operational complexity and integration work |
 | **Managed auth provider** | Fastest to start; mature | Vendor dependency, free-tier limits, data-processing terms, possible cost |
 
-**Recommendation:** Supabase Auth for the first secure implementation; keep FastAPI-Users as the fallback if operational simplicity wins. Final choice remains open in `DECISIONS.md`.
+**Decision:** Supabase Auth is approved by **A-028**. FastAPI-Users remains an unselected fallback only if a future founder decision changes the provider. Local development uses self-hosted GoTrue; the first hosted plan is Supabase Free, not activated.
 
 ### 5.7 Account, workspace and media deletion
 
@@ -1140,7 +1182,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 ## 15. Unresolved decisions
 
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
-- Final auth choice: Supabase Auth versus FastAPI-Users.
+- Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Email delivery provider for verification and password reset.
 - Storage backend for the first deployment: SeaweedFS local versus R2.
 - Backup destination and restore test.
