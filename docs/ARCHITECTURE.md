@@ -1,7 +1,7 @@
 # Architecture
 
 **Current runtime:** v1.2.1 local-first browser app.
-**Target:** approved platform expansion; backend not implemented. A browser-only Real Product Demonstration Editor milestone 1 exists. See sections 8–12.
+**Target:** approved platform expansion; backend not implemented. Browser-only Real Product Demonstration Editor milestones 1–2 exist, including a local trimmed WebM render. See sections 8–12.
 
 ## 1. Shape
 
@@ -21,6 +21,8 @@ Browser
        ├─ studio-intel.js     product brief, quality, market, coach, learning
        ├─ studio-render.js    canvas posters, image tools, video frames, SRT
        ├─ studio-video.js     local WebM duration metadata repair
+       ├─ studio-editor.js    local real-footage editor and edit plan
+       ├─ studio-renderer.js  local MediaRecorder WebM render adapter
        └─ studio-app.js       DOM wiring, uploads, downloads, recording, storage
 ```
 
@@ -35,6 +37,8 @@ The public deployment publishes only `site/`.
 | `studio-intel.js` | Rule-based review and planning | Pretend to be a trained AI model |
 | `studio-render.js` | Canvas drawing and image processing | Upload images |
 | `studio-video.js` | Local EBML duration repair for `MediaRecorder` WebM | MediaRecorder output |
+| `studio-editor.js` | Local real-footage selection, trim plan and edit-plan JSON | Upload or overwrite the source |
+| `studio-renderer.js` | Local trimmed WebM render through `MediaRecorder`; 100 MB / 60 s / 1280 px limits | Claim FFmpeg, MP4 or server rendering |
 | `studio-app.js` | UI state and user actions | Store paid keys |
 | `shell.js` | Homepage/dashboard navigation and local summaries | Mutate studio drafts |
 | `integration.js` | Describe current integration status | Perform authentication or payment |
@@ -46,6 +50,8 @@ Modules communicate through globals:
 - `window.GOLDEN_STUDIO_INTEL`
 - `window.GOLDEN_STUDIO_RENDER`
 - `window.GOLDEN_STUDIO_VIDEO`
+- `window.GOLDEN_STUDIO_EDITOR`
+- `window.GOLDEN_STUDIO_RENDERER`
 - `window.GOLDEN_ADVERTISING_INTEGRATION`
 
 `studio-app.js` is the only module that wires DOM events and browser APIs.
@@ -57,9 +63,11 @@ Modules communicate through globals:
 3. `studio-app.js` reads the form and calls `studio-copy.js` and `studio-render.js`.
 4. `studio-render.js` paints the poster or video frame on a canvas.
 5. `studio-video.js` adds duration metadata to the recorded WebM before preview and download.
-6. `studio-intel.js` reviews the text and returns structured findings.
-7. Downloads are generated from the canvas, text blobs and `MediaRecorder`.
-8. Optional draft, brand and learning records are written to `localStorage`.
+6. The Real Product Demonstration Editor reads a selected source video, validates metadata and stores a non-destructive trim plan.
+7. `studio-renderer.js` renders the selected source range to WebM locally through `MediaRecorder`; the original source is never uploaded or overwritten.
+8. `studio-intel.js` reviews the text and returns structured findings.
+9. Downloads are generated from the canvas, text blobs, the edit plan and `MediaRecorder`.
+10. Optional draft, brand and learning records are written to `localStorage`.
 
 No product photo, campaign or brand record leaves the browser.
 
@@ -103,12 +111,13 @@ The application is standalone today. The following seams are ready for a later, 
 - No marketplace submission.
 - No automatic social publishing.
 - Background removal is a plain-background heuristic, not a segmentation model.
+- Local real-footage render is single-clip WebM only: 100 MB source, 60-second selected range, 1280 px longest edge, 30 fps, desktop-first. MP4, multi-clip, captions, voice-over mixing and cinematic scenes are not built.
 
 ---
 
 ## 8. Target platform architecture
 
-**Status:** founder-approved scope; **backend not implemented**. The runtime remains v1.2.1, the existing browser-only application must keep working, and a local browser editor milestone 1 now exists in `site/studio-editor.js`.
+**Status:** founder-approved scope; **backend not implemented**. The runtime remains v1.2.1, the existing browser-only application must keep working, and local browser editor milestones 1–2 now exist in `site/studio-editor.js` and `site/studio-renderer.js`.
 
 The expansion adds a separate production platform behind the static studio. It does not replace the current pages, engine modules or tests.
 
@@ -237,7 +246,7 @@ A render is final only after an approved EDL and a passed quality inspection. Pa
 4. **Feature-flag the connection.** The static app must detect the absence of a backend and fall back to local tools.
 5. **Do not loosen CSP globally.** Add only the approved API origin; keep `script-src 'self'`.
 6. **Do not migrate local data silently.** If accounts arrive, offer an explicit import with consent.
-7. **Keep the current tests green.** The 68 legacy checks plus 13 editor checks (81 total) remain the regression gate.
+7. **Keep the current tests green.** The 94 current checks remain the regression gate; the optional 29-check real-browser renderer harness is separate.
 8. **Do not activate payments or credits.** The commercial model is prepared, not live.
 
 ### 9.1 Known compatibility pressures
@@ -247,10 +256,10 @@ A render is final only after an approved EDL and a passed quality inspection. Pa
 | `connect-src 'self'` CSP | Backend API is a different origin | Add only the approved API origin; keep scripts same-origin |
 | No build step or package manager | Editor complexity may invite a framework | Keep the static app build-free; add a separate editor app only with approval |
 | Browser `MediaRecorder` video | Server FFmpeg produces final MP4 | Keep the local path as preview; do not remove it |
-| Canvas video is generated, not real-footage editing | Real demonstration requires a timeline | Basic browser editor milestone 1 exists; advanced timeline, ASR, FFmpeg and rendered export are not built. Do not pretend the canvas is one. |
+| Canvas video is generated, not real-footage editing | Real demonstration requires a timeline | Browser milestones 1–2 include single-clip real-footage trim rendering; multi-clip timeline, ASR, FFmpeg and MP4 export are not built. Do not pretend the canvas is one. |
 | `localStorage` drafts | Accounts and cloud projects | Offer explicit import; never upload silently |
 | Rule-based Creative Director | Advanced AI director | Keep the deterministic path and label any LLM path |
-| 81 static checks | Backend/media tests | Add tests; do not weaken the existing suite |
+| 94 static checks | Backend/media tests | Add tests; do not weaken the existing suite |
 | Display-only plans/currencies | Credits and payments | Keep display-only until founder records pricing and payment decisions |
 | No authentication | Multi-user workspaces | Do not add multi-user features before auth and tenant isolation |
 
@@ -308,6 +317,7 @@ The following are the open founder decisions recorded in [`DECISIONS.md`](DECISI
 | O-024 | Domain and CDN arrangement | D |
 | O-025 | Watermark on the pilot/free tier | E |
 | O-029 | Exact backend repository name, owner, access rules and secret-management configuration | B |
+| O-030 | GPL-2.0-or-later FFmpeg.wasm core bundling and compliance route | E |
 
 **Resolved context:** O-016 is resolved by A-030; O-019 is resolved by A-043; O-020 is resolved by A-035 through A-041; O-021 is resolved by A-034; O-026 is resolved by A-031, O-027 by A-033 and O-028 by A-032. A-027 approves repository separation only; it does not decide frontend repository visibility (O-001) or the backend repository details (O-029). A-043 approves Mailpit for local capture only; hosted email remains deferred and unconfigured.
 

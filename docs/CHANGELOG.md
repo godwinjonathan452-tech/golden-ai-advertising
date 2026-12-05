@@ -1,5 +1,72 @@
 # Changelog
 
+## Unreleased — Real Product Demonstration Editor milestone 2: actual local WebM render
+
+**Goal:** move from an edit-plan-only milestone to an actual edited video that the seller can preview and download, without a server, paid API or unreviewed GPL bundle.
+
+### Implemented
+
+- Added `site/studio-renderer.js`, a local `MediaRecorder` WebM render adapter behind a replaceable engine boundary.
+- Added a **Render selected range** control, progress bar, live status, rendered preview, output metadata and download button to the Demo Editor.
+- Added hard render limits: 100 MB source, 60-second selected range, 1280 px longest edge, 30 fps, 0.1 s minimum.
+- Added source-audio capture when the browser exposes it, plus an explicit muted render path.
+- Added a 320×240-to-1280 px contained canvas draw, so portrait and landscape sources keep their aspect ratio and even output dimensions.
+- Added WebM duration repair through the existing `studio-video.js` patch before the blob is previewed or downloaded.
+- Added cancel behaviour that stops the recorder, clears the partial result and leaves the source unchanged.
+- Added explicit error states for missing/empty/oversized/non-video sources, unreadable duration or dimensions, invalid/short/outside/long ranges, unsupported browsers, blocked playback, recorder errors and empty output.
+- Added rendered-output invalidation when the source, trim, mute flag or notes change, so a stale clip is never presented as current.
+- Added `tests/check_renderer.js` with 13 checks and `tests/check_renderer_browser.py` with 27 real Chromium checks.
+- Added the optional browser harness `tests/renderer_browser_test.js`; it is not loaded by the public application.
+
+### FFmpeg.wasm decision
+
+- Inspected `@ffmpeg/ffmpeg` 0.12.15 (MIT), `@ffmpeg/core` 0.12.10 and `@ffmpeg/core-mt` 0.12.10 (**GPL-2.0-or-later**).
+- The official core build uses `--enable-gpl`, x264 and x265; the single-thread core is about 31 MB of WebAssembly; multithreading needs cross-origin isolation.
+- The core is **not bundled, not downloaded and not operational**. The current CSP and GPL posture are unchanged.
+- Recorded the evidence in `docs/FFMPEG_WASM_EVALUATION.md` and opened **O-030** for the founder's GPL/compliance decision.
+- Recorded **A-044** for the MediaRecorder WebM implementation; MP4, FFmpeg, multi-clip, captions, cinematic scenes and AI video remain outside this milestone.
+
+### Files
+
+- `site/studio-renderer.js` — local render adapter and validation.
+- `site/studio-editor.js` — render controls, progress, preview, download, cancel and invalidation.
+- `site/studio.html` — render panel, preview, metadata, download and script include.
+- `site/studio-editor.css` — render panel and responsive preview styles.
+- `site/index.html` — honest capability copy updated for the local render.
+- `tests/check_renderer.js` — 13 real-module renderer checks.
+- `tests/check_renderer_browser.py` — 29-check real Chromium harness.
+- `tests/renderer_browser_test.js` — browser harness script.
+- `tests/check_editor.js`, `tests/check_app.py` — updated integration checks and CI coverage.
+- `.github/workflows/ci.yml` — runs the renderer and optional browser checks.
+- `docs/FFMPEG_WASM_EVALUATION.md`, `docs/DECISIONS.md`, `docs/FEATURES.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/PRODUCTION_ENGINE.md`, `docs/SECURITY.md`, `docs/TECHNOLOGY_AND_LICENSES.md`, `docs/PHASE_1_TECHNICAL_CONTRACT.md`, `docs/TEST_REGISTER.md`, `docs/QUALITY_AND_TEST_STRATEGY.md`, `README.md`, `AGENTS.md` — status and evidence updates.
+
+### Verification
+
+- 23/23 static checks pass.
+- 10/10 canvas text checks pass.
+- 3/3 image checks pass.
+- 27/27 engine checks pass.
+- 5/5 WebM checks pass.
+- 13/13 editor checks pass.
+- 13/13 renderer checks pass.
+- **94/94 current checks pass.**
+- **29/29 real-browser renderer checks pass.**
+- A real Chromium page recorded a synthetic 3-second WebM with an audio track, loaded it through the real file input, trimmed 0.5–2.0 s and rendered a **1.5-second, 320×240 WebM** with `video/webm;codecs=vp9,opus`.
+- The rendered preview reached `readyState=4`, played, and decoded **12,467 audio bytes** from the source audio.
+- The real download produced `product-with-audio-trim.webm` with EBML header `1A45DFA3`; observed runs were **38,852–41,967 bytes** (about 38–42 KB, not fixed).
+- A muted render completed and reported **0 decoded audio bytes**.
+- Cancel returned “Rendering cancelled”, hid the preview and disabled the download.
+- A corrupt source was rejected with the browser decode error and no render claim.
+- The source file was preserved through the render.
+
+### Boundaries
+
+- The local render is WebM, single-clip and desktop-first. It is not MP4, FFmpeg, multi-clip, captioned, narrated or a server-quality deliverable.
+- No source or output is uploaded. No server, database, account, payment or external AI service was added.
+- No deployment was performed and no money was spent.
+- FFmpeg.wasm remains blocked on O-030; no GPL core was added.
+
+
 ## Unreleased — Real Product Demonstration Editor milestone 1
 
 **Goal:** begin application development with the smallest useful, testable browser milestone of the Real Product Demonstration Editor, without pretending a backend exists.

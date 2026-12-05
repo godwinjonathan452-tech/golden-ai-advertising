@@ -1,4 +1,4 @@
-/* Real Product Demonstration Editor — milestone 1 */
+/* Real Product Demonstration Editor — milestones 1 and 2 */
 
 .editor-section {
   background: #0f0f14;
@@ -223,5 +223,49 @@
   .editor-actions .button-quiet,
   .editor-actions .text-button {
     width: 100%;
+  }
+}
+
+.editor-render-box {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #0d0d12;
+}
+
+.editor-render-box .hint {
+  margin: 8px 0 0;
+}
+
+#demoRenderProgress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 12px 0 6px;
+  accent-color: var(--gold);
+}
+
+#demoRenderedPreview {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  margin-top: 12px;
+  background: #08080b;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+#demoRenderedPreview[hidden] {
+  display: none;
+}
+
+#demoRenderedMeta {
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  #demoRenderedPreview {
+    max-height: 52vh;
   }
 }

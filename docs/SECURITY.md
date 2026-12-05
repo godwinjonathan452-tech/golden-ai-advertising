@@ -10,6 +10,7 @@
 | Payments | None |
 | Paid AI keys | None |
 | Product images and videos | Processed in the browser; not uploaded |
+| Local real-footage render | Browser `MediaRecorder`; source and output stay on the device; no server render |
 | Campaign records | `localStorage` on the user's device |
 | Public deployment | Not performed |
 | Repository visibility | Public — founder decision pending |
@@ -17,6 +18,8 @@
 ## 2. Upload controls
 
 The studio accepts image files up to 12 MB and local product videos up to 500 MB, 10 minutes and 4K. Images are decoded locally; videos are previewed locally and a separate edit plan is stored or downloaded. Neither is sent to a server. The editor never overwrites the selected source file.
+
+The local renderer has a stricter, separate limit: 100 MB source, 60-second selected range, 1280 px longest edge and 30 fps. It reads the selected source through the browser, writes a WebM blob in memory and offers a download. It does not upload the source or output. A file larger than the render limit remains editable through the trim plan, but the render control is disabled with an explanation.
 
 The browser is not a trusted security boundary. A future server must repeat every validation: file type, decoded dimensions, byte size, content policy and malware handling.
 
@@ -47,6 +50,8 @@ Every page sets:
 - Google Fonts styles and font files only
 
 No inline script is used. The application makes no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon` call.
+
+The local renderer uses `MediaRecorder`, canvas capture and blob URLs. It does not require `wasm-unsafe-eval`, a worker from a blob, `SharedArrayBuffer` or a relaxed `connect-src`. FFmpeg.wasm is **not loaded**; adding it would require a CSP review because the core needs WebAssembly execution and, for the multithread build, cross-origin isolation. See `docs/FFMPEG_WASM_EVALUATION.md`.
 
 ## 5. Secrets
 
@@ -85,6 +90,9 @@ The frontend repository’s public/private visibility is **not decided**. **O-00
 | Background removal is a heuristic | Label it; allow manual replacement |
 | Generated claims may be misleading | Claim scanner, quality gate and human review |
 | Video export depends on `MediaRecorder` | Desktop-first label and capability check |
+| Local render can consume CPU and memory on a large source | Hard 100 MB source / 60-second range / 1280 px limits; source is never uploaded; cancel stops the recorder and clears the partial result |
+| Local output is not server-validated or malware-scanned | The user downloads their own browser-generated file; no output is uploaded or shared; the interface does not claim server quality control |
+| FFmpeg.wasm would add GPL and CSP obligations | Not bundled; O-030 and a CSP/security review are required before any FFmpeg.wasm integration |
 | Device voices vary by browser and operating system | Label browser speech, not neural voice |
 | No authentication means no user isolation | Do not add multi-user features until auth exists |
 | No server means no abuse controls for a future free tier | Server-side eligibility and rate limits required |
@@ -359,5 +367,5 @@ No Phase 1 public deployment until:
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
 8. The A-034 retention policy is approved; the privacy copy must be approved before real customer data.
 9. The proposed customer-support and incident-response plan is approved and staffed.
-10. All 81 current checks still pass (68 legacy + 13 editor checks).
+10. All 94 current checks still pass (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser renderer harness.
 11. The founder explicitly approves deployment.

@@ -138,9 +138,11 @@ node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
+node tests/check_renderer.js
+python3 tests/check_renderer_browser.py
 ```
 
-The current suite must remain **81/81** (68 legacy + 13 editor checks).
+The current suite must remain **94/94** (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser harness.
 
 ### 5.2 Local backend tests
 
@@ -180,7 +182,7 @@ Use the real local stack for integration tests where practical. Do not replace t
 10. Retry a transient failure; verify no duplicate export.
 11. Delete a source and render; verify derived objects and URLs fail.
 12. Restore a local backup; verify deletion records are re-applied.
-13. Run all 81 current checks.
+13. Run all 94 current checks.
 
 No step may use real customer data.
 
@@ -287,6 +289,6 @@ Do not start the local skeleton until:
 2. The founder records the blocking decisions in `docs/DECISIONS.md`.
 3. The support and incident-response plan is approved as a proposed procedure.
 4. The local stack is confirmed to use synthetic/founder-owned data only.
-5. The existing 81 checks pass.
+5. The existing 94 checks pass.
 
 The local plan does not authorise a public deployment, real customer data or a paid service.

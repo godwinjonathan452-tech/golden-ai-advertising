@@ -1,6 +1,6 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — Real Product Demonstration Editor
- * Milestone 1 · local browser-only source preview, validation and trim plan
+ * Milestones 1–2 · local source preview, validation, trim plan and render controls
  * Founder: Godwin Jonathan
  *
  * This module never uploads a video and never modifies the selected file.
@@ -198,7 +198,20 @@
             editStatus: $("demoEditStatus"),
             outputSource: $("demoOutputSource"),
             outputPlan: $("demoOutputPlan"),
-            outputRendered: $("demoOutputRendered")
+            outputRendered: $("demoOutputRendered"),
+            renderButton: $("demoRenderBtn"),
+            cancelRender: $("demoCancelRender"),
+            renderProgress: $("demoRenderProgress"),
+            renderStatus: $("demoRenderStatus"),
+            renderedPreview: $("demoRenderedPreview"),
+            renderedMeta: $("demoRenderedMeta"),
+            renderedSize: $("demoRenderedSize"),
+            renderedDuration: $("demoRenderedDuration"),
+            renderedDimensions: $("demoRenderedDimensions"),
+            renderedAudio: $("demoRenderedAudio"),
+            renderedType: $("demoRenderedType"),
+            downloadRendered: $("demoDownloadRendered"),
+            clearRendered: $("demoClearRendered")
         };
 
         if (!els.input || !els.video || !els.startRange || !els.endRange) return;
@@ -212,7 +225,11 @@
             fingerprint: "",
             previewEnd: null,
             savedPlan: null,
-            downloadedPlan: false
+            downloadedPlan: false,
+            renderController: null,
+            renderUrl: "",
+            renderResult: null,
+            rendering: false
         };
 
         function setStatus(element, message, kind) {
@@ -225,10 +242,218 @@
             [
                 els.startRange, els.endRange, els.startNumber, els.endNumber,
                 els.setStart, els.setEnd, els.previewRange, els.resetTrim,
-                els.mute, els.notes, els.savePlan, els.downloadPlan, els.clearPlan
+                els.mute, els.notes, els.savePlan, els.downloadPlan, els.clearPlan,
+                els.renderButton
             ].forEach(function (element) {
                 if (element) element.disabled = !enabled;
             });
+        }
+
+        function setRendering(active) {
+            state.rendering = active;
+            if (active) {
+                [
+                    els.input, els.removeVideo, els.startRange, els.endRange,
+                    els.startNumber, els.endNumber, els.setStart, els.setEnd,
+                    els.previewRange, els.resetTrim, els.mute, els.notes,
+                    els.savePlan, els.downloadPlan, els.clearPlan, els.renderButton,
+                    els.downloadRendered, els.clearRendered
+                ].forEach(function (element) {
+                    if (element) element.disabled = true;
+                });
+                if (els.cancelRender) els.cancelRender.disabled = false;
+            } else {
+                if (els.cancelRender) els.cancelRender.disabled = true;
+                if (els.input) els.input.disabled = false;
+                if (els.removeVideo) els.removeVideo.disabled = false;
+                setEditingEnabled(Boolean(state.sourceFile));
+                if (els.downloadRendered) els.downloadRendered.disabled = !state.renderResult;
+                if (els.clearRendered) els.clearRendered.disabled = !state.renderResult;
+                updateRenderAvailability();
+            }
+        }
+
+        function makeRenderRequest() {
+            const trim = readTrimFromControls();
+            return {
+                video: els.video,
+                file: state.sourceFile,
+                start: trim.start,
+                end: trim.end,
+                duration: state.duration,
+                width: state.width,
+                height: state.height,
+                muted: Boolean(els.mute && els.mute.checked),
+                sourceFingerprint: state.fingerprint
+            };
+        }
+
+        function updateRenderAvailability() {
+            if (!els.renderButton) return;
+            if (state.rendering) {
+                els.renderButton.disabled = true;
+                return;
+            }
+            if (!state.sourceFile || !state.duration) {
+                els.renderButton.disabled = true;
+                return;
+            }
+            if (!global.GOLDEN_STUDIO_RENDERER) {
+                els.renderButton.disabled = true;
+                setStatus(els.renderStatus, "The local renderer did not load. Reload the page and try again.", "error");
+                return;
+            }
+            const check = global.GOLDEN_STUDIO_RENDERER.validateRenderRequest(makeRenderRequest());
+            els.renderButton.disabled = !check.ok;
+            if (!check.ok) {
+                setStatus(els.renderStatus, global.GOLDEN_STUDIO_RENDERER.errorMessage(check.errors[0]), "warn");
+            } else if (!state.renderResult) {
+                setStatus(els.renderStatus, "Ready to render the selected range locally.", "");
+            }
+        }
+
+        function clearRenderedOutput(message) {
+            if (state.renderUrl) {
+                URL.revokeObjectURL(state.renderUrl);
+                state.renderUrl = "";
+            }
+            state.renderResult = null;
+            if (els.renderedPreview) {
+                try { els.renderedPreview.pause(); } catch (error) { /* The preview is already stopped. */ }
+                els.renderedPreview.removeAttribute("src");
+                try { els.renderedPreview.load(); } catch (error) { /* The preview may be empty. */ }
+                els.renderedPreview.hidden = true;
+            }
+            if (els.renderedMeta) els.renderedMeta.hidden = true;
+            if (els.renderProgress) {
+                els.renderProgress.value = 0;
+                els.renderProgress.textContent = "0%";
+            }
+            if (els.downloadRendered) els.downloadRendered.disabled = true;
+            if (els.clearRendered) els.clearRendered.disabled = true;
+            if (els.outputRendered) els.outputRendered.textContent = message || "Not rendered";
+        }
+
+        function updateRenderedMetadata(result) {
+            if (!result) return;
+            if (els.renderedMeta) els.renderedMeta.hidden = false;
+            if (els.renderedSize) els.renderedSize.textContent = formatBytes(result.size);
+            if (els.renderedDuration) els.renderedDuration.textContent = formatDuration(result.duration);
+            if (els.renderedDimensions) els.renderedDimensions.textContent = result.width + "×" + result.height;
+            if (els.renderedAudio) {
+                els.renderedAudio.textContent = result.audioIncluded
+                    ? "Source audio included"
+                    : (result.muted ? "Muted by request" : "No audio track found");
+            }
+            if (els.renderedType) els.renderedType.textContent = result.mimeType + " · " + result.engine;
+        }
+
+        async function renderSelectedRange() {
+            if (!state.sourceFile || state.rendering) return;
+            if (!global.GOLDEN_STUDIO_RENDERER) {
+                setStatus(els.renderStatus, "The local renderer did not load. Reload the page and try again.", "error");
+                return;
+            }
+            const request = makeRenderRequest();
+            const check = global.GOLDEN_STUDIO_RENDERER.validateRenderRequest(request);
+            if (!check.ok) {
+                setStatus(els.renderStatus, global.GOLDEN_STUDIO_RENDERER.errorMessage(check.errors[0]), "error");
+                return;
+            }
+
+            clearRenderedOutput("Rendering locally…");
+            setRendering(true);
+            if (els.renderProgress) {
+                els.renderProgress.value = 0;
+                els.renderProgress.textContent = "0%";
+            }
+            setStatus(els.renderStatus, "Preparing the selected range…", "warn");
+
+            const controller = global.GOLDEN_STUDIO_RENDERER.createController({
+                video: request.video,
+                file: request.file,
+                start: request.start,
+                end: request.end,
+                duration: request.duration,
+                width: request.width,
+                height: request.height,
+                muted: request.muted,
+                sourceFingerprint: request.sourceFingerprint,
+                onProgress: function (progress) {
+                    if (!els.renderProgress) return;
+                    const percent = Math.round(progress.ratio * 100);
+                    els.renderProgress.value = percent;
+                    els.renderProgress.textContent = percent + "%";
+                    setStatus(els.renderStatus, "Rendering locally · " + percent + "% · source unchanged.", "warn");
+                },
+                onStatus: function (message, kind) {
+                    setStatus(els.renderStatus, message, kind);
+                }
+            });
+            state.renderController = controller;
+            let finalStatus = "";
+            let finalKind = "";
+            try {
+                const result = await controller.promise;
+                if (result.cancelled) {
+                    clearRenderedOutput("Not rendered — cancelled");
+                    finalStatus = "Rendering cancelled. The source video is unchanged.";
+                    finalKind = "warn";
+                    return;
+                }
+                state.renderResult = result;
+                state.renderUrl = URL.createObjectURL(result.blob);
+                if (els.renderedPreview) {
+                    els.renderedPreview.src = state.renderUrl;
+                    els.renderedPreview.hidden = false;
+                }
+                updateRenderedMetadata(result);
+                if (els.downloadRendered) els.downloadRendered.disabled = false;
+                if (els.clearRendered) els.clearRendered.disabled = false;
+                if (els.renderProgress) {
+                    els.renderProgress.value = 100;
+                    els.renderProgress.textContent = "100%";
+                }
+                if (els.outputRendered) {
+                    els.outputRendered.textContent = "Rendered WebM ready · " + formatDuration(result.duration) + " · " + formatBytes(result.size);
+                }
+                finalStatus = "Render complete. Preview the WebM, then download it. The source is unchanged.";
+                finalKind = "ok";
+            } catch (error) {
+                const message = global.GOLDEN_STUDIO_RENDERER.errorMessage(error);
+                clearRenderedOutput("Render failed — source preserved");
+                finalStatus = message;
+                finalKind = "error";
+            } finally {
+                state.renderController = null;
+                setRendering(false);
+                if (finalStatus) setStatus(els.renderStatus, finalStatus, finalKind);
+            }
+        }
+
+        function cancelRender() {
+            if (!state.renderController) return;
+            setStatus(els.renderStatus, "Cancelling the local render…", "warn");
+            state.renderController.cancel();
+        }
+
+        function downloadRendered() {
+            if (!state.renderResult || !state.renderUrl) {
+                setStatus(els.renderStatus, "Render a clip before downloading.", "error");
+                return;
+            }
+            const link = document.createElement("a");
+            link.href = state.renderUrl;
+            link.download = state.renderResult.filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setStatus(els.renderStatus, "Rendered WebM download started. The source video is unchanged.", "ok");
+        }
+
+        function clearRendered() {
+            clearRenderedOutput("Not rendered");
+            setStatus(els.renderStatus, "Rendered result cleared. The source video is unchanged.", "ok");
         }
 
         function updateOutput() {
@@ -243,7 +468,13 @@
                     : (state.downloadedPlan ? "Downloaded edit plan" : "Not saved");
             }
             if (els.outputRendered) {
-                els.outputRendered.textContent = "Not implemented in this milestone";
+                if (state.rendering) {
+                    els.outputRendered.textContent = "Rendering locally…";
+                } else if (state.renderResult) {
+                    els.outputRendered.textContent = "Rendered WebM ready · " + formatDuration(state.renderResult.duration) + " · " + formatBytes(state.renderResult.size);
+                } else {
+                    els.outputRendered.textContent = "Not rendered";
+                }
             }
         }
 
@@ -298,11 +529,13 @@
             if (els.endValue) els.endValue.textContent = formatDuration(trim.end);
             if (els.timelineDuration) els.timelineDuration.textContent = formatDuration(total);
             updateTimeline();
+            updateRenderAvailability();
         }
 
         function markEdited() {
             state.savedPlan = null;
             state.downloadedPlan = false;
+            clearRenderedOutput("Not rendered — edit changed");
             updateOutput();
         }
 
@@ -319,6 +552,7 @@
             state.previewEnd = null;
             state.savedPlan = null;
             state.downloadedPlan = false;
+            clearRenderedOutput("Not rendered");
             els.video.onloadedmetadata = null;
             els.video.onerror = null;
             els.video.pause();
@@ -353,6 +587,7 @@
             els.mute.checked = Boolean(plan.edit && plan.edit.muted);
             els.notes.value = plan.edit && plan.edit.notes ? String(plan.edit.notes).slice(0, 400) : "";
             state.savedPlan = plan;
+            clearRenderedOutput("Not rendered — edit plan restored");
             updateTrimDisplay();
             updateOutput();
             setStatus(els.editStatus, "A saved edit plan for this source was restored from this browser.", "ok");
@@ -372,6 +607,7 @@
                 state.width = 0;
                 state.height = 0;
                 state.fingerprint = "";
+                clearRenderedOutput("Not rendered");
                 updateOutput();
                 showValidationErrors(result.errors, "This video cannot be edited in this milestone.");
                 setEditingEnabled(false);
@@ -385,6 +621,7 @@
             state.fingerprint = sourceFingerprint(file, meta);
             state.savedPlan = null;
             state.downloadedPlan = false;
+            clearRenderedOutput("Not rendered");
             els.video.hidden = false;
             const total = roundTenths(state.duration);
             els.startRange.min = "0";
@@ -435,6 +672,7 @@
             state.fingerprint = "";
             state.previewEnd = null;
             state.savedPlan = null;
+            clearRenderedOutput("Not rendered");
             updateOutput();
             updateTrimDisplay();
             els.video.hidden = false;
@@ -600,6 +838,10 @@
         els.savePlan.addEventListener("click", savePlan);
         els.downloadPlan.addEventListener("click", downloadPlan);
         els.clearPlan.addEventListener("click", clearSavedPlan);
+        if (els.renderButton) els.renderButton.addEventListener("click", renderSelectedRange);
+        if (els.cancelRender) els.cancelRender.addEventListener("click", cancelRender);
+        if (els.downloadRendered) els.downloadRendered.addEventListener("click", downloadRendered);
+        if (els.clearRendered) els.clearRendered.addEventListener("click", clearRendered);
         if (els.removeVideo) els.removeVideo.addEventListener("click", function () {
             clearSource();
             setStatus(els.fileStatus, "Source removed from this page. No file was deleted from your device.", "");

@@ -9,6 +9,8 @@ node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
+node tests/check_renderer.js
+python3 tests/check_renderer_browser.py
 ```
 
 ## Automated results
@@ -21,8 +23,10 @@ node tests/check_editor.js
 | `tests/check_studio.js` | 27 | PASS | The inherited engine still has 12 departments, distinct department language across six variations, complete copy, claims checks, formats, scenes, camera, intelligence, quality, market, adaptation and no unresolved placeholders |
 | `tests/check_webm.js` | 5 | PASS | The real WebM duration patch inserts or updates Duration, preserves the Segment and updates Info size |
 | `tests/check_editor.js` | 13 | PASS | The real editor module validates video files and metadata, enforces approved limits, normalizes trim ranges, keeps source/edit/output separate, and checks the page integration and no-network boundary |
+| `tests/check_renderer.js` | 13 | PASS | The real renderer module enforces 100 MB / 60 s / 1280 px / 30 fps limits, validates ranges and file types, selects WebM codecs, separates source/edit/output, reports unsupported browsers and checks page integration and no-network boundaries |
+| `tests/check_renderer_browser.py` | 29 | PASS | A real Chromium page records a synthetic WebM with audio, renders a 1.5 s trim, checks duration, dimensions, source audio, format, progress, playback, real download, muted output, cancel and corrupt-source error states. Skips only when Chromium is unavailable |
 
-**Total automated checks: 81 passed.**
+**Total non-browser automated checks: 94 passed. Optional real-browser harness: 29/29 passed.**
 
 ## Real Product Demonstration Editor — browser milestone 1
 
@@ -46,9 +50,40 @@ node tests/check_editor.js
 | Invalid file error state | **Pass** — a JPEG was rejected with the video-file message, the trim controls stayed disabled and the input was cleared |
 | Real phone-camera video decode | **Not exercised** — no real phone video fixture was available in this environment |
 | Frame-rate maximum (60 fps) | **Not validated client-side** — the browser API does not expose a reliable metadata value; backend validation remains required |
-| Actual rendered clip export | **Not built** — milestone exports an edit plan only |
+| Actual rendered clip export | **Not built in milestone 1** — milestone 1 exports an edit plan only; milestone 2 adds a local WebM render below |
 
-**Honesty note:** the editor milestone is browser-only. It does not upload media, run ASR, run FFmpeg, render a clip or create a backend job. The automated tests exercise the real validation and plan-building module, not a real phone video decode.
+**Honesty note:** the editor milestone is browser-only. It does not upload media, run ASR, run FFmpeg or create a backend job. The automated tests exercise the real validation and plan-building module, not a real phone video decode.
+
+## Local WebM render — browser milestone 2
+
+**Scope:** actual trimmed WebM rendering from the selected source, with optional source audio, a real download, muted rendering, cancellation and error states. No server, FFmpeg.wasm, MP4 or multi-clip render is involved.
+
+| Check | Result |
+|---|---|
+| `node tests/check_renderer.js` | **13/13 PASS** |
+| `python3 tests/check_renderer_browser.py` | **29/29 PASS** |
+| Limits: 100 MB source, 60 s selected range, 1280 px longest edge, 30 fps, 0.1 s minimum | Pass |
+| Output dimensions capped and kept even (1920×1080 → 1280×720; 1080×1920 → 720×1280) | Pass |
+| WebM codec selection with audio and muted | Pass |
+| Missing, empty, oversized, photo and non-video sources rejected | Pass |
+| Reversed, too-short, outside and too-long ranges rejected | Pass |
+| Unreadable duration and dimensions rejected | Pass |
+| Source, edit instructions and output stay separate in the render plan | Pass |
+| Unsupported browser is reported, not simulated | Pass |
+| Synthetic 3-second source with an audio track recorded in Chromium | Pass — 10–11 chunks, about 71,717 bytes |
+| Source loaded through the real file input | Pass — 3 s source, audio track present |
+| Trim 0.5–2.0 s and render | Pass — completed; source file preserved |
+| Rendered preview | Pass — 1.5 s, 320×240, `readyState=4`, visible |
+| Rendered format | Pass — `video/webm;codecs=vp9,opus` · `mediarecorder-webm` |
+| Source audio | Pass — metadata says “Source audio included”; playback decoded 12,467 audio bytes |
+| Progress and output state | Pass — 100%; “Rendered WebM ready · 0:01.5 · 38–41 KB” |
+| Real download | Pass — `product-with-audio-trim.webm`, 38,852–41,967 bytes across observed runs (about 38–42 KB, not fixed), EBML header `1A45DFA3` |
+| Rendered preview playback | Pass — `currentTime` advanced to about 0.42 s |
+| Muted render | Pass — “Muted by request”; no decoded audio bytes |
+| Cancel render | Pass — status “Rendering cancelled”; preview hidden; download disabled |
+| Corrupt source | Pass — browser decode error shown; no render claim |
+
+**Honesty note:** the local render is a real WebM output and a real download. It is not MP4, not FFmpeg, not multi-clip, not captioned, not narrated and not a server-quality deliverable. The browser harness uses a synthetic source, not a real phone-camera fixture. The source and output never leave the device. FFmpeg.wasm is not bundled; see [`FFMPEG_WASM_EVALUATION.md`](FFMPEG_WASM_EVALUATION.md) and O-030.
 
 ## Architecture expansion — documentation-only verification
 
@@ -132,7 +167,7 @@ The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md)
 | AC-10 | Three MP4s are produced | Exact dimensions/fps/codec/duration; `ffprobe` passes | Not executed |
 | AC-11 | Secure downloads work | Authenticated URL; unauthorised/expired fails; audit | Not executed |
 | AC-12 | Errors retry safely | Retry matrix; idempotency; no duplicate export | Not executed |
-| AC-13 | Existing studio remains intact | All 81 current checks pass; no `site/` regression | Not executed for Phase 1; current 81 pass |
+| AC-13 | Existing studio remains intact | All 94 current checks pass; no `site/` regression | Not executed for Phase 1; current 94 pass |
 
 The acceptance gate is not satisfied until these are executed on a declared test environment and recorded here with real command output, fixture hashes and media metadata.
 

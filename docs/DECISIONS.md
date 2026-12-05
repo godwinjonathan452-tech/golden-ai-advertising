@@ -26,7 +26,7 @@
 | A-020 | Phase 1 technical limits: CPU only, no GPU/paid API; historical 1 GB upload is superseded by A-030; the 10 GB per-account logical quota is now approved by A-031. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026; A-030; A-031. |
 | A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
 | A-022 | Historical retention recommendation, superseded by A-034. Proposed source 90 days, proxy 7 days, renders 30 days and transcript 90 days; the failed/temporary 24-hour item remains an unapproved operational recommendation. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4; A-034. |
-| A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 checks existing at approval and the 13 editor checks added later (81 current). | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
+| A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 checks existing at approval and the 13 editor checks added later (81 at that time; 94 current after the milestone-2 renderer). | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
 | A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
@@ -47,6 +47,7 @@
 | A-041 | O-020 decided: immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful. | Founder instruction, this task; recorded below. |
 | A-042 | O-015 decided: H.264/AAC MP4 remains a required export format; commercial codec patent clearance is deferred to a pre-launch legal review; export architecture remains codec-flexible; no codec licences purchased now; no paid commitment or service activation; no claim of legal clearance before review. | Founder instruction, this task; recorded below. |
 | A-043 | O-019 decided: Mailpit is approved for local development email capture/testing; no real emails during local development; no hosted email provider selected or activated yet; hosted delivery deferred until real hosted verification or password-reset emails are necessary; any hosted provider selection/activation requires separate founder approval; no paid email services, subscriptions, accounts or spending authorized. | Founder instruction, this task; recorded below. |
+| A-044 | Milestone 2 uses a browser `MediaRecorder` WebM adapter for the actual trimmed render. Limits: 100 MB source, 60-second selected range, 1280 px longest edge, 30 fps, WebM; source audio is included when the browser exposes it and the user can render muted. The source is never uploaded or overwritten. The GPL-2.0-or-later FFmpeg.wasm core is **not bundled** pending O-030. MP4, multi-clip editing, captions, cinematic scenes and AI video remain outside this milestone. | Founder instruction for Milestone 2; `site/studio-renderer.js`; `tests/check_renderer.js`; `tests/check_renderer_browser.py`; `docs/FFMPEG_WASM_EVALUATION.md`. |
 
 ## Open — founder decision required
 
@@ -68,6 +69,7 @@
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
 | O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
 | O-029 | What are the exact backend repository name, owner, access rules and secret-management configuration? | Required before creating the private backend repository or starting backend implementation. |
+| O-030 | Should the GPL-2.0-or-later FFmpeg.wasm core be bundled, and which compliance route is approved: GPL distribution, a separately built LGPL core, or a native/server renderer? | Blocks FFmpeg.wasm bundling. The current MediaRecorder WebM renderer works without it. |
 
 ### Open decision dependency classification
 
@@ -99,6 +101,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
 | O-025 | **E** | Watermark policy matters when a free/pilot tier is shown. If a free tier is part of the first public pilot, it becomes **D**. |
 | O-029 | **B** | The private backend repository and access configuration are required before private backend testing; frontend local work can continue without it. |
+| O-030 | **E** | FFmpeg.wasm is not required for the current browser renderer. The decision becomes relevant only if the product wants FFmpeg-grade trim, filter, mux or MP4 processing in the browser. |
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
@@ -270,7 +273,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-023 — Phase 1 acceptance gate
 
-**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the 81 current checks (68 legacy + 13 editor).
+**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the current 94 checks (81 at milestone 1 + 13 renderer checks).
 
 **Alternatives considered:** manual demo-only acceptance; screenshot-only proof; unit tests without media inspection; accepting a rendered file because it opens. These are insufficient for a media pipeline.
 
@@ -569,6 +572,35 @@ Failures must be recorded. Recovery actions must be recorded. A failed backup mu
 **Preserved decisions:** A-028 Supabase Auth approval, the hosted Supabase Free plan remaining inactive, A-026 zero budget and the requirement for separate approval of any hosted service remain in force.
 
 **Record:** O-019 is decided by this record and is no longer open. Hosted email provider selection remains deferred, not approved.
+
+### A-044 — Milestone 2 local WebM renderer (engineering decision, not a founder spending or deployment approval)
+
+**Decision:** the first actual-render milestone uses the browser's
+`MediaRecorder` API through `site/studio-renderer.js`. It renders the selected
+source range to WebM with these hard limits: 100 MB source, 60-second selected
+range, 1280 px longest edge, 30 fps. It includes source audio when the browser
+exposes an audio track and the user has not selected mute. It never uploads or
+overwrites the source.
+
+**Why not FFmpeg.wasm:** the official `@ffmpeg/core` 0.12.10 package is
+GPL-2.0-or-later, the official build uses `--enable-gpl`, the core is about
+31 MB of WebAssembly, multithreading needs cross-origin isolation, and the
+current CSP does not permit the required worker/WASM execution. Bundling it
+without a founder decision would create an unreviewed GPL obligation. The full
+evidence is in `docs/FFMPEG_WASM_EVALUATION.md`.
+
+**Boundary:** this decision does not approve MP4/H.264 export, paid services,
+GPU rendering, multi-clip editing, captions, cinematic scenes, AI presenters or
+deployment. A-042's codec patent gate and A-026's zero budget remain in force.
+The adapter boundary is deliberately replaceable by a native FFmpeg worker or
+an approved FFmpeg.wasm core later.
+
+**Verification:** `node tests/check_renderer.js` checks limits, range validation,
+codec selection, output planning and page integration. `python3
+tests/check_renderer_browser.py` records a synthetic source with audio, renders
+a 1.5-second trimmed clip, checks duration/dimensions/audio/playback, verifies a
+real downloaded WebM file and exercises muted render, cancel and corrupt-source
+error states. It skips only when Chromium is unavailable.
 
 ## Not decided by an agent
 

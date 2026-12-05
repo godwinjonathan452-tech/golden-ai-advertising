@@ -40,3 +40,9 @@ jobs:
 
       - name: Real Product Demonstration Editor checks
         run: node tests/check_editor.js
+
+      - name: Local video renderer checks
+        run: node tests/check_renderer.js
+
+      - name: Local video renderer browser check
+        run: python3 tests/check_renderer_browser.py

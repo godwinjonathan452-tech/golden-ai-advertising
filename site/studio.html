@@ -276,9 +276,9 @@
 
     <section class="section editor-section" id="demo-editor" aria-labelledby="demo-editor-title">
       <div class="section-heading">
-        <p class="eyebrow">REAL PRODUCT DEMONSTRATION <span class="editor-badge">Milestone 1</span></p>
+        <p class="eyebrow">REAL PRODUCT DEMONSTRATION <span class="editor-badge">Milestone 2 · local render</span></p>
         <h2 id="demo-editor-title">Edit real product footage,<br><span class="gold">without touching the original.</span></h2>
-        <p>Choose a product video, inspect its metadata and set a non-destructive trim plan. The source file stays untouched; the edit plan is a separate download.</p>
+        <p>Choose a product video, set a non-destructive trim range and render a downloadable WebM locally. The source file stays untouched; MP4 and multi-clip editing are not built.</p>
       </div>
 
       <div class="editor-grid">
@@ -293,9 +293,9 @@
             <span>Phone gallery upload · MP4, WebM, MOV, M4V, OGG or 3GP</span>
           </label>
           <input type="file" id="demoVideoInput" accept="video/mp4,video/webm,video/quicktime,video/ogg,video/x-m4v,video/3gpp,video/*" aria-describedby="demoVideoHint">
-          <p class="hint" id="demoVideoHint">Approved local limit: 500 MB, 10 minutes and 4K maximum source resolution. The video is read on this device and is never uploaded. Frame rate is not validated in this browser milestone; the backend will validate it.</p>
+          <p class="hint" id="demoVideoHint">Approved source limit: 500 MB, 10 minutes and 4K maximum resolution. Local rendering has a separate 100 MB source and 60-second selected-range limit. The video is read on this device and is never uploaded. Frame rate is not validated in the browser editor; the backend will validate it.</p>
 
-          <video id="demoVideoPreview" controls playsinline preload="metadata" hidden aria-label="Source product video preview"></video>
+          <video class="editor-preview" id="demoVideoPreview" controls playsinline preload="metadata" hidden aria-label="Source product video preview"></video>
 
           <dl class="editor-meta-grid" id="demoVideoMeta" hidden>
             <div><dt>File</dt><dd id="demoMetaName">—</dd></div>
@@ -363,7 +363,7 @@
         <div class="panel editor-panel editor-output-panel">
           <div class="preview-top">
             <div><span class="panel-dot" aria-hidden="true"></span><strong>OUTPUT</strong></div>
-            <span class="preview-meta">Edit plan only</span>
+            <span class="preview-meta">Edit plan + local WebM</span>
           </div>
           <div class="editor-output-grid">
             <article>
@@ -376,10 +376,37 @@
             </article>
             <article>
               <h3>Rendered clip</h3>
-              <p id="demoOutputRendered">Not implemented in this milestone</p>
+              <p id="demoOutputRendered">Not rendered</p>
             </article>
           </div>
-          <p class="editor-note">The original video is never overwritten. This milestone downloads an edit plan, not a rendered video. Server-side FFmpeg, speech recognition, captions and final advertisement rendering are not part of this browser milestone.</p>
+
+          <div class="editor-render-box">
+            <div class="preview-top">
+              <div><span class="panel-dot" aria-hidden="true"></span><strong>LOCAL RENDER</strong></div>
+              <span class="preview-meta">WebM</span>
+            </div>
+            <p class="hint">Browser-render limit: 100 MB source, 60 seconds selected range and 720p maximum output. Output is WebM (VP8/VP9 video with Opus audio where supported). The original is never changed. Desktop-first: a phone may not encode reliably.</p>
+            <div class="editor-actions">
+              <button type="button" class="button button-primary" id="demoRenderBtn" disabled>Render selected range</button>
+              <button type="button" class="button button-quiet" id="demoCancelRender" disabled>Cancel render</button>
+            </div>
+            <progress id="demoRenderProgress" max="100" value="0" aria-label="Local render progress">0%</progress>
+            <p class="status" id="demoRenderStatus" role="status" aria-live="polite">Select a source and trim range, then render.</p>
+            <video class="editor-preview" id="demoRenderedPreview" controls playsinline preload="metadata" hidden aria-label="Rendered WebM preview"></video>
+            <dl class="editor-meta-grid" id="demoRenderedMeta" hidden>
+              <div><dt>Size</dt><dd id="demoRenderedSize">—</dd></div>
+              <div><dt>Duration</dt><dd id="demoRenderedDuration">—</dd></div>
+              <div><dt>Dimensions</dt><dd id="demoRenderedDimensions">—</dd></div>
+              <div><dt>Audio</dt><dd id="demoRenderedAudio">—</dd></div>
+              <div><dt>Format</dt><dd id="demoRenderedType">—</dd></div>
+            </dl>
+            <div class="editor-actions">
+              <button type="button" class="button button-quiet" id="demoDownloadRendered" disabled>Download rendered WebM</button>
+              <button type="button" class="text-button" id="demoClearRendered" disabled>Clear rendered result</button>
+            </div>
+          </div>
+
+          <p class="editor-note">The original video is never overwritten. Local WebM rendering is available above. MP4 export, multi-clip editing, speech recognition, captions and cinematic or AI rendering remain outside this browser milestone.</p>
         </div>
       </div>
     </section>
@@ -829,6 +856,7 @@
   <script src="studio-intel.js"></script>
   <script src="studio-render.js"></script>
   <script src="studio-video.js"></script>
+  <script src="studio-renderer.js"></script>
   <script src="studio-editor.js"></script>
   <script src="studio-app.js"></script>
 </body>

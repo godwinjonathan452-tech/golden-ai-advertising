@@ -1,6 +1,6 @@
 # Phase 1 Technical Contract — Real Video Advertising Engine
 
-**Status:** backend architecture and research only. **The backend Phase 1 pipeline is not implemented.** A browser-only Real Product Demonstration Editor milestone 1 exists: local video selection, preview, metadata validation, a non-destructive trim plan and edit-plan JSON. It does not implement presigned upload, object storage, FFmpeg, ASR, captions, rendering or any backend service.
+**Status:** backend architecture and research only. **The backend Phase 1 pipeline is not implemented.** Browser-only Real Product Demonstration Editor milestones 1–2 exist: local video selection, preview, metadata validation, a non-destructive trim plan, edit-plan JSON and a single-clip trimmed WebM render with optional source audio. The browser render is limited to 100 MB source, 60-second selected range, 1280 px longest edge and 30 fps. It does not implement presigned upload, object storage, FFmpeg, ASR, captions, MP4 export, multi-clip rendering or any backend service.
 **Scope:** the real-video workflow for GOLDEN AI ADVERTISING STUDIO.
 **Branch:** `docs/master-architecture-expansion`
 **Owner:** Godwin Jonathan, founder and final authority.
@@ -1315,7 +1315,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 | AC-10 | Three MP4s are produced | Exact 1080×1920, 1080×1080, 1920×1080; 30 fps; H.264/AAC; duration within one frame; `ffprobe` passes |
 | AC-11 | Secure download links work | Authenticated request returns a short-lived URL; unauthorised/expired URL fails; audit event recorded |
 | AC-12 | Errors retry safely | Transient failure retries per policy; permanent failure does not; same idempotency key produces no duplicate export |
-| AC-13 | Existing studio remains intact | All **81** current checks pass (68 legacy + 13 editor checks); no `site/` regression |
+| AC-13 | Existing studio remains intact | All **94** current checks pass (81 at milestone 1 + 13 renderer checks); the optional 29-check real-browser renderer harness also passes; no `site/` regression |
 
 **Test environment assumption:** local Docker Compose with synthetic or founder-owned footage; the 4 vCPU / 8 GB VPS figure is a future planning reference only and is not approved. Timing targets are measurements, not release claims.
 

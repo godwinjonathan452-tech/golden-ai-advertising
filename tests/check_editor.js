@@ -182,7 +182,7 @@ check("the studio page includes the local editor controls", () => {
     assert(html.includes('accept="video/mp4,video/webm,video/quicktime'), "video upload accept list is missing");
     assert(html.includes('src="studio-editor.js"'), "editor script is not loaded");
     assert(html.includes('href="studio-editor.css"'), "editor stylesheet is not loaded");
-    assert(html.includes("not a rendered video"), "output boundary is not stated");
+    assert(html.includes("Local WebM rendering is available above"), "rendered output boundary is not stated");
 });
 
 check("the editor makes no network calls and keeps the source unchanged", () => {

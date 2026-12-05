@@ -29,7 +29,8 @@ REQUIRED_IDS = {
         "adaptationCanvas", "videoCanvas", "videoEnvironment", "cameraMove",
         "downloadVideo", "voiceSelect", "downloadSubtitle", "plansGrid",
         "demoVideoInput", "demoVideoPreview", "demoTimeline", "demoDownloadPlan",
-        "demoOutputRendered"
+        "demoOutputRendered", "demoRenderBtn", "demoCancelRender", "demoRenderProgress",
+        "demoRenderStatus", "demoRenderedPreview", "demoDownloadRendered"
     ],
 }
 
@@ -317,7 +318,7 @@ def workflows_are_safe() -> tuple[bool, str]:
     ci_text = ci.read_text(encoding="utf-8")
     pages_text = pages.read_text(encoding="utf-8")
     problems = []
-    for command in ("tests/check_app.py", "tests/check_text.js", "tests/check_image.js", "tests/check_studio.js", "tests/check_webm.js", "tests/check_editor.js"):
+    for command in ("tests/check_app.py", "tests/check_text.js", "tests/check_image.js", "tests/check_studio.js", "tests/check_webm.js", "tests/check_editor.js", "tests/check_renderer.js"):
         if command not in ci_text:
             problems.append(f"CI does not run {command}")
     if "workflow_dispatch" not in pages_text:

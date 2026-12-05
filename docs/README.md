@@ -1,7 +1,7 @@
 # Documentation index
 
 **Product:** GOLDEN AI ADVERTISING STUDIO
-**Current runtime:** v1.2.1
+**Current runtime:** v1.2.1, with Real Product Demonstration Editor milestones 1–2 (local trim plan and single-clip WebM render).
 **Target architecture:** the approved expansion described in these documents; **not implemented**.
 **Founder and final authority:** Godwin Jonathan
 
@@ -31,6 +31,7 @@ This index separates what is working today from what is approved for later phase
 | [`PRODUCTION_ENGINE.md`](PRODUCTION_ENGINE.md) | Real product-video architecture and the video / voice engine blueprint |
 | [`AI_PRODUCTION_DIRECTOR.md`](AI_PRODUCTION_DIRECTOR.md) | Coordinating production director and specialist capabilities |
 | [`TECHNOLOGY_AND_LICENSES.md`](TECHNOLOGY_AND_LICENSES.md) | Model and technology research, code and weight licences, commercial-use findings |
+| [`FFMPEG_WASM_EVALUATION.md`](FFMPEG_WASM_EVALUATION.md) | Milestone-2 FFmpeg.wasm evaluation: GPL core, 31 MB download, browser limits, decision not to bundle and open O-030 |
 | [`INFRASTRUCTURE_AND_COST.md`](INFRASTRUCTURE_AND_COST.md) | CPU, GPU, storage, queue and operating-cost analysis |
 | [`QUALITY_AND_TEST_STRATEGY.md`](QUALITY_AND_TEST_STRATEGY.md) | Future test pyramid, media validation and release gates |
 | [`ROADMAP.md`](ROADMAP.md) | Phased delivery plan and acceptance criteria |

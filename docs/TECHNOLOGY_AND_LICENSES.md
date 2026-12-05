@@ -49,6 +49,7 @@ Legend for commercial status:
 | Component | Code licence | Weights / model licence | Commercial status | Notes |
 |---|---|---|---|---|
 | FFmpeg | LGPL-2.1-or-later; optional GPL parts | None | **Cleared if LGPL build** | Build without `--enable-gpl` and `--enable-nonfree`; distribute notices and source as required |
+| FFmpeg.wasm `@ffmpeg/core` 0.12.10 | **GPL-2.0-or-later** core; wrapper `@ffmpeg/ffmpeg` 0.12.15 is MIT | None | **Not bundled — conditional** | Official build uses `--enable-gpl`, x264 and x265; core is about 31 MB; multithreading needs cross-origin isolation; founder decision O-030 |
 | Mediabunny | MPL-2.0 | None | **Cleared** | File-level copyleft; keep modifications to MPL files available |
 | WebCodecs | W3C standard | None | **Cleared** | Browser support varies |
 | MediaRecorder | W3C standard | None | **Cleared** | Current app already uses it; desktop-first |
@@ -123,9 +124,30 @@ Source: <https://ffmpeg.org/legal.html>
 
 Operational decision: pin an LGPL build, record its configuration, and keep the source/notice obligations. Do not expose arbitrary FFmpeg arguments to users; construct filters server-side from a validated EDL.
 
+#### FFmpeg.wasm is a different licence posture
+
+The official `@ffmpeg/core` 0.12.10 package declares
+**GPL-2.0-or-later**, and the official `v12.15` build enables GPL components
+including x264 and x265. The `@ffmpeg/ffmpeg` wrapper is MIT, but that does not
+change the core. The single-thread core is about 31 MB of WebAssembly; the
+multithread core needs `SharedArrayBuffer` and cross-origin isolation, which
+GitHub Pages does not provide through response headers.
+
+Milestone 2 therefore uses the browser `MediaRecorder` API, not FFmpeg.wasm.
+The core is **not bundled, not downloaded and not operational**. Bundling it is
+blocked on O-030 and a GPL/LGPL compliance decision. Full evidence:
+`docs/FFMPEG_WASM_EVALUATION.md`.
+
 ### 3.2 Browser media
 
 WebCodecs and MediaRecorder are browser standards, not a replacement for a server renderer. Use them for preview, capture and fast local feedback. Do not promise that a phone can encode a multi-scene 1080p advertisement reliably.
+
+Milestone 2 uses `MediaRecorder` for an actual, bounded local WebM render:
+100 MB source, 60-second selected range, 1280 px longest edge, 30 fps, source
+audio when exposed by the browser, and an explicit muted option. This is a real
+output, not an edit-plan placeholder. It is not FFmpeg, not MP4 and not a
+multi-scene cinematic renderer. The source is never uploaded or overwritten.
+See `docs/FFMPEG_WASM_EVALUATION.md` and `docs/DECISIONS.md` A-044.
 
 Mediabunny is a browser media reading/writing library under MPL-2.0. It can support preview and container work; final delivery still goes through the server renderer.
 

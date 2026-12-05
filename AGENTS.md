@@ -40,8 +40,9 @@ site/                     the only published directory
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
   studio-video.js         local WebM duration metadata repair
-  studio-editor.js        local real-video editor milestone 1
+  studio-editor.js        local real-video editor and trim plan
   studio-editor.css       editor workspace styles
+  studio-renderer.js      local trimmed WebM render adapter
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
@@ -50,6 +51,9 @@ tests/
   check_studio.js         inherited studio engine checks
   check_webm.js           WebM duration metadata checks
   check_editor.js         real-video editor validation and edit-plan checks
+  check_renderer.js       local renderer limits and output-plan checks
+  check_renderer_browser.py  optional real Chromium render check
+  renderer_browser_test.js   browser harness loaded by the optional check
 docs/                     architecture, features, security, decisions and provenance
   README.md               documentation index
   PHASE_1_TECHNICAL_CONTRACT.md  Phase 1 API, storage, auth, EDL, exports and acceptance
@@ -75,6 +79,8 @@ node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
+node tests/check_renderer.js
+python3 tests/check_renderer_browser.py   # optional; skips without Chromium
 
 # local preview
 cd site && python3 -m http.server 8899
@@ -114,9 +120,9 @@ There is no build step, no package manager and no bundler. Keep it that way unle
 | AI presenters and virtual models | Not connected |
 | Marketplace submission | Draft only |
 | Expanded production platform | Backend architecture and research only; not implemented |
-| Real Product Demonstration Editor | Browser milestone 1: local upload, preview, validation and trim plan; no rendered clip or backend |
-| Phase 1 real-video contract | Browser milestone 1 implemented; backend pipeline not started |
-| Existing automated checks | 81/81 passing (68 legacy + 13 editor) |
+| Real Product Demonstration Editor | Browser milestones 1–2: local upload, preview, validation, trim plan and single-clip trimmed WebM render with optional source audio; no backend, FFmpeg or MP4 |
+| Phase 1 real-video contract | Browser milestones 1–2 implemented; backend pipeline not started |
+| Existing automated checks | 94/94 passing (81 at milestone 1 + 13 renderer); 29 optional browser checks |
 | Public deployment | Not performed |
 
 **Deployment:** manual only through `.github/workflows/pages.yml`. It publishes `./site`. Never start it without explicit founder approval.

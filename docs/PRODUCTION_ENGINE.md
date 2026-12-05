@@ -4,7 +4,7 @@
 **Current runtime:** v1.2.1 browser-only studio.
 **Scope:** real product video, photo-to-video, AI video generation, hybrid advertisements, voice, audio, subtitles and exports.
 
-This document is the blueprint for the video and voice engine and for the real product-demonstration workflow. It does not claim that a server, model, recorder or export path exists today. The current browser engine is described in [`ARCHITECTURE.md`](ARCHITECTURE.md). The concrete Phase 1 API, storage, auth, EDL, export, quota and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); it is **not implemented**.
+This document is the blueprint for the video and voice engine and for the real product-demonstration workflow. It does not claim that a server, model or final MP4 export exists today. A browser-only local renderer now produces a single-clip trimmed WebM from the seller's source; it is described in [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`FFMPEG_WASM_EVALUATION.md`](FFMPEG_WASM_EVALUATION.md). The concrete Phase 1 API, storage, auth, EDL, export, quota and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); it is **not implemented**.
 
 ---
 
@@ -16,7 +16,7 @@ This document is the blueprint for the video and voice engine and for the real p
 4. **Truthfulness over automation.** The system must not invent product actions, demonstrations, results, testimonials, certifications or customer numbers.
 5. **Clear provenance.** Real footage, generated footage, synthetic voice and translated captions must be distinguishable in the project record and in the disclosure metadata.
 6. **CPU first, GPU only when needed.** Trimming, captions, audio cleanup and MP4 export run on CPU. Generative video, presenters and heavy segmentation require a GPU worker.
-7. **Browser for preview, server for final.** The browser can preview with WebCodecs and `MediaRecorder`; final advertising exports are produced by FFmpeg on a server so the result does not depend on one device.
+7. **Browser for bounded local output, server for final.** The browser can preview with WebCodecs and `MediaRecorder`, and the current milestone can render a bounded single-clip trimmed WebM locally. Final advertising exports are produced by FFmpeg on a server so the result does not depend on one device.
 8. **No paid service without approval.** Provider adapters are defined, but no provider key, subscription or paid endpoint is active.
 
 ---
@@ -244,7 +244,7 @@ Rules:
 
 ## 9. Render pipeline
 
-The final renderer is a server-side FFmpeg job. It is not a browser `MediaRecorder` recording of a canvas.
+The final deliverable renderer is a server-side FFmpeg job. It is not a browser `MediaRecorder` recording of a canvas. The milestone-2 browser renderer is an actual, downloadable WebM output, but it is not the final MP4 deliverable and does not replace the server pipeline.
 
 ```
 approved EDL + immutable source + approved assets
@@ -521,6 +521,6 @@ Phase 1 is complete only when all of the following have been demonstrated on rea
 9. 9:16, 1:1 and 16:9 MP4 exports pass `ffprobe` and play.
 10. The render is reproducible from source + EDL.
 11. No output contains an unapproved synthetic scene or voice.
-12. The existing 81 current checks still pass (68 legacy + 13 editor checks).
+12. The existing 94 current checks still pass (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser renderer harness.
 
 Until these are met, Phase 1 is **not built**.
