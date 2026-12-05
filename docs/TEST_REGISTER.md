@@ -443,3 +443,27 @@ Run the commands above and record the final output in the release report. A test
 | `tests/` changes | None |
 
 **Honesty note:** this pass records approved policy. It does not install Mailpit, configure SMTP, send email or implement authentication email delivery.
+
+## Decision-register consistency correction pass
+
+**Scope:** documentation only. No founder decision was resolved by this pass.
+
+| Check | Result |
+|---|---|
+| A-030 stale “Open / pending” heading removed | Pass |
+| O-016 remains resolved by A-030 | Pass |
+| ROADMAP no longer lists upload/storage “limits” as open | Pass |
+| French beta and TTS/voice inventory remain open | Pass |
+| SECURITY no longer claims A-027 approved public visibility | Pass |
+| O-001 remains open | Pass |
+| O-029 created for backend repository details | Pass |
+| A-027 separation approval preserved | Pass |
+| No backend repository name chosen or repository created | Pass |
+| Architecture open list matches DECISIONS.md | Pass |
+| Roadmap open list matches DECISIONS.md | Pass |
+| O-019 resolved status preserved | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass corrects documentation consistency. It does not resolve O-001, O-007, O-029 or any other open decision.

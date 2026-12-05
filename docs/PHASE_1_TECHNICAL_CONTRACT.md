@@ -1330,6 +1330,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Hosted email delivery is deferred by A-043; Mailpit is local-only, no hosted provider is selected or activated, and hosted selection requires separate founder approval.
+- The backend repository exact name, owner, access rules and secret-management configuration are open as **O-029**; A-027 approves separation only and no backend repository exists.
 - SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup storage, frequency, encryption, RPO, RTO, restore testing and failure alerts are approved by A-035 through A-041; key rotation and recovery tooling remain open.
 - 10 GB per-account logical storage quota is approved by **A-031**.
 - Temporary/incomplete-upload quota accounting is approved by **A-032**.

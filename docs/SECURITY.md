@@ -74,14 +74,14 @@ The rule-based claim scanner flags absolute language such as “guaranteed”, �
 
 ## 8. Repository visibility
 
-The public frontend repository remains public under **A-027**. The backend API, workers, migrations, backend tests and deployment configuration will live in a separate private service repository. No backend repository has been created. A private repository is not a security guarantee: access control, two-factor authentication, secret management and server-side authorization remain mandatory.
+The frontend repository’s public/private visibility is **not decided**. **O-001 remains open.** A-027 approves repository separation only: the frontend remains in this repository, while the backend API, workers, migrations, backend tests and deployment configuration will live in a separate private service repository. A-027 does **not** approve public repository visibility. No backend repository has been created; its exact name, owner, access rules and secret-management configuration are tracked as **O-029**. A private repository is not a security guarantee: access control, two-factor authentication, secret management and server-side authorization remain mandatory.
 
 ## 9. Known risks
 
 | Risk | Mitigation |
 |---|---|
 | Local storage is readable by anyone with the browser profile | Do not store sensitive data; provide a clear delete action |
-| Public repository exposes commercial source | A-027 keeps server code in a separate private repository; the public frontend remains public by design |
+| Public repository exposes commercial source | A-027 keeps server code in a separate private repository; frontend repository visibility remains open as **O-001** |
 | Background removal is a heuristic | Label it; allow manual replacement |
 | Generated claims may be misleading | Claim scanner, quality gate and human review |
 | Video export depends on `MediaRecorder` | Desktop-first label and capability check |

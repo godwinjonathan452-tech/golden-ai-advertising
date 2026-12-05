@@ -90,11 +90,36 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 
-**Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future option only. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027.
+**Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future option only. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027. Frontend visibility remains O-001; the exact backend repository name, owner, access rules and secret management remain O-029.
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 
-**Founder decisions still required:** limits, French beta and TTS/voice inventory. Retention and deletion are approved by A-034. Backup storage, frequency, encryption, 24-hour RPO target, 12-hour RTO target (4-hour future target), monthly restore testing and failure alerts are approved by A-035 through A-041; the RPO and RTO are unverified targets and no backup or restore system is implemented. H.264/AAC MP4 remains the required export; codec flexibility is an architectural requirement and commercial patent clearance is a pre-launch legal gate under A-042. No codec licence has been purchased or legal clearance claimed. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Email delivery is local Mailpit capture only under A-043; no hosted email provider is selected or activated, and hosted delivery requires separate founder approval. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
+**Phase 1 founder decisions still required:** French beta and TTS/voice inventory. Upload, storage and retention limits are approved by A-030 through A-034 and are not open. Retention and deletion are approved by A-034. Backup storage, frequency, encryption, 24-hour RPO target, 12-hour RTO target (4-hour future target), monthly restore testing and failure alerts are approved by A-035 through A-041; the RPO and RTO are unverified targets and no backup or restore system is implemented. H.264/AAC MP4 remains the required export; codec flexibility is an architectural requirement and commercial patent clearance is a pre-launch legal gate under A-042. No codec licence has been purchased or legal clearance claimed. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Email delivery is local Mailpit capture only under A-043; no hosted email provider is selected or activated, and hosted delivery requires separate founder approval. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
+
+### Current open founder decisions
+
+The following are the open O-items in [`DECISIONS.md`](DECISIONS.md). O-016 is resolved by A-030 and O-019 by A-043; neither is open. A-027 approves repository separation only; it does not decide frontend repository visibility or backend repository details.
+
+| ID | Open decision | Class |
+|---|---|---|
+| O-001 | Frontend repository public/private visibility | C |
+| O-002 | Definition of one AI use | E |
+| O-003 | Plan prices and currencies | E |
+| O-004 | Payment provider, currencies and refund policy | E |
+| O-005 | Five-free-AI-use offer and eligibility | E |
+| O-006 | Approved AI providers and monthly cost cap | E |
+| O-007 | GOLDEN DIGITAL link, embed or shared identity | E |
+| O-008 | First public deployment timing | D |
+| O-013 | Languages and voices validated first | E |
+| O-014 | Whether synthetic presenters are offered, and consent/disclosure policy | E |
+| O-017 | Monthly GPU cap for Phase 4 experiments | E |
+| O-022 | French beta approval and quality reviewer | E |
+| O-023 | Hausa/Yoruba research pilot, consent and review | E |
+| O-024 | Domain and CDN arrangement | D |
+| O-025 | Watermark on the pilot/free tier | E |
+| O-029 | Exact backend repository name, owner, access rules and secret-management configuration | B |
+
+O-020 is resolved by A-035 through A-041; O-021 by A-034; O-026 by A-031, O-027 by A-033 and O-028 by A-032. These are not open decisions.
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

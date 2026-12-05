@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — decision-register consistency corrections
+
+**Goal:** correct five documentation inconsistencies without resolving any founder decision or changing application code.
+
+### Corrected
+
+- **A-030:** replaced the stale “Open / pending founder decision” heading with “Related approvals”. O-016 remains resolved; A-031 approved the 10 GB quota, A-032 temporary accounting and A-033 abandoned-upload expiry.
+- **ROADMAP:** removed “limits” from the Phase 1 founder decisions still required. Upload, storage and retention limits are approved by A-030 through A-034. French beta and TTS/voice inventory remain open.
+- **SECURITY:** removed the claim that A-027 approved public frontend repository visibility. A-027 approves repository separation only; O-001 remains open.
+- **O-029:** created a numbered open decision for the exact backend repository name, owner, access rules and secret-management configuration. A-027 still approves a separate private backend repository; no name is chosen and no repository is created.
+- **ARCHITECTURE and ROADMAP:** reconciled their open-decision lists with `DECISIONS.md`, including O-001, O-007, O-019’s resolved status and O-029.
+
+### Verification
+
+- No application code, `site/` files, tests or configuration changed.
+- No repository was created, named or configured.
+- No external service was activated and no money was spent.
+
 ## Unreleased — O-019 local email capture and hosted email deferral approved
 
 **Goal:** record the founder-approved local email testing approach without selecting, configuring or activating a hosted email provider.

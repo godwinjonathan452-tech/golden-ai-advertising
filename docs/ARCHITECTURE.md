@@ -280,7 +280,7 @@ See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, sig
 
 ## 12. Architecture decisions still open
 
-Backend repository boundary is decided in **A-027**: the public frontend remains in this repository; the backend will live in a separate private service repository. The exact backend repository name and access configuration remain open.
+Backend repository boundary is decided in **A-027**: the public frontend remains in this repository; the backend will live in a separate private service repository. A-027 does not decide frontend repository visibility or choose the backend repository details. The exact backend repository name, owner, access rules and secret-management configuration are open as **O-029**; no backend repository exists.
 
 Authentication provider is decided in **A-028**: Supabase Auth. Local development uses self-hosted GoTrue; the first hosted plan is Supabase Free, not activated.
 
@@ -288,11 +288,30 @@ Object storage is decided in **A-029**: SeaweedFS for initial local/self-hosted 
 
 Codec posture is decided in **A-042**: H.264/AAC MP4 remains a required export format, but codec and container profiles must be separable from the timeline, EDL, render job and delivery layer so codecs can be changed or added without rebuilding the platform. Commercial codec patent clearance is deferred to a qualified pre-launch legal review in the intended markets and for the actual business model. No codec licence is purchased, no paid service is activated and no legal clearance is claimed.
 
-- Hosting provider and data region.
-- GPU provider and monthly cap.
-- Which languages are validated first.
-- Whether synthetic presenters are offered at all.
-- Payment provider, currency settlement and credit definition.
+The following are the open founder decisions recorded in [`DECISIONS.md`](DECISIONS.md). They are not all purely architectural, but no agent may resolve or invent any of them.
+
+| ID | Open decision | Class |
+|---|---|---|
+| O-001 | Frontend repository public/private visibility | C |
+| O-002 | Definition of one AI use | E |
+| O-003 | Plan prices and currencies | E |
+| O-004 | Payment provider, currencies and refund policy | E |
+| O-005 | Five-free-AI-use offer and eligibility | E |
+| O-006 | Approved AI providers and monthly cost cap | E |
+| O-007 | GOLDEN DIGITAL link, embed or shared identity | E |
+| O-008 | First public deployment timing | D |
+| O-013 | Languages and voices validated first | E |
+| O-014 | Whether synthetic presenters are offered, and consent/disclosure policy | E |
+| O-017 | Monthly GPU cap for Phase 4 experiments | E |
+| O-022 | French beta approval and quality reviewer | E |
+| O-023 | Hausa/Yoruba research pilot, consent and review | E |
+| O-024 | Domain and CDN arrangement | D |
+| O-025 | Watermark on the pilot/free tier | E |
+| O-029 | Exact backend repository name, owner, access rules and secret-management configuration | B |
+
+**Resolved context:** O-016 is resolved by A-030; O-019 is resolved by A-043; O-020 is resolved by A-035 through A-041; O-021 is resolved by A-034; O-026 is resolved by A-031, O-027 by A-033 and O-028 by A-032. A-027 approves repository separation only; it does not decide frontend repository visibility (O-001) or the backend repository details (O-029). A-043 approves Mailpit for local capture only; hosted email remains deferred and unconfigured.
+
+**Deferred, not O-numbered:** production hosting provider and data region are deferred by A-024; key rotation and Object Lock/versioning remain open under A-029; the codec patent legal review is a pre-launch gate under A-042. These are not approvals and must not be treated as resolved.
 
 None of these may be invented by an agent. See [`DECISIONS.md`](DECISIONS.md).
 

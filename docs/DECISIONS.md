@@ -30,7 +30,7 @@
 | A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
-| A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
+| A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name, owner, access rules and secret-management configuration are tracked as O-029 and require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
 | A-028 | O-011 decided: Supabase Auth is the approved preferred authentication provider. Initially use the Supabase Free plan when a hosted project is separately authorised; document its limits and migration path. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container. | Founder instruction, this task; recorded below. |
 | A-029 | O-012 decided: SeaweedFS is approved for initial local/self-hosted development storage. Cloudflare R2 is approved as a possible future managed cloud-storage option, subject to separate founder authorization. The application must use an S3-compatible storage abstraction; original uploads remain immutable sources; storage stays private with controlled, time-limited access. | Founder instruction, this task; recorded below. |
 | A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota was later approved as 10 GB per account by A-031; O-028 was resolved by A-032; O-027 was resolved by A-033. | Founder instruction, this task; recorded below. |
@@ -67,6 +67,7 @@
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
 | O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
+| O-029 | What are the exact backend repository name, owner, access rules and secret-management configuration? | Required before creating the private backend repository or starting backend implementation. |
 
 ### Open decision dependency classification
 
@@ -97,6 +98,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
 | O-025 | **E** | Watermark policy matters when a free/pilot tier is shown. If a free tier is part of the first public pilot, it becomes **D**. |
+| O-029 | **B** | The private backend repository and access configuration are required before private backend testing; frontend local work can continue without it. |
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
@@ -308,9 +310,9 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-027 — O-010 backend repository boundary (founder-approved)
 
-**Decision:** the public frontend, documentation and existing tests remain in the `golden-ai-advertising` repository. The backend API, video-processing workers, database migrations, backend tests, deployment configuration and API contracts will live in a separate private service repository. This separates the public browser application from private server code.
+**Decision:** the public frontend, documentation and existing tests remain in the `golden-ai-advertising` repository. The backend API, video-processing workers, database migrations, backend tests, deployment configuration and API contracts will live in a separate private service repository. This separates the public browser application from private server code. This decision does not decide frontend repository visibility; **O-001 remains open**.
 
-**Implications:** frontend and backend are developed and released independently. The API boundary is versioned. The public `site/` is never used to publish backend code or secrets. The exact backend repository name, owner, access rules and secret-management configuration require separate founder approval; this decision does not create a repository. A private repository is not a security guarantee: access control, 2FA, secret management and server-side authorization remain mandatory. GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
+**Implications:** frontend and backend are developed and released independently. The API boundary is versioned. The public `site/` is never used to publish backend code or secrets. The exact backend repository name, owner, access rules and secret-management configuration are tracked as **O-029** and require separate founder approval; this decision does not create a repository or choose a name. A private repository is not a security guarantee: access control, 2FA, secret management and server-side authorization remain mandatory. GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
 
 **Record:** O-010 is decided by this record and is no longer open.
 
@@ -353,7 +355,7 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Storage requirements:** resumable uploads so interrupted mobile uploads can continue; visible upload progress indicators; automatic file-type and file-size validation; malware and file-integrity checks; preservation of original uploaded videos as immutable source assets; separate optimized copies for editing and preview; cleanup of abandoned incomplete uploads; and per-account storage quotas to prevent abuse.
 
-**Open / pending founder decision:** the numerical total storage quota was approved as **10 GB per account by A-031**. Temporary/incomplete-upload accounting was approved by **A-032**. The abandoned incomplete-upload expiry was approved as **7 days (168 hours) by A-033**. No completed-upload retention policy is changed by A-033.
+**Related approvals:** the numerical total storage quota was approved as **10 GB per account by A-031**. Temporary/incomplete-upload accounting was approved by **A-032**. The abandoned incomplete-upload expiry was approved as **7 days (168 hours) by A-033**. No completed-upload retention policy is changed by A-033.
 
 **Boundary:** this decision records limits and requirements only. It does not implement uploads, storage, validation, malware scanning, quota enforcement, cleanup jobs or backend functionality. It does not activate storage or approve spending.
 
