@@ -158,7 +158,7 @@ FFmpeg must be invoked with an argument array, not a concatenated shell string. 
 - Encryption in transit and at rest.
 - Versioning or immutable retention for originals.
 - Deletion removes the object, derived assets and search/index entries within a stated window.
-- Backups are encrypted and access-controlled.
+- Backups are encrypted and access-controlled under A-035 through A-041; encryption keys are stored separately from backup files.
 
 A signed URL is a bearer capability. Do not log it, put it in analytics or share it across users.
 
@@ -246,6 +246,19 @@ Phase 1 deletion requirements:
 Users must receive understandable warnings before permanent deletion. A-034 does not specify a warning schedule or notification channel.
 
 Deletion receipt and backup-window disclosure are release-gate requirements, not optional UI copy. No deletion or automatic-retention workflow is implemented.
+
+### 18.1 Backup and disaster recovery (A-035 through A-041)
+
+- **Storage (A-035):** local, self-hosted backups during development, stored separately from primary application data. No paid cloud storage initially. Secure off-site backups may be considered later; any paid service requires separate founder authorization.
+- **Frequency and verification (A-036):** automated backups daily; additional backups before major database migrations and risky system changes; integrity verified after creation; failed verification reported; no unsuccessful backup may be silently classified as successful.
+- **Encryption and keys (A-037):** encrypt backups before storage with strong modern encryption; store keys separately from backup files; restrict key access to authorized administrators; never expose keys in frontend code.
+- **RPO (A-038):** target data loss no greater than **24 hours**. This is a target, not a verified achievement.
+- **RTO (A-039):** aim to restore operational service within **12 hours**; **4 hours** is a future improvement target, not a current guarantee. Both require recovery testing.
+- **Restoration testing (A-040):** monthly tests; repeat after major backup-system changes; verify databases and files; reapply recorded deletion requests before serving users; record every test, failure and corrective action.
+- **Alerts (A-041):** immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful.
+- **Retention (A-034):** backup retention remains **30 days**. Deleted data may remain in existing backups until expiry, and restores must reapply recorded deletions before serving users.
+
+No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record exists. The key-rotation schedule is not specified by A-037.
 
 ---
 
@@ -342,7 +355,7 @@ No Phase 1 public deployment until:
 3. Upload checksum/malformed-file tests pass.
 4. Signed download expiry/revocation tests pass.
 5. Retry/idempotency tests pass.
-6. Backup and restore are tested, including re-applying deletion after restore.
+6. Backup and restore are tested against the 24-hour RPO and 12-hour RTO targets, including re-applying deletion after restore.
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
 8. The A-034 retention policy is approved; the privacy copy must be approved before real customer data.
 9. The proposed customer-support and incident-response plan is approved and staffed.

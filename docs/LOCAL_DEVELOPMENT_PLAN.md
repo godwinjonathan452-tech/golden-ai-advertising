@@ -152,7 +152,7 @@ The existing suite must remain **68/68**.
 | Reliability | Retry policy, idempotency, dead-letter, worker crash recovery |
 | Retention | A-034 periods by asset category; last qualifying activity; login does not reset; archive does not extend; warnings |
 | Deletion | Early deletion of originals, derived copies, previews, thumbnails and temporary copies; legal hold; consent withdrawal; 30-day account grace and cancellation; 2-year deletion receipt/audit record |
-| Recovery | 30-day backup, restore, re-apply deletion, checksum verification |
+| Recovery | 24-hour RPO and 12-hour RTO targets, 30-day backup retention, restore, re-apply deletion, checksum verification |
 | Equality | Free and premium accounts receive identical retention and deletion protections |
 
 ### 5.3 Contract acceptance
@@ -198,6 +198,8 @@ If state is corrupt, recreate the local volumes and reseed synthetic fixtures. N
 
 ### 7.2 Database backup and restore
 
+**Policy status (A-035 through A-041):** local, self-hosted backups during development, stored separately from primary application data; no paid cloud storage; daily automated backups; extra backups before major migrations and risky changes; encrypt before storage; keep keys separate; verify integrity; alert on failure or low capacity; 24-hour RPO and 12-hour RTO are targets, not verified achievements.
+
 Proposed local commands:
 
 ```bash
@@ -205,13 +207,16 @@ docker compose exec postgres pg_dump -U app golden > backup.sql
 docker compose exec -T postgres psql -U app golden < backup.sql
 ```
 
+The example writes plaintext `backup.sql`; any retained backup must be encrypted before storage and the key kept separately. These commands are examples, not an implemented backup system.
+
 A restore test must verify:
 
 - table counts and foreign keys;
 - workspace isolation;
 - job and EDL references;
 - deletion records;
-- object checksums.
+- object checksums;
+- restored database and files.
 
 ### 7.3 Object-storage recovery
 
@@ -226,6 +231,19 @@ A restore test must verify:
 - Inspect the dead-letter queue.
 - Requeue only idempotent jobs.
 - Delete partial outputs before retry.
+
+### 7.5 Backup and disaster recovery policy
+
+- Local self-hosted backups are stored separately from primary application data (A-035).
+- Automated backups run daily; extra backups run before major database migrations and risky system changes (A-036).
+- Integrity is verified after creation; failures are reported; no unsuccessful backup is silently classified as successful (A-036).
+- Backups are encrypted before storage; keys are stored separately and restricted to authorized administrators; keys never appear in frontend code (A-037).
+- The approved RPO target is **24 hours**; the approved RTO target is **12 hours**, with **4 hours** as a future target. These are targets, not verified achievements (A-038/A-039).
+- Restoration tests run monthly and after major backup-system changes; databases and files are verified; deletions are reapplied before serving; tests, failures and corrective actions are recorded (A-040).
+- Authorized administrators receive immediate alerts on backup failure, integrity failure or insufficient storage; failures and recovery actions are recorded (A-041).
+- Backup retention remains **30 days** (A-034).
+
+No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record is implemented.
 - Do not duplicate exports, charges or audit entries.
 
 ### 7.5 Worker crash

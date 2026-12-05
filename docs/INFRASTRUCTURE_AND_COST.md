@@ -128,6 +128,20 @@ These are planning bounds, not guarantees. Measure the actual source bitrate and
 
 Egress is a separate cost. A single 30 s 1080p download can be 20–80 MB; 10,000 downloads can be 0.2–0.8 TB. Use signed URLs, expiry, download limits and a CDN only when the volume justifies it.
 
+### 3.2 Backup and disaster recovery (A-035 through A-041)
+
+- **Storage:** local, self-hosted backups during development, stored separately from primary application data. No paid cloud storage initially. Secure off-site backups may be considered later; any paid service requires separate founder authorization.
+- **Frequency:** automated daily backups, plus additional backups before major database migrations and risky system changes.
+- **Integrity:** verify after creation; report failures; never silently classify an unsuccessful backup as successful.
+- **Encryption:** encrypt before storage with strong modern encryption; store keys separately from backup files; restrict access to authorized administrators; never expose keys in frontend code.
+- **RPO:** target no more than **24 hours** of data loss; this is a target, not a verified achievement.
+- **RTO:** aim to restore operational service within **12 hours**; **4 hours** is a future improvement target, not a current guarantee.
+- **Restore testing:** monthly, and after major backup-system changes; verify databases and files; reapply recorded deletions before serving users; record tests, failures and corrective actions.
+- **Alerts:** immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions.
+- **Retention:** A-034's **30-day** backup retention remains in force.
+
+No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record is implemented. Key rotation is not specified by A-037.
+
 ---
 
 ## 4. GPU cost model
@@ -210,8 +224,9 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 6. **Idempotency.** A retry must not create a second charge.
 7. **Auto-shutdown.** Stop GPU workers when the queue is empty.
 8. **Retention.** Apply the approved A-034 periods by asset category; delete failed/partial renders and old proxies on a schedule, with the 24-hour failed/temporary figure still an unapproved recommendation.
-9. **No idle GPU.** A development GPU is not a production service.
-10. **Measure accepted output.** Track cost per approved advertisement, not cost per API call.
+9. **Backup.** Keep local self-hosted backups separate from primary data, run them daily, verify integrity, encrypt with separately stored keys and alert administrators on failure or low capacity (A-035 through A-041).
+10. **No idle GPU.** A development GPU is not a production service.
+11. **Measure accepted output.** Track cost per approved advertisement, not cost per API call.
 
 ### 6.1 Phase 1 hard limits
 
@@ -228,6 +243,13 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** |
 | Completed-asset retention | **A-034 table** |
 | Account deletion grace | **30 days (A-034)** |
+| Backup storage | **Local, self-hosted, separate from primary data (A-035)** |
+| Backup frequency | **Daily; extra before major migrations/risky changes (A-036)** |
+| Backup encryption | **Encrypted before storage; keys separate (A-037)** |
+| RPO target | **24 hours, not verified (A-038)** |
+| RTO target | **12 hours; 4 hours future, not verified (A-039)** |
+| Restore testing | **Monthly; after major changes (A-040)** |
+| Backup failure alerts | **Immediate administrator alerts (A-041)** |
 | Backup retention | **30 days (A-034)** |
 | Deletion receipts and audit logs | **2 years (A-034)** |
 | Concurrent jobs per workspace | 2 |

@@ -94,7 +94,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 
-**Founder decisions still required:** backup destination/restore testing (O-020), limits, French beta, TTS/voice inventory and H.264/AAC posture. Retention and deletion are approved by A-034. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
+**Founder decisions still required:** limits, French beta, TTS/voice inventory and H.264/AAC posture. Retention and deletion are approved by A-034. Backup storage, frequency, encryption, 24-hour RPO target, 12-hour RTO target (4-hour future target), monthly restore testing and failure alerts are approved by A-035 through A-041; the RPO and RTO are unverified targets and no backup or restore system is implemented. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

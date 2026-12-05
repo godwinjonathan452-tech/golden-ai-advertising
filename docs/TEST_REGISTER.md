@@ -231,7 +231,7 @@ Run the commands above and record the final output in the release report. A test
 | S3-compatible abstraction recorded | Pass |
 | Immutable source requirement recorded | Pass |
 | Private storage and time-limited access recorded | Pass |
-| Historical pass: backup/retention/deletion/encryption/recovery outstanding items recorded; retention/deletion later approved by A-034 | Pass |
+| Historical pass: backup/retention/deletion/encryption/recovery outstanding items recorded; retention/deletion later approved by A-034 and backup/DR later approved by A-035 through A-041 | Pass |
 | O-012 removed from open table and A-E classification | Pass |
 | Existing application tests | 68/68 pass |
 | `site/` changes | None |
@@ -379,3 +379,45 @@ Run the commands above and record the final output in the release report. A test
 | `tests/` changes | None |
 
 **Honesty note:** this pass records approved policy. It does not implement retention enforcement, automatic deletion, archiving, account deletion, warnings, backups, legal holds, consent withdrawal or deletion receipts.
+
+## O-020 backup and disaster recovery policy decision pass
+
+**Scope:** documentation only. No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record was created.
+
+| Check | Result |
+|---|---|
+| O-020 recorded as A-035 through A-041 | Pass |
+| Local self-hosted backup storage approved | Pass |
+| Backups stored separately from primary data | Pass |
+| No paid cloud storage during initial development | Pass |
+| Off-site backups deferred with separate authorization | Pass |
+| Daily automated backups recorded | Pass |
+| Extra backups before major migrations recorded | Pass |
+| Extra backups before risky changes recorded | Pass |
+| Backup integrity verification recorded | Pass |
+| Failed verification reporting recorded | Pass |
+| Failed backups never silently successful | Pass |
+| Encrypt before storage recorded | Pass |
+| Strong modern encryption recorded | Pass |
+| Keys stored separately from backups | Pass |
+| Key access restricted to authorized administrators | Pass |
+| Keys never exposed in frontend code | Pass |
+| RPO target 24 hours recorded as target | Pass |
+| RTO target 12 hours recorded as target | Pass |
+| 4-hour future RTO recorded as future objective | Pass |
+| Monthly restoration tests recorded | Pass |
+| Post-change restoration tests recorded | Pass |
+| Restored databases and files verified | Pass |
+| Deletions reapplied before serving users | Pass |
+| Restoration tests, failures and corrective actions recorded | Pass |
+| Backup failure alerts recorded | Pass |
+| Integrity failure alerts recorded | Pass |
+| Insufficient storage alerts recorded | Pass |
+| Backup retention 30 days preserved from A-034 | Pass |
+| A-030, A-031, A-032, A-033 and A-034 preserved | Pass |
+| O-020 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not prove a backup, encryption, monitoring or restore capability exists. No RPO or RTO has been measured.

@@ -38,6 +38,13 @@
 | A-032 | O-028 decided: temporary/incomplete uploaded data counts against the 10 GB logical quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent storage usage; cancellation or expiry releases the reservation; the same stored object is never double-counted; users see storage usage and remaining quota. Concurrent reservations must not allow the account to exceed quota. Exact abandoned-upload expiry was later approved by A-033. | Founder instruction, this task; recorded below. |
 | A-033 | O-027 decided: abandoned incomplete uploads expire after 7 days (168 hours) of inactivity, measured from the last successful upload activity. At the threshold the upload becomes eligible for cleanup; cleanup removes the abandoned incomplete-upload data and releases its reserved quota. Release must be idempotent. Resumable uploads remain available before expiry. Works with A-031 and A-032. A-033 did not change completed-upload retention; A-034 later approved it. | Founder instruction, this task; recorded below. |
 | A-034 | O-021 decided: approved retention periods for original photographs, original videos, optimized editing copies, previews, proxies, generated advertisements, exported videos, thumbnails, transcripts, captions/subtitles, EDL versions and job metadata; automatic deletion after expiry; last-activity definition; archiving, early deletion, 30-day account deletion grace, 30-day backups, legal holds, consent withdrawal, 2-year deletion receipts/audit logs, equal free/premium treatment and pre-deletion warnings. | Founder instruction, this task; recorded below. |
+| A-035 | O-020 decided: local self-hosted backups during development, stored separately from primary application data; no paid cloud storage initially; secure off-site backups considered later; any paid service requires separate founder authorization. | Founder instruction, this task; recorded below. |
+| A-036 | O-020 decided: automated daily backups; extra backups before major database migrations and risky system changes; integrity verification after creation; failed verification reported; failed backups never silently classified as successful. | Founder instruction, this task; recorded below. |
+| A-037 | O-020 decided: encrypt backups before storage with strong modern encryption; store keys separately from backup files; restrict key access to authorized administrators; never expose keys in frontend code. | Founder instruction, this task; recorded below. |
+| A-038 | O-020 decided: initial RPO target of 24 hours; data loss should not exceed 24 hours after a disaster; target, not a verified achievement; validate through actual backup and recovery testing. | Founder instruction, this task; recorded below. |
+| A-039 | O-020 decided: initial RTO target of 12 hours; future improvement target of 4 hours; 12-hour restoration aim, 4-hour future objective; neither is a current guarantee; validate through recovery testing. | Founder instruction, this task; recorded below. |
+| A-040 | O-020 decided: monthly restoration tests, repeated after major backup-system changes; verify databases and files; reapply recorded deletions before serving users; record every test, failure and corrective action. | Founder instruction, this task; recorded below. |
+| A-041 | O-020 decided: immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -56,7 +63,6 @@
 | O-015 | What is the H.264/AAC patent-licensing posture? | MP4 delivery may carry codec patent obligations separate from FFmpeg's copyright licence. |
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
 | O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
-| O-020 | Where will encrypted backups live, and when will a restore test be performed? | Required before accepting public customer media. |
 | O-022 | Is French beta approved, and who reviews quality? | Required before advertising French support. |
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
@@ -89,7 +95,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-015 | **D** | H.264/AAC patent posture must be reviewed before public paid delivery. Local tests can use the codec under a development posture. |
 | O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
 | O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
-| O-020 | **C** | Backup destination and restore testing are required before accepting real customer media. |
 | O-022 | **E** | French beta can wait until English acceptance and a named reviewer exist. |
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
@@ -97,7 +102,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-016, O-018, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033** and **A-034**.
+O-009, O-010, O-011, O-012, O-016, O-018, O-020, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033**, **A-034** and **A-035 through A-041**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -145,7 +150,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
 
-**Unresolved questions:** backup destination and restore test, Object Lock/versioning support, whether source originals are backed up offsite, encryption-key ownership and recovery targets. Retention and deletion are approved by A-034; SeaweedFS/R2 provider selection is decided by A-029; R2 activation remains separately authorised.
+**Unresolved questions:** Object Lock/versioning support, whether source originals are backed up off-site, encryption-key rotation and recovery tooling. Retention and deletion are approved by A-034; backup storage, frequency, encryption, RPO, RTO, restore testing and failure alerts are approved by A-035 through A-041; SeaweedFS/R2 provider selection is decided by A-029; R2 activation remains separately authorised.
 
 ### A-017 — User accounts and sessions
 
@@ -261,7 +266,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Security implications:** deletion must remove derived assets and invalidate signed URLs by expiry; legal hold; consent withdrawal; audit; backups follow a separate window; deletion requests require re-authentication; object-lock/versioning must not silently block erasure.
 
-**Unresolved questions:** whether 90/7/30/90 is approved, account-deletion grace period, legal-hold policy, exact backup deletion window, deletion-receipt retention, and whether users can request longer retention.
+**Historical unresolved questions:** at the time, whether 90/7/30/90 was approved, the account-deletion grace period, legal-hold policy, exact backup deletion window, deletion-receipt retention and whether users could request longer retention. These were later resolved by A-034; this paragraph is historical.
 
 ### A-023 — Phase 1 acceptance gate
 
@@ -329,7 +334,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Boundary:** SeaweedFS is not activated or deployed. No Cloudflare account or R2 bucket may be created. No hosting or storage may be purchased. No paid storage service is approved. This decision does not begin backend implementation.
 
-**Outstanding requirements:** backup destination, restore test and recovery targets (O-020); encryption-key ownership and rotation; Object Lock/versioning support; R2 commercial terms and any future activation; and the exact storage adapter interface. Retention and deletion policy is approved by A-034; backup destination and restore testing remain O-020.
+**Outstanding requirements:** encryption-key rotation schedule; Object Lock/versioning support; R2 commercial terms and any future activation; and the exact storage adapter interface. Retention and deletion are approved by A-034; backup storage, frequency, encryption, RPO, RTO, restore testing and failure alerts are approved by A-035 through A-041.
 
 **Record:** O-012 is decided by this record and is no longer open.
 
@@ -454,6 +459,77 @@ Eligible assets are automatically deleted after their retention periods.
 **Boundary:** this is a documentation and architecture decision only. It does not implement deletion jobs, archival, account-deletion workflows, warnings, backups, storage changes or backend functionality. It does not activate services or authorize real customer data.
 
 **Record:** O-021 is decided by this record and is no longer open.
+
+### A-035 — O-020 initial backup storage (founder-approved)
+
+**Decision:** initial backup storage is:
+
+1. Local, self-hosted backups during development.
+2. Stored separately from the main application data.
+3. No paid cloud storage during initial development.
+4. Secure off-site backups may be considered later when suitable infrastructure becomes available.
+5. Any future paid service requires separate founder authorization.
+
+**Boundary:** no backup system, bucket, account, host or paid service is created or activated by this decision.
+
+### A-036 — O-020 backup frequency and verification (founder-approved)
+
+1. Automated backups must run **daily**.
+2. Additional backups must be created before major database migrations.
+3. Additional backups must be created before risky system changes.
+4. Backup integrity must be verified after creation.
+5. Failed integrity verification must be reported.
+6. An unsuccessful backup must never be silently classified as successful.
+
+**Boundary:** no scheduler, backup job, integrity checker or reporting channel is implemented.
+
+### A-037 — O-020 backup encryption and key protection (founder-approved)
+
+1. Backups must be encrypted before storage.
+2. Strong, modern encryption must be used.
+3. Encryption keys must be stored separately from backup files.
+4. Key access must be restricted to authorized administrators.
+5. Encryption keys must never be exposed in frontend code.
+
+**Boundary:** no key-management system, encryption job or administrator interface is implemented. The key-rotation schedule is not specified by this decision.
+
+### A-038 — O-020 recovery point objective (founder-approved)
+
+The initial approved **RPO is 24 hours**. The platform aims to limit data loss to no more than **24 hours** following a disaster.
+
+This is a **target, not a verified achievement**. It must be validated through actual backup and recovery testing. No recovery test has been executed.
+
+### A-039 — O-020 recovery time objective (founder-approved)
+
+The initial approved **RTO is 12 hours**. The platform should aim to restore operational service within **12 hours** following a serious failure.
+
+The **4-hour** target is a future improvement objective, not a current guarantee. Both targets must be validated through recovery testing. No recovery test has been executed.
+
+### A-040 — O-020 backup restoration testing (founder-approved)
+
+1. Restoration tests must be performed **monthly**.
+2. Testing must be repeated after major backup-system changes.
+3. Restored databases must be verified.
+4. Restored files must be verified.
+5. Previously recorded deletion requests must be reapplied before the restored system serves users.
+6. Every restoration test must be recorded.
+7. Failures and corrective actions must be recorded.
+
+**Boundary:** no restoration test has been performed, no restore environment exists and no test record has been produced.
+
+### A-041 — O-020 backup failure monitoring and alerts (founder-approved)
+
+Authorized administrators must be alerted immediately when:
+
+1. A backup fails.
+2. Backup integrity verification fails.
+3. Available storage capacity becomes insufficient.
+
+Failures must be recorded. Recovery actions must be recorded. A failed backup must never be silently classified as successful.
+
+**Boundary:** no monitoring, alerting, storage-capacity check or incident log is implemented. No paid monitoring service is approved.
+
+**Record:** O-020 is decided by A-035 through A-041 and is no longer open. A-034's 30-day backup retention, deletion reapplication requirement and secure-backup requirement remain in force.
 
 ## Not decided by an agent
 

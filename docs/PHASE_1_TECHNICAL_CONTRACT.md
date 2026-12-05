@@ -541,6 +541,19 @@ No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUN
 - Free and premium accounts receive identical retention and deletion protections. There is no plan-based retention difference, no reduced deletion right for free users and no weaker privacy protection for free users.
 - No account-deletion, legal-hold, consent-withdrawal or automatic-retention workflow is implemented by this contract.
 
+### 5.8 Backup and disaster recovery (A-035 through A-041)
+
+- **Storage:** local, self-hosted backups during development, stored separately from primary application data. No paid cloud storage initially. Secure off-site backups may be considered later; any paid service requires separate founder authorization.
+- **Frequency and verification:** automated daily backups; additional backups before major database migrations and risky system changes; integrity verified after creation; failures reported; no unsuccessful backup silently classified as successful.
+- **Encryption and keys:** encrypt before storage with strong modern encryption; store keys separately from backup files; restrict access to authorized administrators; never expose keys in frontend code.
+- **RPO:** target data loss no greater than **24 hours**. This is a target, not a verified achievement.
+- **RTO:** aim to restore operational service within **12 hours**; **4 hours** is a future improvement target, not a current guarantee. Both require recovery testing.
+- **Restoration testing:** monthly, and after major backup-system changes; verify restored databases and files; reapply recorded deletion requests before serving users; record every test, failure and corrective action.
+- **Alerts:** immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions.
+- **Retention:** A-034's **30-day** backup retention remains in force.
+
+No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record is implemented. The key-rotation schedule is not specified by A-037.
+
 ---
 
 ## 6. Processing pipeline contract
@@ -1188,6 +1201,13 @@ Language support is evaluated **per component**. A language is not “supported�
 | Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** | Timer starts from last successful upload activity; cleanup removes data and releases reservation idempotently |
 | Completed-asset retention | **A-034 table** | 90/7/30-day periods by asset category; timer from last qualifying project activity |
 | Account deletion grace | **30 days (A-034)** | `active → pending_deletion → deleting → deleted`; cancel/recover during grace |
+| Backup storage | **Local, self-hosted, separate from primary data (A-035)** | No paid cloud storage initially |
+| Backup frequency | **Daily; extra before major migrations/risky changes (A-036)** | Integrity verification after creation |
+| Backup encryption | **Encrypted before storage; keys separate (A-037)** | Keys restricted to authorized administrators |
+| RPO target | **24 hours, not verified (A-038)** | Must be validated by recovery testing |
+| RTO target | **12 hours; 4 hours future, not verified (A-039)** | Must be validated by recovery testing |
+| Restore testing | **Monthly; after major changes (A-040)** | Verify databases and files; reapply deletions |
+| Backup failure alerts | **Immediate administrator alerts (A-041)** | Failure, integrity failure and low capacity |
 | Backup retention | **30 days (A-034)** | Secure backups; restore must reapply deletions |
 | Deletion receipts and audit logs | **2 years (A-034)** | Request date, categories, status, completion date; restricted access |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
@@ -1293,11 +1313,12 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Email delivery provider for verification and password reset.
-- SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, encryption and recovery remain outstanding; backup retention is approved by A-034.
+- SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup storage, frequency, encryption, RPO, RTO, restore testing and failure alerts are approved by A-035 through A-041; key rotation and recovery tooling remain open.
 - 10 GB per-account logical storage quota is approved by **A-031**.
 - Temporary/incomplete-upload quota accounting is approved by **A-032**.
 - Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity (A-033).
 - Completed-asset retention and deletion are approved by **A-034**; the policy is not implemented.
+- Backup and disaster recovery are approved by **A-035 through A-041**; no backup, encryption, monitoring or restore system is implemented.
 - A pre-deletion warning schedule and notification channel are not specified by A-034.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.

@@ -220,7 +220,7 @@ Never ask for the customer's password. Never accept a password sent by email.
 
 ### Constraints
 
-- Backups may lag by the approved **30-day** backup window (A-034).
+- Backups may lag by up to the **24-hour RPO target**; backup retention is **30 days** (A-034/A-038).
 - A restore must not resurrect data that was intentionally deleted after the backup.
 - No undelete promise should appear in the UI until the restore path is tested.
 
@@ -260,16 +260,18 @@ Do not say "resolved" until a customer-visible upload, render and download have 
 8. Record restore duration, data loss window and failed checks.
 9. Notify affected customers if their data was restored, lost or exposed.
 
-### Required decisions
+### Approved policy
 
-- Backup destination.
-- Encryption and key ownership.
-- Restore owner.
-- Proposed recovery point objective (RPO).
-- Proposed recovery time objective (RTO).
-- Restore test frequency.
+- **Backup storage (A-035):** local, self-hosted backups during development, stored separately from primary application data. No paid cloud storage initially; secure off-site backups may be considered later; any paid service requires separate founder authorization.
+- **Frequency (A-036):** daily automated backups, plus extra backups before major database migrations and risky system changes.
+- **Encryption (A-037):** encrypt before storage with strong modern encryption; keys stored separately from backups and restricted to authorized administrators; never expose keys in frontend code.
+- **RPO (A-038):** target no more than **24 hours** of data loss. This is a target, not a verified achievement.
+- **RTO (A-039):** aim to restore operational service within **12 hours**; **4 hours** is a future target, not a current guarantee.
+- **Restore testing (A-040):** monthly and after major backup-system changes; verify databases and files; reapply deletion records and legal holds before serving users; record tests, failures and corrective actions.
+- **Alerts (A-041):** immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions.
+- **Retention (A-034):** **30 days**. Deleted data may remain in existing backups until they expire.
 
-Backup retention is approved at **30 days** by A-034. Backup destination, encryption/key ownership, RPO, RTO and restore testing remain founder decisions in **O-020**; O-021 is resolved by A-034.
+The restore owner and key-rotation schedule are not specified. O-020 is resolved by A-035 through A-041; O-021 is resolved by A-034. No backup or restore system is implemented.
 
 ---
 

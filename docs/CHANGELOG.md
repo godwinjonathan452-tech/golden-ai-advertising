@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — O-020 backup and disaster recovery policy approved
+
+**Goal:** record the founder-approved backup and disaster recovery architecture without implementing backups, encryption, monitoring or restore workflows.
+
+### Recorded
+
+- **A-035:** local self-hosted backups during development, stored separately from primary application data; no paid cloud storage initially; secure off-site backups later only with separate founder authorization.
+- **A-036:** daily automated backups; extra backups before major database migrations and risky system changes; integrity verification after creation; failed verification reported; failed backups never silently classified as successful.
+- **A-037:** encrypt backups before storage with strong modern encryption; keys stored separately from backup files; key access restricted to authorized administrators; keys never exposed in frontend code.
+- **A-038:** initial **24-hour RPO** target; data loss should not exceed 24 hours; target, not verified achievement; validate through actual backup and recovery testing.
+- **A-039:** initial **12-hour RTO** target; **4-hour** future improvement target; neither is a current guarantee; validate through recovery testing.
+- **A-040:** monthly restoration tests, repeated after major backup-system changes; verify restored databases and files; reapply recorded deletion requests before serving users; record every test, failure and corrective action.
+- **A-041:** immediate administrator alerts on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful.
+- **A-034 preserved:** backup retention remains **30 days**; deleted data may remain in existing backups until expiry; restores reapply recorded deletions; backups must be securely protected.
+- O-020 is resolved and removed from the open decisions.
+- No backup, scheduler, encryption, key-management, monitoring, restore or alerting system is implemented.
+- No paid cloud storage, VPS, Oracle, R2, monitoring, encryption, GPU or API service is activated.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No real customer data processed.
+- RPO and RTO remain unverified targets.
+
 ## Unreleased — O-021 retention and deletion policy approved
 
 **Goal:** record the founder-approved retention and deletion policy without implementing deletion jobs, archival, account-deletion workflows, warnings, backups or storage changes.

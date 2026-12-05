@@ -147,6 +147,13 @@ Presenter quality is not only visual. It includes identity consistency, lip sync
 - Legal hold pauses only covered data; release resumes deletion; hold/release are audit-logged.
 - Consent withdrawal stops processing and records the resulting deletion actions.
 - Account deletion enters a 30-day grace period, supports cancellation and then permanently deletes.
+- Backup and disaster recovery policy (A-035 through A-041): local self-hosted storage separate from primary data; daily automated backups and pre-migration/pre-risky-change backups (A-036).
+- Backup integrity verification detects corruption and reports failure; failed backups are not marked successful (A-036).
+- Backups are encrypted before storage; keys are separate and not exposed to the frontend (A-037).
+- RPO 24-hour and RTO 12-hour targets must be measured; 4-hour RTO remains a future target, not a guarantee (A-038/A-039).
+- Monthly restoration tests and post-change tests verify databases and files; failures and corrective actions are recorded (A-040).
+- Backup failure, integrity failure and low-capacity alerts reach authorized administrators (A-041).
+- Backup retention remains 30 days (A-034).
 - Backup restoration reapplies recorded deletions before serving users.
 - Deletion receipts and audit logs are retained 2 years without retaining deleted media as proof.
 - Free and premium accounts receive identical retention and deletion protections.

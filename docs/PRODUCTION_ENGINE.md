@@ -468,6 +468,19 @@ QUEUED -> VALIDATING -> ANALYSING -> AWAITING_REVIEW
 - Progress is visible; users can cancel.
 - A worker crash must not delete the original or an approved EDL.
 
+### 14.1 Backup and disaster recovery (A-035 through A-041)
+
+- Local, self-hosted backups during development, stored separately from primary application data; no paid cloud storage initially.
+- Automated daily backups; additional backups before major database migrations and risky system changes.
+- Integrity verification after creation; failures reported; unsuccessful backups never silently classified as successful.
+- Backups encrypted before storage; keys stored separately and restricted to authorized administrators; keys never exposed in frontend code.
+- RPO target: **24 hours**. RTO target: **12 hours**, with **4 hours** as a future target. These are targets, not verified achievements.
+- Monthly restoration tests, plus tests after major backup-system changes; verify databases and files; reapply recorded deletions before serving users; record tests, failures and corrective actions.
+- Immediate administrator alerts on backup failure, integrity failure or insufficient storage; record failures and recovery actions.
+- Backup retention remains **30 days** under A-034.
+
+No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record is implemented.
+
 ---
 
 ## 15. Browser vs server vs GPU
