@@ -45,6 +45,7 @@
 | A-039 | O-020 decided: initial RTO target of 12 hours; future improvement target of 4 hours; 12-hour restoration aim, 4-hour future objective; neither is a current guarantee; validate through recovery testing. | Founder instruction, this task; recorded below. |
 | A-040 | O-020 decided: monthly restoration tests, repeated after major backup-system changes; verify databases and files; reapply recorded deletions before serving users; record every test, failure and corrective action. | Founder instruction, this task; recorded below. |
 | A-041 | O-020 decided: immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful. | Founder instruction, this task; recorded below. |
+| A-042 | O-015 decided: H.264/AAC MP4 remains a required export format; commercial codec patent clearance is deferred to a pre-launch legal review; export architecture remains codec-flexible; no codec licences purchased now; no paid commitment or service activation; no claim of legal clearance before review. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -60,7 +61,6 @@
 | O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
 | O-014 | Is a synthetic presenter offered at all, and under what consent/disclosure policy? | Required before presenter research becomes a product. |
-| O-015 | What is the H.264/AAC patent-licensing posture? | MP4 delivery may carry codec patent obligations separate from FFmpeg's copyright licence. |
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
 | O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
 | O-022 | Is French beta approved, and who reviews quality? | Required before advertising French support. |
@@ -92,7 +92,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
 | O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
 | O-014 | **E** | Synthetic presenters are a later-phase feature and are not part of Phase 1. |
-| O-015 | **D** | H.264/AAC patent posture must be reviewed before public paid delivery. Local tests can use the codec under a development posture. |
 | O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
 | O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
 | O-022 | **E** | French beta can wait until English acceptance and a named reviewer exist. |
@@ -102,7 +101,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-016, O-018, O-020, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033**, **A-034** and **A-035 through A-041**.
+O-009, O-010, O-011, O-012, O-015, O-016, O-018, O-020, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033**, **A-034**, **A-035 through A-041** and **A-042**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -242,13 +241,13 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Advantages:** broad platform coverage, one approved timeline, predictable encoding, good mobile/browser compatibility, manageable file sizes.
 
-**Disadvantages:** three renders cost CPU/storage; centre crop can hide product detail; 30 fps may not suit some source footage; H.264 patent posture still needs review.
+**Disadvantages:** three renders cost CPU/storage; centre crop can hide product detail; 30 fps may not suit some source footage; H.264 patent posture remains a pre-launch legal gate under A-042.
 
 **Cost implications:** roughly 20–80 MB per 30-second 1080p output, plus captions/proxy; three outputs multiply render time. No paid encoder.
 
 **Security implications:** signed downloads, no public files, metadata/provenance, no hidden data streams, caption safe areas, no misleading reframing of product evidence.
 
-**Unresolved questions:** H.264/AAC licensing, whether 4:5 is added as a fourth output, whether 60 fps is needed, and the exact crop/contain default.
+**Unresolved questions:** whether 4:5 is added as a fourth output, whether 60 fps is needed, and the exact crop/contain default. H.264/AAC commercial patent clearance is deferred to a pre-launch legal review under A-042; the export requirement itself remains approved.
 
 ### A-022 — Retention and deletion (superseded by A-034)
 
@@ -530,6 +529,26 @@ Failures must be recorded. Recovery actions must be recorded. A failed backup mu
 **Boundary:** no monitoring, alerting, storage-capacity check or incident log is implemented. No paid monitoring service is approved.
 
 **Record:** O-020 is decided by A-035 through A-041 and is no longer open. A-034's 30-day backup retention, deletion reapplication requirement and secure-backup requirement remain in force.
+
+### A-042 — O-015 H.264/AAC patent-licensing posture (founder-approved)
+
+**Decision:**
+
+1. H.264/AAC MP4 remains a required export format in the GOLDEN AI ADVERTISING STUDIO product vision.
+2. Commercial codec patent clearance is deferred until before commercial launch.
+3. The export architecture must remain codec-flexible so codecs can be changed or added without rebuilding the entire platform.
+4. No codec patent licences are to be purchased now.
+5. No paid commitments, service activation or spending are authorized.
+6. Commercial H.264/AAC distribution must not be described as legally cleared until the appropriate review has been completed.
+7. Before commercial launch, obtain a qualified legal review of applicable codec patent obligations in the intended markets and the actual platform business model.
+
+**Preserved requirement:** A-021 remains in force: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 exports at 30 fps, H.264/AAC MP4, -14 LUFS. This decision does not remove or downgrade any approved export format.
+
+**Codec flexibility:** codec and container profiles must be separable from the timeline, EDL, render job and delivery layer. Changing or adding a codec must not require rebuilding the platform.
+
+**Boundary:** this is an architectural and planning decision, not a legal opinion or proof of patent clearance. It does not purchase a licence, activate a paid service, authorize spending or implement a codec change. No exemption, price or worldwide clearance is claimed.
+
+**Record:** O-015 is decided by this record and is no longer open. The pre-launch qualified legal review remains an unresolved legal gate, not an open architectural decision.
 
 ## Not decided by an agent
 

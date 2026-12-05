@@ -1157,6 +1157,12 @@ Default reframing is centre `cover`. A `contain` mode with a brand background is
 - No unusual data streams.
 - Target playback: current Chrome, Safari, Android and iOS.
 
+### 10.4 Codec flexibility and patent posture
+
+H.264/AAC MP4 remains the required Phase 1 export. The export architecture must keep codec and container profiles separable from the timeline, EDL, render job and delivery layer so codecs can be changed or added without rebuilding the platform.
+
+Commercial codec patent clearance is deferred to a qualified pre-launch legal review in the intended markets and for the actual platform business model (A-042). No codec patent licence is purchased now, no paid commitment is authorized and commercial H.264/AAC distribution must not be described as legally cleared before that review.
+
 ---
 
 ## 11. Initial language support
@@ -1320,9 +1326,9 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Completed-asset retention and deletion are approved by **A-034**; the policy is not implemented.
 - Backup and disaster recovery are approved by **A-035 through A-041**; no backup, encryption, monitoring or restore system is implemented.
 - A pre-deletion warning schedule and notification channel are not specified by A-034.
+- Codec patent clearance is a pre-launch legal gate under A-042, not an open architecture decision; no licence has been purchased and no legal clearance is claimed.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.
-- H.264/AAC patent-licensing posture.
 - Domain, CDN and public-launch approval.
 - Whether a watermark is required on the free/pilot tier.
 - Phase 1 storage sizing: the 10 GB per-account logical quota is approved (A-031); the 160 GB pilot disk and later 100–500 GB tier remain planning references.

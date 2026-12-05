@@ -286,11 +286,12 @@ Authentication provider is decided in **A-028**: Supabase Auth. Local developmen
 
 Object storage is decided in **A-029**: SeaweedFS for initial local/self-hosted development; Cloudflare R2 as a future managed option subject to separate authorisation; S3-compatible adapter; private immutable sources. Retention and deletion are approved by **A-034**. Backup and disaster recovery are approved by **A-035 through A-041**: local self-hosted backups stored separately from primary data during development; daily automated backups plus backups before major migrations/risky changes; encrypted backups with keys stored separately; 24-hour RPO and 12-hour RTO targets, with 4 hours as a future target; monthly restore tests; and immediate administrator alerts on failure, integrity failure or insufficient storage. No backup or restore system is implemented. Key rotation and Object Lock/versioning remain open.
 
+Codec posture is decided in **A-042**: H.264/AAC MP4 remains a required export format, but codec and container profiles must be separable from the timeline, EDL, render job and delivery layer so codecs can be changed or added without rebuilding the platform. Commercial codec patent clearance is deferred to a qualified pre-launch legal review in the intended markets and for the actual business model. No codec licence is purchased, no paid service is activated and no legal clearance is claimed.
+
 - Hosting provider and data region.
 - GPU provider and monthly cap.
 - Which languages are validated first.
 - Whether synthetic presenters are offered at all.
-- H.264/AAC patent-licensing posture.
 - Payment provider, currency settlement and credit definition.
 
 None of these may be invented by an agent. See [`DECISIONS.md`](DECISIONS.md).

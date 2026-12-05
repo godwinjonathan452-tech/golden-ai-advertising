@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — O-015 codec patent clearance posture approved
+
+**Goal:** record the founder-approved H.264/AAC patent-licensing posture without purchasing licences, claiming legal clearance or changing export code.
+
+### Recorded
+
+- **A-042:** H.264/AAC MP4 remains a required export format in the product vision.
+- Commercial codec patent clearance is deferred until before commercial launch.
+- Export architecture must remain codec-flexible so codecs can be changed or added without rebuilding the platform.
+- No codec patent licences are purchased now.
+- No paid commitments, service activation or spending are authorized.
+- Commercial H.264/AAC distribution must not be described as legally cleared before review.
+- Before commercial launch, a qualified legal review must cover applicable codec patent obligations in the intended markets and the actual platform business model.
+- A-021 remains in force: 9:16, 1:1 and 16:9 MP4 exports at 30 fps, H.264/AAC, -14 LUFS.
+- O-015 is resolved and removed from the open decisions.
+- The pre-launch legal review remains an unresolved legal gate, not an open architecture decision.
+- No legal opinion, exemption, licence price or worldwide clearance is claimed.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No export codec, application code or configuration changed.
+- No codec licence, paid service, external account or deployment was activated.
+
 ## Unreleased — O-020 backup and disaster recovery policy approved
 
 **Goal:** record the founder-approved backup and disaster recovery architecture without implementing backups, encryption, monitoring or restore workflows.

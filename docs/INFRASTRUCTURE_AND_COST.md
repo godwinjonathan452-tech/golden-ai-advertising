@@ -105,6 +105,8 @@ A rough planning model for one uploaded minute:
 
 At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. That workload is at or beyond the top of the later 100–500 GB shared tier and is outside Phase 1. A-034 fixes completed-asset retention; failed and partial renders remain on an unapproved 24-hour operational recommendation.
 
+**Codec cost note:** H.264/AAC MP4 remains the required export under A-021. No codec patent licence purchase is included in any cost figure. Commercial codec patent clearance is deferred to a qualified pre-launch legal review under A-042, and the export architecture must remain codec-flexible so a codec change does not require a platform rebuild.
+
 ### 3.1 Capacity reconciliation
 
 Planning documents use three different storage numbers for three different things; only the 160 GB and 100–500 GB figures are capacity planning, and none is an approved purchase:

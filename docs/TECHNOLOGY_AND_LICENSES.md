@@ -102,7 +102,7 @@ Legend for commercial status:
 
 ### 2.4 Codec and content-rights caveats
 
-- FFmpeg's copyright licence does not grant patent rights for H.264, HEVC or AAC. Patent licensing is a separate commercial question. Get legal advice before relying on MP4/H.264 as the only delivery format.
+- FFmpeg's copyright licence does not grant patent rights for H.264, HEVC or AAC. Patent licensing is a separate commercial question. H.264/AAC MP4 remains a required export under A-021. A-042 requires a codec-flexible export layer and defers commercial patent clearance to a qualified pre-launch legal review in the intended markets and for the actual business model. No codec patent licence is purchased now and no legal clearance is claimed.
 - Model licences do not automatically clear training data, likeness rights, voice rights, music rights or output rights. Each production must carry its own rights record.
 - OpenRAIL and Community licences contain use-based restrictions. Preserve the notices and do not use a restricted model for prohibited content.
 - A model card can change. Pin the repository commit, model revision and licence file hash in the model registry.
