@@ -146,7 +146,7 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `quota_reserved_bytes` | Derived | Current reserved usage for in-progress uploads |
 | `quota_permanent_bytes` | Derived | Current permanent stored usage |
 | `quota_remaining_bytes` | Derived | Remaining quota shown to the user |
-| `abandoned_upload_expiry_ms` | **OPEN / O-027** | Abandoned incomplete-upload expiry; 24 hours is a planning reference only |
+| `abandoned_upload_expiry_ms` | 7 days / 168 hours | Abandoned incomplete-upload expiry (A-033); timer from last successful upload activity |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |
 | `allowed_languages` | `en` | Language tiering |

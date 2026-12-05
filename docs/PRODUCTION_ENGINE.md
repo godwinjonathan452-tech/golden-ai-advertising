@@ -59,7 +59,7 @@ No step may silently skip the approval gate. A render may be repeated from the s
 ### 4.1 Gallery upload
 
 - Accept phone or desktop video through a file input.
-- A-030 approves **20 MB per product photograph**, **500 MB per short demonstration video**, **10 minutes** maximum source duration, **4K** maximum accepted source resolution and **2 simultaneous upload sessions per user**. The 4K limit is an acceptance limit, not a processing or export requirement. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032; abandoned-upload expiry is O-027.
+- A-030 approves **20 MB per product photograph**, **500 MB per short demonstration video**, **10 minutes** maximum source duration, **4K** maximum accepted source resolution and **2 simultaneous upload sessions per user**. The 4K limit is an acceptance limit, not a processing or export requirement. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032; abandoned incomplete uploads expire after 7 days (168 hours) of inactivity under A-033.
 - Validate the container and codec with `ffprobe`; do not trust the filename or browser MIME type.
 - Reject unsupported, corrupt, encrypted or decompression-bomb inputs.
 - Store the original under a private object key with a SHA-256 checksum.

@@ -272,7 +272,7 @@ The first implementation milestone is the self-hosted CPU pilot, not a public co
 
 ## 11. Security boundary
 
-The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned-upload expiry remains O-027.
+The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned incomplete uploads expire after 7 days (168 hours) from the last successful upload activity under A-033.
 
 See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, signed URLs, tenant isolation, consent, retention, deletion, FFmpeg sandboxing, provider key isolation and synthetic-media disclosure.
 

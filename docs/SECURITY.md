@@ -294,7 +294,7 @@ A single personal workspace is sufficient for Phase 1, but the schema must suppo
 - Validate magic bytes/container/codec, not only the filename or declared MIME type.
 - Promote to an immutable content-addressed source with create-only semantics; create separate optimized copies for editing and preview.
 - Never pass a user filename or metadata into a shell string.
-- Keep staging private and delete it after ingest. The exact expiry for abandoned incomplete uploads is **OPEN / O-027** and remains configurable; 24 hours is a planning reference only.
+- Keep staging private and delete it after ingest. Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity (A-033); the earlier 24-hour figure is superseded.
 - Issue download URLs only to an authenticated owner/editor; expire in 10 minutes.
 - Do not log signed URLs; log request ID, user/workspace, export ID and outcome.
 - Reject downloads for deleted/expired exports.
@@ -302,7 +302,7 @@ A single personal workspace is sufficient for Phase 1, but the schema must suppo
 
 ## 23. Phase 1 retention and quota controls
 
-Recommended defaults: source 90 days, staging 24 hours after ingest, proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. The abandoned incomplete-upload expiry is **OPEN / O-027**. These require founder approval.
+Recommended defaults: source 90 days, staging 7 days after last successful upload activity for abandoned incomplete uploads (A-033), proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. These other retention defaults require founder approval.
 
 Enforce server-side:
 
@@ -313,9 +313,9 @@ Enforce server-side:
 - 3 retries.
 - 30-minute render timeout.
 
-At 80% of the approved storage quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs. Cleanup must remove abandoned incomplete uploads using the configurable expiry (O-027).
+At 80% of the approved storage quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs. Cleanup must remove abandoned incomplete uploads after 7 days (168 hours) without successful upload activity and release the reservation idempotently (A-033).
 
-The **10 GB per-account logical quota is approved by A-031**; it is not a physical-storage guarantee. Temporary/incomplete-upload accounting is approved by **A-032**; reservations must be atomic, completion must not double-count, and release must be idempotent. The exact abandoned-upload expiry remains **O-027**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
+The **10 GB per-account logical quota is approved by A-031**; it is not a physical-storage guarantee. Temporary/incomplete-upload accounting is approved by **A-032**; reservations must be atomic, completion must not double-count, and release must be idempotent. Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity under **A-033**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
 
 ## 24. Phase 1 release gate
 

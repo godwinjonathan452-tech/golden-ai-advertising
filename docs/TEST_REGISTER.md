@@ -260,7 +260,7 @@ Run the commands above and record the final output in the release report. A test
 | Abandoned-upload cleanup recorded | Pass |
 | Per-account storage quotas recorded | Pass |
 | Historical pass: O-026 was marked OPEN; later resolved by A-031 | Pass |
-| Abandoned-upload expiry marked OPEN / O-027 | Pass |
+| Historical pass: abandoned-upload expiry marked OPEN / O-027; later resolved by A-033 | Pass |
 | Existing application tests | 68/68 pass |
 | `site/` changes | None |
 | `tests/` changes | None |
@@ -282,7 +282,7 @@ Run the commands above and record the final output in the release report. A test
 | Configurable quota recorded | Pass |
 | No-double-counting rule recorded | Pass |
 | Historical pass: temporary/incomplete-upload accounting marked OPEN / O-028; later resolved by A-032 | Pass |
-| O-027 remains OPEN | Pass |
+| Historical pass: O-027 was OPEN; later resolved by A-033 | Pass |
 | Immutable originals preserved | Pass |
 | No paid storage dependency or service activation | Pass |
 | Existing application tests | 68/68 pass |
@@ -306,10 +306,34 @@ Run the commands above and record the final output in the release report. A test
 | User usage/remaining-quota display recorded | Pass |
 | Concurrent reservation safety recorded | Pass |
 | Idempotent release recorded | Pass |
-| O-027 remains OPEN; 24 hours remains unapproved | Pass |
+| Historical pass: O-027 was OPEN; later resolved by A-033 as 7 days | Pass |
 | No service activation or real-customer-data authorization | Pass |
 | Existing application tests | 68/68 pass |
 | `site/` changes | None |
 | `tests/` changes | None |
 
 **Honesty note:** this pass records the approved accounting policy. It does not implement quota reservation, enforcement, upload handling, cleanup or UI.
+
+## O-027 7-day abandoned incomplete-upload expiry decision pass
+
+**Scope:** documentation only. No cleanup job, upload handling, quota enforcement or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-027 recorded as A-033 | Pass |
+| 7 days / 168 hours recorded | Pass |
+| Timer starts from last successful upload activity | Pass |
+| Cleanup eligibility recorded | Pass |
+| Cleanup removes abandoned data | Pass |
+| Reserved quota release recorded | Pass |
+| Idempotent release recorded | Pass |
+| A-031 10 GB quota and A-032 rules preserved | Pass |
+| Resumable uploads preserved before expiry | Pass |
+| 24-hour abandoned-upload figure superseded | Pass |
+| No completed-upload retention policy changed | Pass |
+| No service activation or real-customer-data authorization | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved expiry policy. It does not implement cleanup, upload handling, quota enforcement or storage.

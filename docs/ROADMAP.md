@@ -86,7 +86,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 - Signed downloads, retention and audit record.
 - Existing 68 checks still pass.
 
-**Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned-upload expiry is **OPEN / O-027**. The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
+**Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity (A-033). The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 

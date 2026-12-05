@@ -225,7 +225,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | Output duration | 5–60 seconds |
 | Per-account logical storage quota | **10 GB (A-031)** |
 | Temporary/incomplete upload quota accounting | **Approved (A-032)** |
-| Abandoned incomplete-upload expiry | **OPEN / O-027** |
+| Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** |
 | Concurrent jobs per workspace | 2 |
 | Global worker concurrency | 2 |
 | Renders per day | 10 |
@@ -234,7 +234,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | GPU | Disabled |
 | Paid AI APIs | Disabled |
 
-The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
+The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032; abandoned incomplete uploads expire after 7 days (168 hours) under A-033. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

@@ -33,9 +33,10 @@
 | A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
 | A-028 | O-011 decided: Supabase Auth is the approved preferred authentication provider. Initially use the Supabase Free plan when a hosted project is separately authorised; document its limits and migration path. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container. | Founder instruction, this task; recorded below. |
 | A-029 | O-012 decided: SeaweedFS is approved for initial local/self-hosted development storage. Cloudflare R2 is approved as a possible future managed cloud-storage option, subject to separate founder authorization. The application must use an S3-compatible storage abstraction; original uploads remain immutable sources; storage stays private with controlled, time-limited access. | Founder instruction, this task; recorded below. |
-| A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota was later approved as 10 GB per account by A-031; O-028 was resolved by A-032; O-027 remains open. | Founder instruction, this task; recorded below. |
-| A-031 | O-026 decided: initial logical storage quota of 10 GB per account, covering all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is a logical quota, not a physical-storage guarantee; it must be configurable and avoid double-counting. Temporary/incomplete-upload accounting was later approved by A-032; abandoned-upload expiry remains O-027. | Founder instruction, this task; recorded below. |
-| A-032 | O-028 decided: temporary/incomplete uploaded data counts against the 10 GB logical quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent storage usage; cancellation or expiry releases the reservation; the same stored object is never double-counted; users see storage usage and remaining quota. Concurrent reservations must not allow the account to exceed quota. Exact abandoned-upload expiry remains O-027. | Founder instruction, this task; recorded below. |
+| A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota was later approved as 10 GB per account by A-031; O-028 was resolved by A-032; O-027 was resolved by A-033. | Founder instruction, this task; recorded below. |
+| A-031 | O-026 decided: initial logical storage quota of 10 GB per account, covering all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is a logical quota, not a physical-storage guarantee; it must be configurable and avoid double-counting. Temporary/incomplete-upload accounting was later approved by A-032; abandoned-upload expiry was later approved by A-033. | Founder instruction, this task; recorded below. |
+| A-032 | O-028 decided: temporary/incomplete uploaded data counts against the 10 GB logical quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent storage usage; cancellation or expiry releases the reservation; the same stored object is never double-counted; users see storage usage and remaining quota. Concurrent reservations must not allow the account to exceed quota. Exact abandoned-upload expiry was later approved by A-033. | Founder instruction, this task; recorded below. |
+| A-033 | O-027 decided: abandoned incomplete uploads expire after 7 days (168 hours) of inactivity, measured from the last successful upload activity. At the threshold the upload becomes eligible for cleanup; cleanup removes the abandoned incomplete-upload data and releases its reserved quota. Release must be idempotent. Resumable uploads remain available before expiry. Works with A-031 and A-032. No completed-upload retention policy is changed. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -60,7 +61,6 @@
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
 | O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
-| O-027 | What is the exact expiry period for abandoned incomplete uploads? | Required before cleanup automation and user-facing expiry messaging. The 24-hour figure is an unapproved planning reference only. |
 
 ### Open decision dependency classification
 
@@ -95,11 +95,10 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
 | O-025 | **E** | Watermark policy matters when a free/pilot tier is shown. If a free tier is part of the first public pilot, it becomes **D**. |
-| O-027 | **B** | Cleanup automation can use a configurable placeholder for local/private tests; the user-facing expiry period must be approved before real customer data. |
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-016, O-018, O-026 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031** and **A-032**.
+O-009, O-010, O-011, O-012, O-016, O-018, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032** and **A-033**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -223,7 +222,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** server-side quota enforcement, upload caps before decode, rate limits, queue limits, no GPU secrets, no auto-billing; a compromised account can still consume CPU/storage within quota.
 
-**Unresolved questions:** abandoned incomplete-upload expiry (**O-027**); whether to offer a paid higher tier later; and exact quota reset windows. Temporary/incomplete-upload accounting is approved by A-032. Cost alerts are not active because no paid service is approved.
+**Unresolved questions:** whether to offer a paid higher tier later and exact quota reset windows. Temporary/incomplete-upload accounting is approved by A-032; abandoned incomplete-upload expiry is approved by A-033. Cost alerts are not active because no paid service is approved.
 
 ### A-021 — Export formats
 
@@ -249,7 +248,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-022 — Retention and deletion
 
-**Recommended approach:** source 90 days after last project activity, staging 24 hours after ingest, proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. The exact abandoned incomplete-upload expiry is **O-027** and is not approved; 24 hours is a planning reference. A user may request account deletion with re-authentication and typed confirmation; the workspace owner may delete the workspace; source, render, transcript, caption, thumbnail and export objects are removed together; old signed URLs fail at expiry and are revoked where supported. Backups may retain deleted data for a bounded 30-day window; a restore must re-apply the deletion before serving traffic. Completion is confirmed by a deletion receipt and `GET /v1/me/deletion`. All values configurable and subject to founder approval.
+**Recommended approach:** source 90 days after last project activity, staging 7 days after last successful upload activity for abandoned incomplete uploads (A-033), proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. A user may request account deletion with re-authentication and typed confirmation; the workspace owner may delete the workspace; source, render, transcript, caption, thumbnail and export objects are removed together; old signed URLs fail at expiry and are revoked where supported. Backups may retain deleted data for a bounded 30-day window; a restore must re-apply the deletion before serving traffic. Completion is confirmed by a deletion receipt and `GET /v1/me/deletion`. All values configurable and subject to founder approval. Completed-upload retention is not changed by A-033.
 
 **Alternatives considered:** keep everything forever; delete source immediately after render; 30-day source retention; user-controlled indefinite retention; immediate hard delete without a grace period. Forever increases cost/risk; immediate deletion removes the audit trail; 30 days may be too short for disputes; indefinite retention conflicts with deletion expectations; immediate hard delete removes the cancellation path and can make mistaken deletion irreversible.
 
@@ -350,7 +349,7 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Storage requirements:** resumable uploads so interrupted mobile uploads can continue; visible upload progress indicators; automatic file-type and file-size validation; malware and file-integrity checks; preservation of original uploaded videos as immutable source assets; separate optimized copies for editing and preview; cleanup of abandoned incomplete uploads; and per-account storage quotas to prevent abuse.
 
-**Open / pending founder decision:** the numerical total storage quota was approved as **10 GB per account by A-031**. Temporary/incomplete-upload accounting was approved by **A-032**. The exact expiry period for abandoned incomplete uploads remains **O-027** and is not approved; 24 hours is a planning reference only. O-027 remains configurable in the architecture.
+**Open / pending founder decision:** the numerical total storage quota was approved as **10 GB per account by A-031**. Temporary/incomplete-upload accounting was approved by **A-032**. The abandoned incomplete-upload expiry was approved as **7 days (168 hours) by A-033**. No completed-upload retention policy is changed by A-033.
 
 **Boundary:** this decision records limits and requirements only. It does not implement uploads, storage, validation, malware scanning, quota enforcement, cleanup jobs or backend functionality. It does not activate storage or approve spending.
 
@@ -362,9 +361,9 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Nature of the quota:** it is a **logical per-account quota**, not a claim that 10 GB of physical storage is available. It must be **configurable and changeable without rebuilding the application**. Account quota accounting must avoid double-counting the same object.
 
-**Temporary/incomplete uploads:** the founder approved the accounting policy in **A-032**: temporary and incomplete data counts against the quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent usage; cancellation or expiry releases the reservation; the same object is never double-counted; and users see usage and remaining quota. The exact abandoned-upload expiry remains **O-027**.
+**Temporary/incomplete uploads:** the founder approved the accounting policy in **A-032**: temporary and incomplete data counts against the quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent usage; cancellation or expiry releases the reservation; the same object is never double-counted; and users see usage and remaining quota. The abandoned-upload expiry is approved by **A-033** as 7 days (168 hours) from the last successful upload activity.
 
-**Preserved controls:** original source assets remain immutable. No paid storage dependency is introduced. SeaweedFS, Cloudflare R2 and other storage services remain unactivated. This approval is not authorization to accept real customer data. **O-027**, the exact abandoned incomplete-upload expiry, remains open; 24 hours remains an unapproved planning reference.
+**Preserved controls:** original source assets remain immutable. No paid storage dependency is introduced. SeaweedFS, Cloudflare R2 and other storage services remain unactivated. This approval is not authorization to accept real customer data. The abandoned incomplete-upload expiry is approved separately by **A-033** as 7 days (168 hours); the earlier 24-hour planning reference is superseded.
 
 **Record:** O-026 is decided by this record and is no longer open.
 
@@ -383,11 +382,30 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Transitions:** a successful completion must convert reserved usage to permanent usage without counting the same bytes in both states. Cancellation and expiry release must be idempotent; repeated cancellation, expiry or cleanup must not release the same reservation twice. The stored object identity must remain unique so source and derived views do not double-count it.
 
-**Expiry boundary:** the exact abandoned incomplete-upload expiry remains **O-027** and is not approved. The **24-hour** figure is an unapproved planning reference. This decision does not approve or enforce any expiry duration.
+**Expiry boundary:** the abandoned incomplete-upload expiry is approved by **A-033** as **7 days (168 hours)** from the last successful upload activity. The earlier **24-hour** figure is superseded historical planning information. A-032 itself did not approve or enforce an expiry duration.
 
 **Boundary:** this is an architecture and documentation decision only. It does not implement quota reservation, quota enforcement, upload handling, cleanup jobs, usage indicators or backend functionality. No storage service is activated and this is not authorization to accept real customer data.
 
 **Record:** O-028 is decided by this record and is no longer open.
+
+### A-033 — O-027 7-day abandoned incomplete-upload expiry (founder-approved)
+
+**Decision:** the abandoned incomplete-upload expiry policy is:
+
+1. **Expiry duration:** 7 days (**168 hours**).
+2. **Timer start:** the inactivity timer starts from the last successful upload activity.
+3. **Cleanup eligibility:** when an incomplete upload reaches the approved expiry threshold, it becomes eligible for cleanup.
+4. **Cleanup effect:** cleanup removes the abandoned incomplete-upload data.
+5. **Quota effect:** the upload's reserved quota is released.
+6. **Idempotency:** reservation release must be idempotent; repeated cleanup or expiry processing must not release the same reservation twice.
+7. **Compatibility:** the policy works with A-031's 10 GB per-account logical quota and A-032's reservation/accounting rules.
+8. **Resumability:** resumable uploads remain available, and an interrupted upload may be continued before expiry.
+
+**Boundary:** this is a documentation and architecture decision only. It does not implement or activate cleanup jobs, upload handling, quota enforcement, storage services or backend functionality. It does not authorize real customer data. It does not approve or change retention or deletion policies for completed uploads.
+
+**Superseded planning:** the earlier **24-hour** abandoned-upload figure is superseded and must not be used as an active policy.
+
+**Record:** O-027 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased — O-027 7-day abandoned incomplete-upload expiry approved
+
+**Goal:** record the founder-approved abandoned incomplete-upload expiry without implementing cleanup or upload handling.
+
+### Recorded
+
+- **A-033 / O-027:** abandoned incomplete uploads expire after **7 days (168 hours)**.
+- The inactivity timer starts from the **last successful upload activity**.
+- At the threshold, the incomplete upload becomes eligible for cleanup.
+- Cleanup removes the abandoned incomplete-upload data.
+- Cleanup releases the upload's reserved quota.
+- Reservation release is idempotent; repeated cleanup or expiry processing must not release the same reservation twice.
+- The policy works with A-031's 10 GB quota and A-032's reservation/accounting rules.
+- Resumable uploads remain available, and an interrupted upload may be continued before expiry.
+- The earlier 24-hour abandoned-upload figure is superseded.
+- No completed-upload retention or deletion policy was changed.
+- No cleanup job, upload handling, quota enforcement, storage service or backend functionality was created or activated.
+- No real customer data is authorized.
+
+### Reconciled
+
+- Removed O-027 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved A-029, A-030, A-031 and A-032, including the 10 GB quota, upload limits and quota-accounting rules.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
 ## Unreleased — O-028 temporary/incomplete-upload quota accounting approved
 
 **Goal:** record the founder-approved quota-accounting policy without implementing quota reservation or enforcement.
@@ -14,7 +45,7 @@
 - Users see storage usage and remaining available quota.
 - Reservations must be atomic so concurrent uploads cannot exceed the quota.
 - Completion must not count reserved and permanent usage twice; release must be idempotent.
-- The exact abandoned incomplete-upload expiry remains **O-027**; 24 hours remains an unapproved planning reference.
+- The exact abandoned incomplete-upload expiry was **O-027** at that point; it was later resolved by A-033 as 7 days (168 hours).
 - No quota reservation, enforcement, upload handling, cleanup, UI indicator or backend implementation was created.
 - No storage service was activated; this is not authorization to accept real customer data.
 
@@ -41,7 +72,7 @@
 - The quota must be configurable and changeable without rebuilding the application.
 - Account quota accounting must avoid double-counting the same object.
 - Whether temporary/incomplete uploads count toward quota was **O-028** at that point; it was later resolved by A-032.
-- **O-027**, the exact abandoned incomplete-upload expiry, remains open; 24 hours remains an unapproved planning reference.
+- **O-027**, the exact abandoned incomplete-upload expiry, was open at that point; it was later resolved by A-033 as 7 days (168 hours).
 - Original source assets remain immutable; no paid storage dependency was introduced.
 - SeaweedFS, Cloudflare R2 and other storage services remain unactivated.
 - This approval is not authorization to accept real customer data.
@@ -68,7 +99,7 @@
 - The 4K limit is an acceptance limit for source uploads, not a requirement to process or export every video at 4K.
 - Storage requirements: resumable uploads, visible progress, automatic file-type and file-size validation, malware and file-integrity checks, immutable original sources, separate optimized editing/preview copies, abandoned-upload cleanup and per-account storage quotas.
 - **O-026** was open at that point; it was later resolved by A-031 as a 10 GB per-account logical quota.
-- **O-027** remains open: the exact abandoned incomplete-upload expiry is not approved. The 24-hour figure is a planning reference only.
+- **O-027** was open at that point: the exact abandoned incomplete-upload expiry was not approved. It was later resolved by A-033 as 7 days (168 hours).
 - Both values must remain configurable.
 - No upload, storage, validation, malware scanner, quota enforcement, cleanup job or backend implementation was created.
 

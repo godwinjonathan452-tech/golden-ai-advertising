@@ -160,7 +160,7 @@ Kubernetes is not part of this path until there is measured need and an operator
 
 | Prefix | Contents | Mutability | Default retention |
 |---|---|---|---|
-| `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify; abandoned incomplete expiry **OPEN / O-027** | 24 hours after ingest (planning) |
+| `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify; abandoned incomplete expiry **7 days after last successful upload activity (A-033)** | 7 days after last successful upload activity (A-033) |
 | `sources/{workspace_id}/{sha256}/original.{ext}` | Immutable original | Create-only; never edited | 90 days after last project activity, or explicit deletion |
 | `proxies/{workspace_id}/{asset_id}/proxy.mp4` | Analysis/preview proxy | Regenerable | 7 days, or until project archive |
 | `transcripts/{workspace_id}/{asset_id}/` | JSON, SRT, VTT | Derived; regenerable | 90 days |
@@ -219,14 +219,14 @@ If the checksum does not match, the staging object is deleted and the asset is m
 | Data | Recommended default | Notes |
 |---|---|---|
 | Original source | 90 days after last project activity | Configurable; explicit deletion; legal hold exception |
-| Staging upload | 24 hours after ingest | Delete after ingest; abandoned incomplete-upload expiry is **OPEN / O-027**, not approved |
+| Staging upload | 7 days after last successful upload activity (A-033) | Delete after ingest; incomplete uploads become eligible for cleanup after 7 days of inactivity (A-033) |
 | Proxy | 7 days | Regenerate from source if needed |
 | Transcript/captions | 90 days | Keep with project record; derived |
 | Renders/exports | 30 days | Seller downloads before expiry; re-render after expiry |
-| Failed/temporary artefacts | 24 hours | Clean aggressively |
+| Failed/temporary artefacts | 24 hours | Clean aggressively; this is separate from abandoned incomplete-upload expiry |
 | Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
 
-These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is approved by **A-032**; the exact abandoned-upload expiry is **O-027**. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the configurable expiry value.
+These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is approved by **A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity under **A-033**. The founder must approve other retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the approved expiry.
 
 ### 4.5 Secure downloads
 
@@ -251,7 +251,7 @@ These are **recommendations**, not approved policy. Retention, deletion, backup,
 - Reservations must be atomic so concurrent uploads cannot exceed the 10 GB quota; completion must not double-count reserved and permanent usage; release must be idempotent.
 - Show users their storage usage and remaining available quota.
 - Warn at 80% of quota; reject new uploads at 100%.
-- Clean up abandoned incomplete uploads; the exact expiry is **O-027** and remains configurable.
+- Clean up abandoned incomplete uploads after **7 days (168 hours)** without successful upload activity (A-033); release the reservation idempotently.
 - Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>. R2 is a future option only and is not activated (A-029).
 - Do not rely on a free tier for permanent originals.
 
@@ -285,9 +285,24 @@ These are planning bounds, not guarantees. Measure the actual source bitrate and
 5. The same stored object is counted once. Source and derived views must not double-count the object.
 6. Reservations must be atomic: concurrent uploads must not be able to reserve more than the account's remaining quota.
 7. The user interface must show storage usage and remaining available quota.
-8. The exact abandoned-upload expiry remains **O-027**. The 24-hour figure is a planning reference only and must not be enforced as final policy.
+8. Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity (A-033). The earlier 24-hour figure is superseded.
 
 This section is an architecture requirement. It does not implement quota reservation, enforcement, upload handling, cleanup or UI.
+
+### 4.9 Abandoned incomplete-upload expiry (A-033)
+
+1. Expiry duration: **7 days (168 hours)**.
+2. The inactivity timer starts from the **last successful upload activity**.
+3. When an incomplete upload reaches the threshold, it becomes eligible for cleanup.
+4. Cleanup removes the abandoned incomplete-upload data.
+5. Cleanup releases the upload's reserved quota.
+6. Reservation release must be idempotent; repeated cleanup or expiry processing must not release the same reservation twice.
+7. Resumable uploads remain available, and an interrupted upload may be continued before expiry.
+8. This policy works with the A-031 10 GB quota and A-032 reservation rules.
+9. The earlier 24-hour abandoned-upload figure is superseded.
+10. No retention or deletion policy for completed uploads is changed by A-033.
+
+This is an architecture requirement only. No cleanup job, upload handling, quota enforcement or storage service is implemented or activated.
 
 ---
 
@@ -408,7 +423,7 @@ Keep entitlement fields in the database now; do not activate payment:
 | `quota_reserved_bytes` | Current reserved usage for in-progress uploads |
 | `quota_permanent_bytes` | Current permanent stored usage |
 | `quota_remaining_bytes` | Derived remaining quota shown to the user |
-| `abandoned_upload_expiry_ms` | Abandoned incomplete-upload expiry; exact value **OPEN / O-027** |
+| `abandoned_upload_expiry_ms` | Abandoned incomplete-upload expiry; approved at 7 days / 168 hours (A-033) |
 | `concurrent_jobs` | Worker concurrency per workspace |
 | `renders_per_day` | Daily render quota |
 | `allowed_languages` | Language entitlement |
@@ -658,7 +673,7 @@ Idempotency-Key: 3f4c...
 
 `pending` → `uploading` → `verifying` → `ready`
 `pending`/`uploading`/`verifying` → `rejected` or `failed`.
-`pending`/`uploading` → `abandoned` after the configurable expiry (O-027); abandoned staging objects are cleaned up.
+`pending`/`uploading` → `abandoned` after **7 days (168 hours)** without successful upload activity (A-033); abandoned staging objects become eligible for cleanup.
 
 A rejected asset cannot be attached to a project. The client may upload again with a new idempotency key.
 
@@ -1119,7 +1134,7 @@ Language support is evaluated **per component**. A language is not “supported�
 | Per-account logical storage | **10 GB (A-031)** | Covers all stored account files; not a physical-storage guarantee; accounting must not double-count |
 | Temporary/incomplete upload quota accounting | **Approved (A-032)** | Counts toward quota; reserve, convert on success, release on cancel/expiry; no double-count; show usage |
 | Concurrent reservation safety | **Required (A-032)** | Atomic reservations must not allow the account to exceed 10 GB |
-| Abandoned incomplete-upload expiry | **OPEN / O-027** | Exact expiry not selected; 24 hours is a planning reference only |
+| Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** | Timer starts from last successful upload activity; cleanup removes data and releases reservation idempotently |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
 | Global worker concurrency | **2** | Match 4 vCPU pilot |
 | Renders per day per workspace | **10** | Bound CPU and storage |
@@ -1226,7 +1241,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, exact retention defaults, deletion, encryption and recovery remain outstanding.
 - 10 GB per-account logical storage quota is approved by **A-031**.
 - Temporary/incomplete-upload quota accounting is approved by **A-032**.
-- Exact expiry for abandoned incomplete uploads is **O-027**; the 24-hour figure is not approved.
+- Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity (A-033).
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.
 - H.264/AAC patent-licensing posture.
