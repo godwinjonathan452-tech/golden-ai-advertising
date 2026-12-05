@@ -421,3 +421,25 @@ Run the commands above and record the final output in the release report. A test
 | `tests/` changes | None |
 
 **Honesty note:** this pass records approved policy. It does not prove a backup, encryption, monitoring or restore capability exists. No RPO or RTO has been measured.
+
+## O-019 local email capture and hosted email deferral decision pass
+
+**Scope:** documentation only. No Mailpit instance, SMTP configuration, credentials, hosted email provider, account or email flow was created.
+
+| Check | Result |
+|---|---|
+| O-019 recorded as A-043 | Pass |
+| Mailpit approved for local capture/testing | Pass |
+| No real emails during local development | Pass |
+| No hosted email provider selected or activated | Pass |
+| Hosted delivery deferred until needed | Pass |
+| Hosted provider selection requires separate founder approval | Pass |
+| No paid email services, subscriptions, accounts or spending | Pass |
+| Local Mailpit distinguished from hosted delivery | Pass |
+| Hosted email disabled and unconfigured | Pass |
+| O-019 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not install Mailpit, configure SMTP, send email or implement authentication email delivery.

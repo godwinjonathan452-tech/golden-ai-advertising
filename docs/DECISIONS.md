@@ -46,6 +46,7 @@
 | A-040 | O-020 decided: monthly restoration tests, repeated after major backup-system changes; verify databases and files; reapply recorded deletions before serving users; record every test, failure and corrective action. | Founder instruction, this task; recorded below. |
 | A-041 | O-020 decided: immediately alert authorized administrators on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful. | Founder instruction, this task; recorded below. |
 | A-042 | O-015 decided: H.264/AAC MP4 remains a required export format; commercial codec patent clearance is deferred to a pre-launch legal review; export architecture remains codec-flexible; no codec licences purchased now; no paid commitment or service activation; no claim of legal clearance before review. | Founder instruction, this task; recorded below. |
+| A-043 | O-019 decided: Mailpit is approved for local development email capture/testing; no real emails during local development; no hosted email provider selected or activated yet; hosted delivery deferred until real hosted verification or password-reset emails are necessary; any hosted provider selection/activation requires separate founder approval; no paid email services, subscriptions, accounts or spending authorized. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -62,7 +63,6 @@
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
 | O-014 | Is a synthetic presenter offered at all, and under what consent/disclosure policy? | Required before presenter research becomes a product. |
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
-| O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
 | O-022 | Is French beta approved, and who reviews quality? | Required before advertising French support. |
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
@@ -93,7 +93,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
 | O-014 | **E** | Synthetic presenters are a later-phase feature and are not part of Phase 1. |
 | O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
-| O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
 | O-022 | **E** | French beta can wait until English acceptance and a named reviewer exist. |
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
@@ -101,7 +100,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-015, O-016, O-018, O-020, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033**, **A-034**, **A-035 through A-041** and **A-042**.
+O-009, O-010, O-011, O-012, O-015, O-016, O-018, O-019, O-020, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033**, **A-034**, **A-035 through A-041**, **A-042** and **A-043**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -165,11 +164,11 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Disadvantages:** extra service and upgrade burden; full Supabase self-hosting has several containers; the operator owns security hardening and backups; auth UI still needs building.
 
-**Cost implications:** included in a future VPS planning estimate. No paid auth service or paid service is approved. Email delivery remains an open decision and must be free/local during development.
+**Cost implications:** included in a future VPS planning estimate. No paid auth service or paid service is approved. Email delivery is local Mailpit capture only during development under A-043; hosted email delivery is deferred and requires separate founder approval.
 
 **Security implications:** secure HttpOnly cookies, token rotation, CSRF protection, email verification, rate limits, session revocation, no tokens in `localStorage`, no service-role key in the browser, least-privilege database roles.
 
-**Unresolved questions:** email provider, MFA requirement, session lifetime, account recovery policy, whether to use Postgres RLS in addition to API authorization, and when a hosted Supabase Free project is authorised.
+**Unresolved questions:** MFA requirement, session lifetime, account recovery policy, whether to use Postgres RLS in addition to API authorization, when a hosted Supabase Free project is authorised, and which hosted email provider is approved before real verification/reset delivery. Local Mailpit is approved by A-043; hosted email is deferred.
 
 ### A-018 — Video processing contract
 
@@ -323,7 +322,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Migration considerations:** auth user IDs and app-profile mappings must remain stable; password hashes, MFA enrolments and provider-specific tokens may not migrate cleanly and must be verified before any move; sessions and refresh tokens should be treated as non-portable, so users may need to sign in again; verification and reset tokens are not portable; export auth records and workspace mappings before migration; test migration with synthetic data; keep the API/BFF auth adapter provider-agnostic so self-hosted GoTrue, a later Supabase plan or another provider can be adopted without rewriting the application. No migration is approved or performed now.
 
-**Boundary:** the browser never receives the service-role key or auth admin secret. Hosted Supabase must not be used to store large video media; media remains in the private object-storage design. Any hosted project, paid upgrade, email provider or production use requires separate founder approval.
+**Boundary:** the browser never receives the service-role key or auth admin secret. Hosted Supabase must not be used to store large video media; media remains in the private object-storage design. Any hosted project, paid upgrade, hosted email provider or production use requires separate founder approval.
 
 **Record:** O-011 is decided by this record and is no longer open.
 
@@ -549,6 +548,25 @@ Failures must be recorded. Recovery actions must be recorded. A failed backup mu
 **Boundary:** this is an architectural and planning decision, not a legal opinion or proof of patent clearance. It does not purchase a licence, activate a paid service, authorize spending or implement a codec change. No exemption, price or worldwide clearance is claimed.
 
 **Record:** O-015 is decided by this record and is no longer open. The pre-launch qualified legal review remains an unresolved legal gate, not an open architectural decision.
+
+### A-043 — O-019 local email capture and hosted email deferral (founder-approved)
+
+**Decision:**
+
+1. Use **Mailpit** for local development email capture and testing.
+2. Do not send real emails during local development.
+3. Do not select or activate a hosted email provider yet.
+4. Defer hosted email delivery until real hosted account-verification or password-reset emails become necessary.
+5. Any hosted email provider selection or activation requires separate founder approval.
+6. No paid email services, subscriptions, accounts or spending are authorized.
+
+**Local versus hosted:** Mailpit is a local test sink only. It is not a production mail service, does not deliver mail to real inboxes and must not be treated as verification or password-reset delivery for real users. Hosted email remains disabled and unconfigured.
+
+**Boundary:** this is a documentation and planning decision only. It does not install Mailpit, configure SMTP, create credentials, send email, activate a hosted provider, create an account, authorize spending or implement authentication flows.
+
+**Preserved decisions:** A-028 Supabase Auth approval, the hosted Supabase Free plan remaining inactive, A-026 zero budget and the requirement for separate approval of any hosted service remain in force.
+
+**Record:** O-019 is decided by this record and is no longer open. Hosted email provider selection remains deferred, not approved.
 
 ## Not decided by an agent
 

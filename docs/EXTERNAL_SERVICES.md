@@ -119,6 +119,6 @@ The real-video pilot needs platform services, not only AI providers. None is pur
 | Auth alternative | FastAPI-Users | **Not selected; fallback only** | MIT; only if a future founder decision changes the provider |
 | Queue | Celery + RabbitMQ | **Recommended; not activated** | Durable jobs, retries, dead letters |
 | Reverse proxy | Caddy | **Recommended; not activated** | TLS and routing |
-| Email | SMTP provider | **Open decision** | Required for verification and password reset |
+| Email | Mailpit (local capture) | **Approved for local development only; hosted provider not selected** | A-043: no real emails; hosted email disabled and unconfigured; any hosted provider requires separate founder approval |
 
 The full contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Supabase Auth is approved by A-028; the hosted Free plan is not activated. SeaweedFS is approved for local/self-hosted development and R2 is a future option under A-029; neither is activated. Hosting remains subject to founder approval in [`DECISIONS.md`](DECISIONS.md).

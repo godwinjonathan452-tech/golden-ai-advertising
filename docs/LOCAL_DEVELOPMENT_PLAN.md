@@ -54,15 +54,15 @@ No GPU is required. No paid account is required.
 |---|---|---:|---|
 | `caddy` | Local TLS/reverse proxy and request IDs | `8443` | Local certificate or HTTP on `localhost` |
 | `api` | FastAPI application and auth BFF | internal | Never publicly exposed |
-| `auth` | Local Supabase Auth / GoTrue | internal | Approved provider A-028; hosted Free plan not activated; email captured locally |
+| `auth` | Local Supabase Auth / GoTrue | internal | Approved provider A-028; hosted Free plan not activated; email captured locally under A-043 |
 | `postgres` | Users, workspaces, projects, assets, EDLs, jobs, quotas, audit | `5432` optional | Local only; no production dump |
 | `rabbitmq` | Durable job queue | `5672` optional | Management UI optional |
 | `worker` | Celery CPU worker: ffprobe, proxy, ASR, proposal, render, inspect | none | Non-root; resource-limited |
 | `seaweedfs` | Private S3-compatible object storage | internal | Approved for local development by A-029; not deployed |
-| `mailpit` | Local email capture for verification/reset tests | `8025` optional | No real email sent |
+| `mailpit` | Local email capture for verification/reset tests | `8025` optional | A-043: local test sink only; no real email; hosted email disabled and unconfigured |
 | `minio-client` or AWS CLI | Test-only bucket inspection | none | Never used against production |
 
-The exact image versions must be pinned before any build. Do not use floating `latest` tags.
+The exact image versions must be pinned before any build. Do not use floating `latest` tags. A-043 approves Mailpit for local capture only; it does not approve a hosted email provider, SMTP credentials or real email delivery.
 
 ### 3.1 Proposed service boundaries
 

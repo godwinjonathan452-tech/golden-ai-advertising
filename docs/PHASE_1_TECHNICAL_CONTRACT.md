@@ -395,6 +395,17 @@ Sources: <https://supabase.com/pricing> and <https://supabase.com/docs/guides/pl
 - Test any migration with synthetic data before real customer data exists.
 - A paid Supabase upgrade or a move to self-hosted production requires separate founder approval.
 
+#### 5.1.3 Local email capture and hosted email deferral (A-043)
+
+- **Mailpit** is approved for local development email capture and testing.
+- No real emails are sent during local development.
+- No hosted email provider is selected or activated.
+- Hosted email delivery is deferred until real hosted account-verification or password-reset emails become necessary.
+- Any hosted email provider selection or activation requires separate founder approval.
+- No paid email services, subscriptions, accounts or spending are authorized.
+- Mailpit is a local test sink only. It is not production delivery and must not be treated as real verification or password-reset delivery.
+- Hosted email remains disabled and unconfigured.
+
 ### 5.2 Session design
 
 - Authenticate through the API/BFF, not by exposing auth service internals to the browser.
@@ -1318,7 +1329,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
-- Email delivery provider for verification and password reset.
+- Hosted email delivery is deferred by A-043; Mailpit is local-only, no hosted provider is selected or activated, and hosted selection requires separate founder approval.
 - SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup storage, frequency, encryption, RPO, RTO, restore testing and failure alerts are approved by A-035 through A-041; key rotation and recovery tooling remain open.
 - 10 GB per-account logical storage quota is approved by **A-031**.
 - Temporary/incomplete-upload quota accounting is approved by **A-032**.

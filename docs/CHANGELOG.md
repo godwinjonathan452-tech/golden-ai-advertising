@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — O-019 local email capture and hosted email deferral approved
+
+**Goal:** record the founder-approved local email testing approach without selecting, configuring or activating a hosted email provider.
+
+### Recorded
+
+- **A-043:** Mailpit is approved for local development email capture and testing.
+- No real emails are sent during local development.
+- No hosted email provider is selected or activated.
+- Hosted email delivery is deferred until real hosted account-verification or password-reset emails become necessary.
+- Any hosted email provider selection or activation requires separate founder approval.
+- No paid email services, subscriptions, accounts or spending are authorized.
+- Mailpit is a local test sink only and must not be treated as production delivery.
+- Hosted email remains disabled and unconfigured.
+- O-019 is resolved and removed from the open decisions.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No Mailpit instance, SMTP credentials, hosted email provider, account or external service was created.
+- No real email was sent and no money was spent.
+
 ## Unreleased — O-015 codec patent clearance posture approved
 
 **Goal:** record the founder-approved H.264/AAC patent-licensing posture without purchasing licences, claiming legal clearance or changing export code.
