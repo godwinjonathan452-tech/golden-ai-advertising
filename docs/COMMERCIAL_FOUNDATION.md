@@ -141,7 +141,8 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `max_output_duration_ms` | 60 seconds | Advertising output cap (A-030) |
 | `max_source_resolution` | 4K | Accepted source only; not an export requirement |
 | `max_concurrent_uploads` | 2 | Simultaneous upload sessions per user |
-| `storage_bytes` | **OPEN / O-026** | Per-account/workspace quota; 10 GB is a planning reference only |
+| `storage_bytes` | 10 GB | Per-account logical quota (A-031); all stored account files; not physical capacity |
+| `quota_accounting_temp_uploads` | **OPEN / O-028** | Whether temporary/incomplete uploads count toward quota |
 | `abandoned_upload_expiry_ms` | **OPEN / O-027** | Abandoned incomplete-upload expiry; 24 hours is a planning reference only |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |

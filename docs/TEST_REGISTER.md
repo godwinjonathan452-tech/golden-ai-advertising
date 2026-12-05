@@ -73,7 +73,7 @@ The audit-follow-up corrections changed documentation only. Verification results
 | External documentation URLs | **52/52 HTTP 200** |
 | Broken citation URLs before correction | 3 unique URLs (5 references) |
 | Broken citation URLs after correction | **0** |
-| Storage figures reconciled | 10 GB per workspace, 160 GB host disk, later 100–500 GB tier |
+| Storage figures reconciled | Historical pass: 10 GB per workspace, 160 GB host disk, later 100–500 GB tier; 10 GB later approved per account by A-031 |
 | Source-minute calculation added | Yes — 0.5 GB per source-minute equivalent |
 | Voice/TTS contract expanded | Yes — modes, genders, languages, consent, quality, fallback |
 | Deletion/privacy contract expanded | Yes — account, workspace, source, render, backups, receipt |
@@ -259,7 +259,7 @@ Run the commands above and record the final output in the release report. A test
 | Immutable originals and optimized editing/preview copies recorded | Pass |
 | Abandoned-upload cleanup recorded | Pass |
 | Per-account storage quotas recorded | Pass |
-| Numerical storage quota marked OPEN / O-026 | Pass |
+| Historical pass: O-026 was marked OPEN; later resolved by A-031 | Pass |
 | Abandoned-upload expiry marked OPEN / O-027 | Pass |
 | Existing application tests | 68/68 pass |
 | `site/` changes | None |
@@ -268,3 +268,25 @@ Run the commands above and record the final output in the release report. A test
 | Paid service, spending or deployment | None |
 
 **Honesty note:** this pass records approved limits and requirements. It does not implement uploads, storage, malware scanning, quota enforcement or cleanup.
+
+## O-026 10 GB per-account logical quota decision pass
+
+**Scope:** documentation only. No upload, storage, quota enforcement, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-026 recorded as A-031 | Pass |
+| 10 GB per-account logical quota recorded | Pass |
+| Quota coverage list recorded | Pass |
+| Logical-not-physical qualification recorded | Pass |
+| Configurable quota recorded | Pass |
+| No-double-counting rule recorded | Pass |
+| Temporary/incomplete-upload accounting marked OPEN / O-028 | Pass |
+| O-027 remains OPEN | Pass |
+| Immutable originals preserved | Pass |
+| No paid storage dependency or service activation | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved quota and unresolved accounting details. It does not implement quota enforcement, upload handling or storage.

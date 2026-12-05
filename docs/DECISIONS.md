@@ -23,7 +23,7 @@
 | A-017 | Phase 1 auth design: Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Provider approved by A-028; local development uses self-hosted GoTrue; first hosted plan is Free, not activated. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5; A-028. |
 | A-018 | Phase 1 processing contract: presigned staging upload, immutable source, staged ingest/analyse/render jobs, versioned EDL and approval before render. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §6–§8. |
 | A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
-| A-020 | Phase 1 technical limits: CPU only, no GPU/paid API; historical 1 GB upload and 10 GB workspace-quota figures are superseded planning references. The approved limits are A-030; the numerical total storage quota remains O-026. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026; A-030; O-026. |
+| A-020 | Phase 1 technical limits: CPU only, no GPU/paid API; historical 1 GB upload is superseded by A-030; the 10 GB per-account logical quota is now approved by A-031. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026; A-030; A-031. |
 | A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
 | A-022 | Phase 1 retention defaults: source 90 days, proxy 7 days, renders 30 days, transcript 90 days; configurable and subject to founder approval. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4. |
 | A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 existing checks. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
@@ -33,7 +33,8 @@
 | A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
 | A-028 | O-011 decided: Supabase Auth is the approved preferred authentication provider. Initially use the Supabase Free plan when a hosted project is separately authorised; document its limits and migration path. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container. | Founder instruction, this task; recorded below. |
 | A-029 | O-012 decided: SeaweedFS is approved for initial local/self-hosted development storage. Cloudflare R2 is approved as a possible future managed cloud-storage option, subject to separate founder authorization. The application must use an S3-compatible storage abstraction; original uploads remain immutable sources; storage stays private with controlled, time-limited access. | Founder instruction, this task; recorded below. |
-| A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota value and abandoned-upload expiry remain open (O-026/O-027). | Founder instruction, this task; recorded below. |
+| A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota was later approved as 10 GB per account by A-031; O-027 and O-028 remain open. | Founder instruction, this task; recorded below. |
+| A-031 | O-026 decided: initial logical storage quota of 10 GB per account, covering all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is a logical quota, not a physical-storage guarantee; it must be configurable and avoid double-counting. Temporary/incomplete-upload accounting is O-028; abandoned-upload expiry remains O-027. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -58,8 +59,8 @@
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
 | O-025 | Is a watermark required on the pilot/free tier? | Required before free-tier assets are shown. |
-| O-026 | What is the numerical total storage quota per account/workspace? | Required before enforcing per-account storage quotas. The 10 GB figure is an unapproved planning reference only. |
 | O-027 | What is the exact expiry period for abandoned incomplete uploads? | Required before cleanup automation and user-facing expiry messaging. The 24-hour figure is an unapproved planning reference only. |
+| O-028 | Does the 10 GB quota count temporary/incomplete uploads, and how is that accounted for? | Required before quota enforcement is complete. No policy is approved. |
 
 ### Open decision dependency classification
 
@@ -94,12 +95,12 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
 | O-025 | **E** | Watermark policy matters when a free/pilot tier is shown. If a free tier is part of the first public pilot, it becomes **D**. |
-| O-026 | **A** | Per-account quota enforcement needs the numerical storage value. Keep it configurable and use a non-production placeholder until approved. |
 | O-027 | **B** | Cleanup automation can use a configurable placeholder for local/private tests; the user-facing expiry period must be approved before real customer data. |
+| O-028 | **A** | Quota enforcement must know whether temporary/incomplete objects consume quota and how they are reconciled. No policy is approved; keep the behaviour configurable. |
 
-`C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the total per-account/workspace quota (now O-026), the 160 GB pilot disk and later 100–500 GB tier. The **10 GB** figure is an unapproved planning reference only. Purchase of any storage remains a separate founder spending decision.
+`C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-016 and O-018 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030** and **A-025**.
+O-009, O-010, O-011, O-012, O-016, O-018 and O-026 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025** and **A-031**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -121,11 +122,11 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Cost implications (historical):** planning range **$15–$40/month** for a future VPS, plus domain/backups. Oracle could be **$0** within its free allowance. These are estimates, not quotes and not spending authorization. The **$50/month cap is not approved**. See A-026.
 
-**Capacity note (historical planning):** the **160 GB** figure is a future total host disk, not the per-workspace entitlement. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. A **10 GB** workspace quota was a planning reference, not an approved value; the numerical quota is **O-026**. At **0.5 GB per source-minute equivalent**, the pilot disk supports about **180–240 source-minute equivalents across all workspaces** after headroom; one 10 GB planning workspace supports about 20. The **100–500 GB** figure is a later shared tier and does not fit on this disk. See `INFRASTRUCTURE_AND_COST.md` §3.1 and `PHASE_1_TECHNICAL_CONTRACT.md` §4.7.
+**Capacity note (historical planning):** the **160 GB** figure is a future total host disk, not the per-account entitlement. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. The **10 GB per-account logical quota is approved by A-031**. At **0.5 GB per source-minute equivalent**, the pilot disk supports about **180–240 source-minute equivalents across all accounts** after headroom; one 10 GB account supports about 20. The **100–500 GB** figure is a later shared tier and does not fit on this disk. See `INFRASTRUCTURE_AND_COST.md` §3.1 and `PHASE_1_TECHNICAL_CONTRACT.md` §4.7.
 
 **Security implications:** requires firewall, SSH keys only, TLS, no public database/queue/storage, least-privilege containers, patched host and encrypted offsite backups. A single VPS concentrates risk.
 
-**Historical unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, approval of the 10 GB / 160 GB / later 100–500 GB capacity model, and whether the backend lives in this repository or a separate private one. The hosting/Oracle portion is now decided in A-024/A-025; the capacity model remains open.
+**Historical unresolved questions:** provider, region, data residency, backup destination, restore test, whether Oracle is staging-only, approval of the 10 GB / 160 GB / later 100–500 GB capacity model, and whether the backend lives in this repository or a separate private one. The hosting/Oracle portion is now decided in A-024/A-025; the 10 GB quota is approved by A-031; the 160 GB and 100–500 GB figures remain planning.
 
 ### A-016 — Object storage
 
@@ -143,7 +144,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Cost implications:** included in a future VPS planning estimate; R2 costs are usage-based after the 10 GB free allowance. Storage growth is estimated at **0.2–0.6 GB per source minute plus variants**; use 0.5 GB as a planning unit. No paid storage is approved.
 
-**Capacity reconciliation (historical planning):** the **10 GB** workspace figure is not an approved quota; the numerical quota is **O-026**. The **160 GB** future pilot disk and **100–500 GB** later shared tier are also planning figures. Using 0.5 GB per source-minute equivalent: one 10 GB planning workspace supports about **20 source-minute equivalents**; the 160 GB disk supports about **180–240 source-minute equivalents across all workspaces** after 40 GB overhead and 20% headroom; the later 100–500 GB tier supports about **200–1,000** before backups. These are planning bounds, not guarantees.
+**Capacity reconciliation (historical planning):** the **10 GB per-account logical quota is approved by A-031**. The **160 GB** future pilot disk and **100–500 GB** later shared tier remain planning figures. Using 0.5 GB per source-minute equivalent: one 10 GB account supports about **20 source-minute equivalents**; the 160 GB disk supports about **180–240 source-minute equivalents across all accounts** after 40 GB overhead and 20% headroom; the later 100–500 GB tier supports about **200–1,000** before backups. These are planning bounds, not guarantees.
 
 **Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
 
@@ -207,9 +208,9 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 ### A-020 — Cost, limits and quotas
 
-**Status:** the budget portion is superseded by **A-026**. The technical limits are superseded by **A-030** for uploads, source duration, output duration, source resolution and simultaneous upload sessions. The **10 GB** workspace storage figure is an unapproved planning reference; the numerical total quota is **O-026**. No paid service and no **$50/month** cap is approved.
+**Status:** the budget portion is superseded by **A-026**. The technical limits are superseded by **A-030** for uploads, source duration, output duration, source resolution and simultaneous upload sessions. The **10 GB per-account logical quota is approved by A-031**. No paid service and no **$50/month** cap is approved.
 
-**Historical recommended approach:** CPU-only Phase 1; 1 GB upload, 10-minute source, 60-second output, 10 GB workspace storage, 2 concurrent jobs, 10 renders/day, 3 retries, 30-minute render timeout and no GPU/paid API. The **$0 zero-budget policy** in A-026 applies.
+**Historical recommended approach:** CPU-only Phase 1; 1 GB upload, 10-minute source, 60-second output, 10 GB per-account storage (now approved by A-031), 2 concurrent jobs, 10 renders/day, 3 retries, 30-minute render timeout and no GPU/paid API. The **$0 zero-budget policy** in A-026 applies.
 
 **Alternatives considered:** unlimited free usage; GPU from day one; paid ASR/TTS; autoscaling workers; per-minute billing. Unlimited usage risks runaway cost; GPU and paid APIs are not approved; autoscaling is unnecessary for a pilot.
 
@@ -217,13 +218,13 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Historical disadvantages:** the old 1 GB/10-minute proposal excluded some footage; manual quota support may be needed; the pilot may hit CPU limits under load. The approved limits are now in A-030.
 
-**Capacity note (historical planning):** 10 GB was a proposed per-workspace quota; it is not approved. The numerical total quota is O-026. 160 GB is a future host-disk planning figure; 100–500 GB is a later shared tier. At 0.5 GB per source-minute equivalent, one 10 GB workspace would hold about 20 source-minute equivalents and the 160 GB pilot about 180–240 across all workspaces. These are planning bounds, not promises.
+**Capacity note:** the **10 GB per-account logical quota is approved by A-031**. The 160 GB figure is a future host-disk planning figure; 100–500 GB is a later shared tier. At 0.5 GB per source-minute equivalent, one 10 GB account would hold about 20 source-minute equivalents and the 160 GB pilot about 180–240 across all accounts. These are planning bounds, not promises.
 
 **Cost implications:** no paid service, hosting, API, GPU or subscription is approved. Historical VPS/storage estimates are not spending authorization, and the **$50/month cap is not approved**. GPU and paid egress paths are disabled.
 
 **Security implications:** server-side quota enforcement, upload caps before decode, rate limits, queue limits, no GPU secrets, no auto-billing; a compromised account can still consume CPU/storage within quota.
 
-**Unresolved questions:** the numerical total storage quota is **O-026**; the 10 GB / 160 GB / later 100–500 GB capacity model is planning only. Also open: whether to offer a paid higher tier later and exact quota reset windows. Cost alerts are not active because no paid service is approved.
+**Unresolved questions:** whether temporary/incomplete uploads count toward the 10 GB quota and how they are reconciled (**O-028**); abandoned incomplete-upload expiry (**O-027**); whether to offer a paid higher tier later; and exact quota reset windows. Cost alerts are not active because no paid service is approved.
 
 ### A-021 — Export formats
 
@@ -350,11 +351,23 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Storage requirements:** resumable uploads so interrupted mobile uploads can continue; visible upload progress indicators; automatic file-type and file-size validation; malware and file-integrity checks; preservation of original uploaded videos as immutable source assets; separate optimized copies for editing and preview; cleanup of abandoned incomplete uploads; and per-account storage quotas to prevent abuse.
 
-**Open / pending founder decision:** the numerical total storage quota per account/workspace is **O-026** and is not approved. The exact expiry period for abandoned incomplete uploads is **O-027** and is not approved. The existing **10 GB** quota and **24-hour** staging-expiry figures are planning references only. Both values must remain configurable in the architecture.
+**Open / pending founder decision:** the numerical total storage quota was approved as **10 GB per account by A-031**. The exact expiry period for abandoned incomplete uploads remains **O-027** and is not approved; 24 hours is a planning reference only. Whether temporary/incomplete uploads count toward the quota is **O-028** and is not approved. Both O-027 and O-028 remain configurable in the architecture.
 
 **Boundary:** this decision records limits and requirements only. It does not implement uploads, storage, validation, malware scanning, quota enforcement, cleanup jobs or backend functionality. It does not activate storage or approve spending.
 
 **Record:** O-016 is decided by this record and is no longer open.
+
+### A-031 — O-026 10 GB per-account logical storage quota (founder-approved)
+
+**Decision:** the initial logical storage quota is **10 GB per account**. The quota covers **all stored files belonging to the account/workspace**, including original uploaded product photographs, original uploaded demonstration videos, optimized editing copies, preview copies and proxies, generated advertisements and exported outputs, and other stored project assets.
+
+**Nature of the quota:** it is a **logical per-account quota**, not a claim that 10 GB of physical storage is available. It must be **configurable and changeable without rebuilding the application**. Account quota accounting must avoid double-counting the same object.
+
+**Temporary/incomplete uploads:** whether temporary or incomplete uploads count toward the 10 GB quota, and how they are accounted for, is **O-028** and is **not approved**. No policy is invented by this record.
+
+**Preserved controls:** original source assets remain immutable. No paid storage dependency is introduced. SeaweedFS, Cloudflare R2 and other storage services remain unactivated. This approval is not authorization to accept real customer data. **O-027**, the exact abandoned incomplete-upload expiry, remains open; 24 hours remains an unapproved planning reference.
+
+**Record:** O-026 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

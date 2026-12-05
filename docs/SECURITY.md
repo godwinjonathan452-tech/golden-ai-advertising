@@ -306,7 +306,7 @@ Recommended defaults: source 90 days, staging 24 hours after ingest, proxy 7 day
 
 Enforce server-side:
 
-- Per-account/workspace storage quota; the numerical total value is **OPEN / O-026** and remains configurable. The 10 GB figure is an unapproved planning reference only.
+- **10 GB per-account logical storage quota** approved by A-031; configurable; covers all stored account files and must not double-count the same object. Whether temporary/incomplete uploads count is **OPEN / O-028**.
 - 2 concurrent jobs per workspace.
 - 2 global worker slots.
 - 10 renders/day.
@@ -315,7 +315,7 @@ Enforce server-side:
 
 At 80% of the approved storage quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs. Cleanup must remove abandoned incomplete uploads using the configurable expiry (O-027).
 
-The **10 GB** figure is an unapproved per-account/workspace planning reference; the numerical quota is **O-026**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
+The **10 GB per-account logical quota is approved by A-031**; it is not a physical-storage guarantee. Temporary/incomplete-upload accounting is **O-028**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
 
 ## 24. Phase 1 release gate
 

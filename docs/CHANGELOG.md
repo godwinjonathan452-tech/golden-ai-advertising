@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — O-026 10 GB per-account logical quota approved
+
+**Goal:** record the founder-approved logical storage quota without activating or implementing storage.
+
+### Recorded
+
+- **A-031 / O-026:** initial **10 GB per-account logical storage quota**.
+- The quota covers all stored files belonging to the account/workspace: original product photographs, original demonstration videos, optimized editing copies, preview copies and proxies, generated advertisements and exported outputs, and other stored project assets.
+- It is a logical quota, not a claim that 10 GB of physical storage is available.
+- The quota must be configurable and changeable without rebuilding the application.
+- Account quota accounting must avoid double-counting the same object.
+- Whether temporary/incomplete uploads count toward quota is **O-028**, which remains open. No policy was invented.
+- **O-027**, the exact abandoned incomplete-upload expiry, remains open; 24 hours remains an unapproved planning reference.
+- Original source assets remain immutable; no paid storage dependency was introduced.
+- SeaweedFS, Cloudflare R2 and other storage services remain unactivated.
+- This approval is not authorization to accept real customer data.
+
+### Reconciled
+
+- Removed O-026 from the open decision table and A–E classification.
+- Added O-028 for temporary/incomplete-upload quota accounting.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
 ## Unreleased — O-016 Phase 1 upload limits and storage requirements approved
 
 **Goal:** record the founder-approved Phase 1 limits and storage requirements without implementing or activating anything.
@@ -9,7 +38,7 @@
 - **A-030 / O-016:** maximum product photograph 20 MB per file; maximum short demonstration video 500 MB per file; maximum original demonstration-video duration 10 minutes; maximum generated advertisement duration 60 seconds; maximum accepted source resolution 4K; maximum simultaneous upload sessions 2 per user.
 - The 4K limit is an acceptance limit for source uploads, not a requirement to process or export every video at 4K.
 - Storage requirements: resumable uploads, visible progress, automatic file-type and file-size validation, malware and file-integrity checks, immutable original sources, separate optimized editing/preview copies, abandoned-upload cleanup and per-account storage quotas.
-- **O-026** remains open: the numerical total storage quota per account/workspace is not approved. The 10 GB figure is a planning reference only.
+- **O-026** was open at that point; it was later resolved by A-031 as a 10 GB per-account logical quota.
 - **O-027** remains open: the exact abandoned incomplete-upload expiry is not approved. The 24-hour figure is a planning reference only.
 - Both values must remain configurable.
 - No upload, storage, validation, malware scanner, quota enforcement, cleanup job or backend implementation was created.
