@@ -272,7 +272,7 @@ The first implementation milestone is the self-hosted CPU pilot, not a public co
 
 ## 11. Security boundary
 
-The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned incomplete uploads expire after 7 days (168 hours) from the last successful upload activity under A-033.
+The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned incomplete uploads expire after 7 days (168 hours) from the last successful upload activity under A-033. Completed-asset retention and deletion are approved by A-034: 90 days for original photos, original videos, transcripts, captions, EDL versions and job metadata; 7 days for optimized editing copies, previews and proxies; 30 days for generated advertisements, exported videos and thumbnails. Retention starts after the last qualifying project activity; account deletion has a 30-day grace period; backups are retained 30 days; deletion receipts and audit logs are retained 2 years.
 
 See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, signed URLs, tenant isolation, consent, retention, deletion, FFmpeg sandboxing, provider key isolation and synthetic-media disclosure.
 
@@ -284,7 +284,7 @@ Backend repository boundary is decided in **A-027**: the public frontend remains
 
 Authentication provider is decided in **A-028**: Supabase Auth. Local development uses self-hosted GoTrue; the first hosted plan is Supabase Free, not activated.
 
-Object storage is decided in **A-029**: SeaweedFS for initial local/self-hosted development; Cloudflare R2 as a future managed option subject to separate authorisation; S3-compatible adapter; private immutable sources. Backup, retention, deletion, encryption and recovery remain open.
+Object storage is decided in **A-029**: SeaweedFS for initial local/self-hosted development; Cloudflare R2 as a future managed option subject to separate authorisation; S3-compatible adapter; private immutable sources. Retention and deletion are approved by **A-034**. Backup destination and restore testing remain **O-020**; encryption and recovery remain open.
 
 - Hosting provider and data region.
 - GPU provider and monthly cap.

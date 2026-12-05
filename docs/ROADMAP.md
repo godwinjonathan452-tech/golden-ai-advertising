@@ -86,7 +86,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 - Signed downloads, retention and audit record.
 - Existing 68 checks still pass.
 
-**Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity (A-033). The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
+**Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity (A-033); completed-asset retention and deletion are **approved by A-034** (90/7/30-day periods by asset category, 30-day account-deletion grace, 30-day backups, 2-year deletion records). The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 
@@ -94,7 +94,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 
-**Founder decisions still required:** storage/backup, retention, limits, French beta, TTS/voice inventory, account-deletion windows and H.264/AAC posture. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
+**Founder decisions still required:** backup destination/restore testing (O-020), limits, French beta, TTS/voice inventory and H.264/AAC posture. Retention and deletion are approved by A-034. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
 ### Phase 2 — photo advertising, product photography and hybrid creation
 

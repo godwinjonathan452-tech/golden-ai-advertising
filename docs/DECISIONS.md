@@ -25,7 +25,7 @@
 | A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
 | A-020 | Phase 1 technical limits: CPU only, no GPU/paid API; historical 1 GB upload is superseded by A-030; the 10 GB per-account logical quota is now approved by A-031. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026; A-030; A-031. |
 | A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
-| A-022 | Phase 1 retention defaults: source 90 days, proxy 7 days, renders 30 days, transcript 90 days; configurable and subject to founder approval. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4. |
+| A-022 | Historical retention recommendation, superseded by A-034. Proposed source 90 days, proxy 7 days, renders 30 days and transcript 90 days; the failed/temporary 24-hour item remains an unapproved operational recommendation. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4; A-034. |
 | A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 existing checks. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
 | A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
@@ -36,7 +36,8 @@
 | A-030 | O-016 decided: Phase 1 upload limits are 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes maximum source duration, 60 seconds maximum generated advertisement, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user. Resumable uploads, progress indicators, automatic type/size validation, malware and integrity checks, immutable originals, optimized editing/preview copies, abandoned-upload cleanup and per-account quotas are required. The total quota was later approved as 10 GB per account by A-031; O-028 was resolved by A-032; O-027 was resolved by A-033. | Founder instruction, this task; recorded below. |
 | A-031 | O-026 decided: initial logical storage quota of 10 GB per account, covering all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is a logical quota, not a physical-storage guarantee; it must be configurable and avoid double-counting. Temporary/incomplete-upload accounting was later approved by A-032; abandoned-upload expiry was later approved by A-033. | Founder instruction, this task; recorded below. |
 | A-032 | O-028 decided: temporary/incomplete uploaded data counts against the 10 GB logical quota; quota is reserved as an upload progresses; successful completion converts reserved usage to permanent storage usage; cancellation or expiry releases the reservation; the same stored object is never double-counted; users see storage usage and remaining quota. Concurrent reservations must not allow the account to exceed quota. Exact abandoned-upload expiry was later approved by A-033. | Founder instruction, this task; recorded below. |
-| A-033 | O-027 decided: abandoned incomplete uploads expire after 7 days (168 hours) of inactivity, measured from the last successful upload activity. At the threshold the upload becomes eligible for cleanup; cleanup removes the abandoned incomplete-upload data and releases its reserved quota. Release must be idempotent. Resumable uploads remain available before expiry. Works with A-031 and A-032. No completed-upload retention policy is changed. | Founder instruction, this task; recorded below. |
+| A-033 | O-027 decided: abandoned incomplete uploads expire after 7 days (168 hours) of inactivity, measured from the last successful upload activity. At the threshold the upload becomes eligible for cleanup; cleanup removes the abandoned incomplete-upload data and releases its reserved quota. Release must be idempotent. Resumable uploads remain available before expiry. Works with A-031 and A-032. A-033 did not change completed-upload retention; A-034 later approved it. | Founder instruction, this task; recorded below. |
+| A-034 | O-021 decided: approved retention periods for original photographs, original videos, optimized editing copies, previews, proxies, generated advertisements, exported videos, thumbnails, transcripts, captions/subtitles, EDL versions and job metadata; automatic deletion after expiry; last-activity definition; archiving, early deletion, 30-day account deletion grace, 30-day backups, legal holds, consent withdrawal, 2-year deletion receipts/audit logs, equal free/premium treatment and pre-deletion warnings. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -56,7 +57,6 @@
 | O-017 | What monthly GPU cap is approved for Phase 4 experiments? | Required before any GPU job can run. |
 | O-019 | Which email provider is approved for verification and password reset? | Required before account activation. |
 | O-020 | Where will encrypted backups live, and when will a restore test be performed? | Required before accepting public customer media. |
-| O-021 | Are the proposed retention defaults approved: source 90 days, proxy 7 days, renders 30 days, transcript 90 days? | Required before any deletion policy is published. |
 | O-022 | Is French beta approved, and who reviews quality? | Required before advertising French support. |
 | O-023 | Is a Hausa/Yoruba research pilot approved, with what consent and review process? | Required before any low-resource-language claim. |
 | O-024 | What domain and CDN arrangement is approved? | Required before public launch. |
@@ -90,7 +90,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-017 | **E** | The GPU cap applies to Phase 4 experiments. Phase 1 has no GPU. |
 | O-019 | **B** | Email is needed for account-activation testing; local mail capture can substitute for a provider until private hosted testing. |
 | O-020 | **C** | Backup destination and restore testing are required before accepting real customer media. |
-| O-021 | **C** | Retention and deletion policy must be approved before real customer data and a privacy notice. |
 | O-022 | **E** | French beta can wait until English acceptance and a named reviewer exist. |
 | O-023 | **E** | Hausa/Yoruba research is later-phase and needs a separate consent/data process. |
 | O-024 | **D** | Domain and CDN are public-launch decisions. |
@@ -98,7 +97,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s storage-sizing item. The **10 GB per-account logical quota is approved by A-031**. The 160 GB pilot disk and later 100–500 GB tier remain planning figures; purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011, O-012, O-016, O-018, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032** and **A-033**.
+O-009, O-010, O-011, O-012, O-016, O-018, O-021, O-026, O-027 and O-028 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029**, **A-030**, **A-025**, **A-031**, **A-032**, **A-033** and **A-034**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -146,7 +145,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
 
-**Unresolved questions:** backup destination and restore test, Object Lock/versioning support, retention defaults, whether source originals are backed up offsite, encryption-key ownership and recovery targets. SeaweedFS/R2 provider selection is decided by A-029; R2 activation remains separately authorised.
+**Unresolved questions:** backup destination and restore test, Object Lock/versioning support, whether source originals are backed up offsite, encryption-key ownership and recovery targets. Retention and deletion are approved by A-034; SeaweedFS/R2 provider selection is decided by A-029; R2 activation remains separately authorised.
 
 ### A-017 — User accounts and sessions
 
@@ -246,9 +245,11 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Unresolved questions:** H.264/AAC licensing, whether 4:5 is added as a fourth output, whether 60 fps is needed, and the exact crop/contain default.
 
-### A-022 — Retention and deletion
+### A-022 — Retention and deletion (superseded by A-034)
 
-**Recommended approach:** source 90 days after last project activity, staging 7 days after last successful upload activity for abandoned incomplete uploads (A-033), proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. A user may request account deletion with re-authentication and typed confirmation; the workspace owner may delete the workspace; source, render, transcript, caption, thumbnail and export objects are removed together; old signed URLs fail at expiry and are revoked where supported. Backups may retain deleted data for a bounded 30-day window; a restore must re-apply the deletion before serving traffic. Completion is confirmed by a deletion receipt and `GET /v1/me/deletion`. All values configurable and subject to founder approval. Completed-upload retention is not changed by A-033.
+**Status:** historical recommendation, superseded by **A-034** for the approved retention and deletion policy. The **failed/temporary 24-hour** item remains an unapproved operational recommendation and is not part of A-034.
+
+**Historical recommended approach:** source 90 days after last project activity, staging 7 days after last successful upload activity for abandoned incomplete uploads (A-033), proxy 7 days, transcript/captions 90 days, renders 30 days, failed temp 24 hours; account deletion 30-day soft delete then hard delete. A user may request account deletion with re-authentication and typed confirmation; the workspace owner may delete the workspace; source, render, transcript, caption, thumbnail and export objects are removed together; old signed URLs fail at expiry and are revoked where supported. Backups may retain deleted data for a bounded 30-day window; a restore must re-apply the deletion before serving traffic. Completion is confirmed by a deletion receipt and `GET /v1/me/deletion`. These values were proposals. A-034 now approves the retention and deletion policy; the failed/temporary 24-hour item remains unapproved. A-033 did not change completed-upload retention.
 
 **Alternatives considered:** keep everything forever; delete source immediately after render; 30-day source retention; user-controlled indefinite retention; immediate hard delete without a grace period. Forever increases cost/risk; immediate deletion removes the audit trail; 30 days may be too short for disputes; indefinite retention conflicts with deletion expectations; immediate hard delete removes the cancellation path and can make mistaken deletion irreversible.
 
@@ -328,7 +329,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 **Boundary:** SeaweedFS is not activated or deployed. No Cloudflare account or R2 bucket may be created. No hosting or storage may be purchased. No paid storage service is approved. This decision does not begin backend implementation.
 
-**Outstanding requirements:** backup destination, restore test and recovery targets (O-020); retention defaults and deletion policy (O-021/A-022); encryption-key ownership and rotation; Object Lock/versioning support; R2 commercial terms and any future activation; and the exact storage adapter interface. These remain outstanding decisions where not yet approved.
+**Outstanding requirements:** backup destination, restore test and recovery targets (O-020); encryption-key ownership and rotation; Object Lock/versioning support; R2 commercial terms and any future activation; and the exact storage adapter interface. Retention and deletion policy is approved by A-034; backup destination and restore testing remain O-020.
 
 **Record:** O-012 is decided by this record and is no longer open.
 
@@ -405,7 +406,54 @@ The 4K limit applies to accepted source uploads. It does **not** require every v
 
 **Superseded planning:** the earlier **24-hour** abandoned-upload figure is superseded and must not be used as an active policy.
 
-**Record:** O-027 is decided by this record and is no longer open.
+**Record:** O-027 is decided by this record and is no longer open. A-034 later approved completed-asset retention and deletion; it does not change the A-033 abandoned-upload rule.
+
+### A-034 — O-021 retention and deletion policy (founder-approved)
+
+**Decision:** the following retention periods are approved. All periods begin after the **last qualifying project activity**.
+
+| Asset category | Approved retention |
+|---|---:|
+| Original product photographs | **90 days** |
+| Original demonstration videos | **90 days** |
+| Optimized editing copies | **7 days** |
+| Preview files | **7 days** |
+| Video proxies | **7 days** |
+| Generated advertisements | **30 days** |
+| Exported videos | **30 days** |
+| Thumbnails | **30 days** |
+| Transcripts | **90 days** |
+| Captions and subtitles | **90 days** |
+| EDL versions | **90 days** |
+| Job metadata | **90 days** |
+
+Eligible assets are automatically deleted after their retention periods.
+
+**Last qualifying project activity:** the following actions reset the applicable project's retention countdown: uploading or replacing project content; editing or modifying an advertisement; generating a new advertisement; updating captions, voiceovers or subtitles; and saving project changes. **Simply logging into an account does not reset the countdown.**
+
+**Project archiving:** Archiving does not extend retention periods. Archived files retain their existing expiry deadlines. Users receive warnings before permanent deletion and may restore an archived project while its required files remain within their retention periods. No unlimited retention is created by archiving.
+
+**Early deletion:** users may request deletion before normal expiry. Deletion includes original files, associated derived copies, preview files, thumbnails and temporary copies. Valid legal holds are exceptions. Users receive confirmation when deletion is completed.
+
+**Account deletion:** the approved grace period is **30 days**. The state machine remains `active → pending_deletion → deleting → deleted`. The user can cancel and recover the account during the grace period. After 30 days, permanent deletion begins and includes associated projects, original media and derived assets, subject to applicable legal requirements. The user receives confirmation when deletion is completed. This workflow is not implemented.
+
+**Backups:** approved backup retention is **30 days**. Backups must be securely protected. Deleted user data may remain in existing backups until those backups expire. Following backup restoration, previously recorded deletion requests must be reapplied before the system serves users.
+
+**Legal holds and disputes:** a valid legal hold temporarily pauses deletion. Only data covered by the hold is preserved; access remains restricted. Deletion resumes after formal release. Every hold and release is recorded in an audit log.
+
+**Consent withdrawal:** when a user withdraws consent for a particular data use, the affected processing stops; data with no valid reason to retain is deleted; only data that must legally be retained is preserved; and the withdrawal and resulting actions are recorded.
+
+**Deletion receipts and audit logs:** approved retention is **2 years** for deletion receipts and deletion/legal-hold audit logs. Records include request date, affected data categories, deletion status and completion date. Deleted media is never retained merely as proof of deletion. Access to deletion records is restricted.
+
+**Equal treatment:** free and premium accounts receive identical retention and deletion protections. There are no plan-based retention differences, no reduced deletion rights for free users and no weaker privacy protections for free users.
+
+**Warnings:** users must receive warnings before permanent deletion, with affected asset categories and applicable deadlines made understandable. This decision does not specify a warning schedule or notification channel.
+
+**Preserved decisions:** A-030 upload limits, A-031 10 GB logical quota, A-032 reservation/accounting, A-033 abandoned incomplete-upload expiry and immutable-original requirements remain in force.
+
+**Boundary:** this is a documentation and architecture decision only. It does not implement deletion jobs, archival, account-deletion workflows, warnings, backups, storage changes or backend functionality. It does not activate services or authorize real customer data.
+
+**Record:** O-021 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

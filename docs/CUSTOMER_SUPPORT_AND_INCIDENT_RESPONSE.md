@@ -139,7 +139,7 @@ Response:
 
 - Give the stable error code and a safe next action: retry, re-export the file, reduce size, or contact support.
 - Do not ask the customer to disable security software or share credentials.
-- Delete rejected staging objects after the retention window.
+- Delete rejected staging objects after the approved cleanup window; abandoned incomplete uploads use the A-033 7-day rule.
 
 ### Failed download
 
@@ -220,7 +220,7 @@ Never ask for the customer's password. Never accept a password sent by email.
 
 ### Constraints
 
-- Backups may lag by the approved backup window, currently proposed as 30 days.
+- Backups may lag by the approved **30-day** backup window (A-034).
 - A restore must not resurrect data that was intentionally deleted after the backup.
 - No undelete promise should appear in the UI until the restore path is tested.
 
@@ -267,10 +267,9 @@ Do not say "resolved" until a customer-visible upload, render and download have 
 - Restore owner.
 - Proposed recovery point objective (RPO).
 - Proposed recovery time objective (RTO).
-- Backup deletion window.
 - Restore test frequency.
 
-These remain founder decisions in O-020 and O-021. No target is approved.
+Backup retention is approved at **30 days** by A-034. Backup destination, encryption/key ownership, RPO, RTO and restore testing remain founder decisions in **O-020**; O-021 is resolved by A-034.
 
 ---
 
@@ -351,7 +350,7 @@ An incident is not closed because the service restarted. It is closed when:
 
 ### Retention
 
-Incident records, security logs and deletion receipts need an approved retention period. The exact period is an open decision. Do not delete investigation evidence while a legal hold or dispute is active.
+Deletion receipts and deletion/legal-hold audit logs are retained for **2 years** under A-034, with restricted access. The retention period for incident records and security logs remains open. Do not delete investigation evidence while a legal hold or dispute is active.
 
 ---
 

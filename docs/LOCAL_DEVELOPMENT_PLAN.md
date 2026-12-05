@@ -150,8 +150,10 @@ The existing suite must remain **68/68**.
 | Security | Cross-workspace access, expired session, CSRF, signed-URL expiry, malformed upload |
 | Media | `ffprobe` metadata, proxy duration, caption timing, render dimensions, loudness, true peak |
 | Reliability | Retry policy, idempotency, dead-letter, worker crash recovery |
-| Deletion | Account, workspace, source, render, derived objects and deletion receipt |
-| Recovery | Backup, restore, re-apply deletion, checksum verification |
+| Retention | A-034 periods by asset category; last qualifying activity; login does not reset; archive does not extend; warnings |
+| Deletion | Early deletion of originals, derived copies, previews, thumbnails and temporary copies; legal hold; consent withdrawal; 30-day account grace and cancellation; 2-year deletion receipt/audit record |
+| Recovery | 30-day backup, restore, re-apply deletion, checksum verification |
+| Equality | Free and premium accounts receive identical retention and deletion protections |
 
 ### 5.3 Contract acceptance
 

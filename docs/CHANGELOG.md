@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased — O-021 retention and deletion policy approved
+
+**Goal:** record the founder-approved retention and deletion policy without implementing deletion jobs, archival, account-deletion workflows, warnings, backups or storage changes.
+
+### Recorded
+
+- **A-034 / O-021:** approved retention by asset category.
+- Original product photographs: **90 days**.
+- Original demonstration videos: **90 days**.
+- Optimized editing copies: **7 days**.
+- Preview files: **7 days**.
+- Video proxies: **7 days**.
+- Generated advertisements: **30 days**.
+- Exported videos: **30 days**.
+- Thumbnails: **30 days**.
+- Transcripts: **90 days**.
+- Captions and subtitles: **90 days**.
+- EDL versions: **90 days**.
+- Job metadata: **90 days**.
+- All periods begin after the last qualifying project activity.
+- Uploading/replacing content, editing/modifying an advertisement, generating a new advertisement, updating captions/voiceovers/subtitles and saving project changes reset the countdown. Login does not.
+- Eligible assets are automatically deleted after their retention periods.
+- Archiving does not extend retention; archived files keep their deadlines; restore is limited to files still within retention.
+- Early deletion includes originals, derived copies, previews, thumbnails and temporary copies, subject to valid legal holds; users receive confirmation.
+- Account deletion has a **30-day grace period**, supports cancellation/recovery, and then permanently deletes associated projects, original media and derived assets subject to legal requirements.
+- Backup retention is **30 days**; backups are secured; deleted data may remain until expiry; restore must reapply recorded deletions before serving users.
+- Valid legal holds pause deletion only for covered data, restrict access, resume after formal release and are audit-logged.
+- Consent withdrawal stops affected processing, deletes data without a valid reason to retain, preserves only legally required data and records the actions.
+- Deletion receipts and audit logs are retained **2 years**; records include request date, affected categories, status and completion date; deleted media is not retained as proof; access is restricted.
+- Free and premium accounts receive identical retention and deletion protections.
+- Users receive warnings before permanent deletion; no warning schedule or channel is specified by A-034.
+- A-030 upload limits, A-031 10 GB quota, A-032 reservation accounting, A-033 abandoned incomplete-upload expiry and immutable-original requirements remain in force.
+- A-022 is marked as a historical recommendation superseded by A-034; the failed/temporary 24-hour figure remains unapproved.
+- O-021 is resolved and removed from the open decisions.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+- No backend deletion or storage functionality implemented.
+
 ## Unreleased — O-027 7-day abandoned incomplete-upload expiry approved
 
 **Goal:** record the founder-approved abandoned incomplete-upload expiry without implementing cleanup or upload handling.

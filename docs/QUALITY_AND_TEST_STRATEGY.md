@@ -141,6 +141,15 @@ Presenter quality is not only visual. It includes identity consistency, lip sync
 - Unauthorised access to another workspace's asset.
 - Expired signed URL.
 - Deleted asset cannot be downloaded.
+- A-034 retention periods, last qualifying activity and the rule that login does not reset the countdown.
+- Archiving does not extend retention; expired archived files cannot be restored.
+- Early deletion removes originals, derived copies, previews, thumbnails and temporary copies.
+- Legal hold pauses only covered data; release resumes deletion; hold/release are audit-logged.
+- Consent withdrawal stops processing and records the resulting deletion actions.
+- Account deletion enters a 30-day grace period, supports cancellation and then permanently deletes.
+- Backup restoration reapplies recorded deletions before serving users.
+- Deletion receipts and audit logs are retained 2 years without retaining deleted media as proof.
+- Free and premium accounts receive identical retention and deletion protections.
 - Provider key never returned to the browser.
 - Rate limit and cost cap.
 - Logs do not contain secrets or full personal data.

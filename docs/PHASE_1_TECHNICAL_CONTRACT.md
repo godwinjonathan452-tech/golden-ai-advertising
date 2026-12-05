@@ -31,7 +31,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 | Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
 | Budget and quotas | CPU only; approved upload, duration, resolution and concurrent-upload limits; 10 GB per-account logical quota (A-031); temporary/incomplete reservation policy approved (A-032); no GPU or paid API in Phase 1 | A-020/A-030/A-031/A-032 |
 | Exports | 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 | A-021 |
-| Retention | Source 90 days, proxy 7 days, renders 30 days, transcript 90 days as configurable defaults | A-022 |
+| Retention | A-034 periods: 90 days for originals, transcripts, captions, EDL versions and job metadata; 7 days for optimized copies, previews and proxies; 30 days for generated ads, exports and thumbnails; account deletion 30 days; backups 30 days; deletion records 2 years | A-034 |
 | Acceptance | The 13-point workflow gate in section 14 | A-023 |
 
 ---
@@ -161,14 +161,14 @@ Kubernetes is not part of this path until there is measured need and an operator
 | Prefix | Contents | Mutability | Default retention |
 |---|---|---|---|
 | `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify; abandoned incomplete expiry **7 days after last successful upload activity (A-033)** | 7 days after last successful upload activity (A-033) |
-| `sources/{workspace_id}/{sha256}/original.{ext}` | Immutable original | Create-only; never edited | 90 days after last project activity, or explicit deletion |
-| `proxies/{workspace_id}/{asset_id}/proxy.mp4` | Analysis/preview proxy | Regenerable | 7 days, or until project archive |
-| `transcripts/{workspace_id}/{asset_id}/` | JSON, SRT, VTT | Derived; regenerable | 90 days |
-| `renders/{workspace_id}/{render_id}/{format}/` | MP4, captions, manifest | Derived; immutable per attempt | 30 days |
-| `thumbnails/{workspace_id}/{asset_id}/` | Poster frames | Regenerable | 30 days |
-| `tmp/{job_id}/` | Worker scratch | Ephemeral | 24 hours |
+| `sources/{workspace_id}/{sha256}/original.{ext}` | Immutable original | Create-only; never edited | 90 days after last qualifying project activity, or explicit deletion |
+| `proxies/{workspace_id}/{asset_id}/proxy.mp4` | Analysis/preview proxy | Regenerable | 7 days after last qualifying project activity; archive does not extend |
+| `transcripts/{workspace_id}/{asset_id}/` | JSON, SRT, VTT | Derived; regenerable | 90 days after last qualifying project activity |
+| `renders/{workspace_id}/{render_id}/{format}/` | MP4, captions, manifest | Derived; immutable per attempt | 30 days after last qualifying project activity |
+| `thumbnails/{workspace_id}/{asset_id}/` | Poster frames | Regenerable | 30 days after last qualifying project activity |
+| `tmp/{job_id}/` | Worker scratch | Ephemeral | 24 hours operational; not an A-034 asset category |
 
-**Decision (A-029):** use an S3-compatible storage abstraction. SeaweedFS is approved for initial local/self-hosted development; Cloudflare R2 is a possible future managed option subject to separate founder authorisation. Use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database.
+**Decision (A-029):** use an S3-compatible storage abstraction. SeaweedFS is approved for initial local/self-hosted development; Cloudflare R2 is a possible future managed option subject to separate founder authorisation. Use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database. Prefix layout is not a retention policy; the approved retention periods are in §4.4 and A-034.
 
 **Quota (A-031):** the initial **10 GB per-account logical quota** covers all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is not a physical-storage guarantee. Account accounting must count each unique object once.
 
@@ -216,17 +216,50 @@ If the checksum does not match, the staging object is deleted and the asset is m
 
 ### 4.4 Retention and deletion
 
-| Data | Recommended default | Notes |
-|---|---|---|
-| Original source | 90 days after last project activity | Configurable; explicit deletion; legal hold exception |
-| Staging upload | 7 days after last successful upload activity (A-033) | Delete after ingest; incomplete uploads become eligible for cleanup after 7 days of inactivity (A-033) |
-| Proxy | 7 days | Regenerate from source if needed |
-| Transcript/captions | 90 days | Keep with project record; derived |
-| Renders/exports | 30 days | Seller downloads before expiry; re-render after expiry |
-| Failed/temporary artefacts | 24 hours | Clean aggressively; this is separate from abandoned incomplete-upload expiry |
-| Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
+**Approved policy (A-034).** All periods begin after the **last qualifying project activity**.
 
-These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is approved by **A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity under **A-033**. The founder must approve other retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the approved expiry.
+| Asset category | Approved retention |
+|---|---:|
+| Original product photographs | **90 days** |
+| Original demonstration videos | **90 days** |
+| Optimized editing copies | **7 days** |
+| Preview files | **7 days** |
+| Video proxies | **7 days** |
+| Generated advertisements | **30 days** |
+| Exported videos | **30 days** |
+| Thumbnails | **30 days** |
+| Transcripts | **90 days** |
+| Captions and subtitles | **90 days** |
+| EDL versions | **90 days** |
+| Job metadata | **90 days** |
+
+Eligible assets are automatically deleted after their retention periods. Abandoned incomplete uploads remain governed separately by A-033: **7 days / 168 hours** from the last successful upload activity. The **failed/temporary 24-hour** figure remains an unapproved operational recommendation and is not part of A-034.
+
+#### 4.4.1 Last qualifying project activity
+
+The following actions reset the applicable project's retention countdown:
+
+1. Uploading or replacing project content.
+2. Editing or modifying an advertisement.
+3. Generating a new advertisement.
+4. Updating captions, voiceovers or subtitles.
+5. Saving project changes.
+
+**Simply logging into an account does not reset the retention countdown.**
+
+#### 4.4.2 Project archiving and early deletion
+
+**Archiving does not extend retention periods.** Archived files retain their existing expiry deadlines. Users receive warnings before permanent deletion and may restore an archived project while its required files remain within their retention periods. Archiving must not create unlimited retention.
+
+Users may request deletion before normal expiry. Early deletion includes original files, associated derived copies, preview files, thumbnails and temporary copies. Valid legal holds are exceptions. Users receive confirmation when deletion is completed.
+
+#### 4.4.3 Warnings and equal treatment
+
+Users must receive warnings before permanent deletion, with affected asset categories and applicable deadlines made understandable. A-034 does not specify a warning schedule or notification channel.
+
+Free and premium accounts receive identical retention and deletion protections. There are no plan-based retention differences, no reduced deletion rights for free users and no weaker privacy protections for free users.
+
+This is policy only. No automatic-retention job, deletion workflow, archive workflow or warning system is implemented.
 
 ### 4.5 Secure downloads
 
@@ -242,8 +275,8 @@ These are **recommendations**, not approved policy. Retention, deletion, backup,
 ### 4.6 Storage cost controls
 
 - Delete staging immediately after ingest.
-- Delete failed partial renders.
-- Expire proxies and thumbnails aggressively.
+- Delete failed partial renders; the 24-hour failed/temporary figure remains an unapproved recommendation.
+- Apply the A-034 retention periods for optimized copies, previews, proxies, renders, exports, thumbnails, transcripts, captions, EDL versions and job metadata.
 - Keep one approved render per format; delete superseded attempts.
 - Enforce the **10 GB per-account logical quota** approved by A-031 before upload; keep it configurable. The quota covers all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets.
 - Account quota accounting must count each unique object once; do not double-count the same object across source and derived views.
@@ -453,10 +486,14 @@ No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUN
 #### 5.7.1 User-requested account deletion
 
 - Require re-authentication and a typed confirmation before accepting the request.
+- Enter `pending_deletion` and start the approved **30-day grace period** (A-034).
+- The user may cancel the request and recover the account during the grace period.
+- After 30 days, permanent deletion begins.
 - Show the scope: account, workspace, projects, source media, derived media, transcripts, renders, exports, job history and sessions.
 - Send a confirmation email with a deletion ID and a cancellation link.
 - Revoke sessions and disable the auth account at the start of hard deletion.
 - Keep only the minimum audit record, security logs and legal-hold record required by policy.
+- Confirm completion to the user when deletion is completed.
 - Do not claim deletion is complete until the primary purge succeeds.
 
 #### 5.7.2 Workspace data deletion
@@ -467,28 +504,42 @@ No price, credit balance or checkout is defined or active. See [`COMMERCIAL_FOUN
 - Remove workspace membership and entitlement records, or pseudonymise the minimum audit record.
 - Reject new requests with `403 WORKSPACE_DELETING` while deletion is in progress.
 
-#### 5.7.3 Source video and render deletion
+#### 5.7.3 Source video, render and early deletion
 
-- Delete the immutable source object and every derived object, including proxies, transcripts, captions, thumbnails, renders and export links.
+- Delete the immutable source object and every derived object, including optimized editing copies, previews, proxies, transcripts, captions, thumbnails, renders and export links.
+- Early deletion also removes temporary copies and any in-progress upload data; release the corresponding quota reservation idempotently under A-032/A-033.
 - Stop issuing signed URLs immediately; existing signed URLs must fail at expiry and should be revoked where the storage backend supports it.
 - Purge application caches and search/index entries.
 - A deleted source cannot be used to create a new render, even if an old EDL remains.
+- Valid legal holds are exceptions; only data covered by the hold is preserved and access remains restricted.
 - Deletion is audited with asset/render IDs, actor, timestamp and outcome, without retaining the media itself.
+- Confirm completion to the user when deletion is completed.
 
 #### 5.7.4 Backup retention and limitations
 
-- Encrypted backups may retain deleted data for a bounded window, recommended **30 days**, subject to founder approval.
-- Backups are not directly editable. A restore must re-apply the recorded deletion before the restored environment serves traffic.
+- Approved backup retention is **30 days** (A-034).
+- Backups must be securely protected.
+- Deleted user data may remain in existing backups until those backups expire.
+- Backups are not directly editable. Following restoration, previously recorded deletion requests must be reapplied before the restored environment serves users.
 - Deletion confirmations must state the backup expiry date and must not promise immediate erasure from backups.
 - Legal holds, tax records and security logs may survive longer only where the law requires it; the reason and retention period must be recorded.
 - Object Lock/versioning, if enabled, must have a documented deletion procedure; it must not silently block all erasure.
 
-#### 5.7.5 Confirmation of completed deletion
+#### 5.7.5 Confirmation of completed deletion and records
 
 - Provide `GET /v1/me/deletion` with state, scope, requested time, `completed_at`, `backup_until` and any legal-hold reason.
 - Send an email when primary deletion completes and another when the backup window ends.
-- A deletion receipt must include a deletion ID, the data classes removed, the data classes retained and the reason.
+- A deletion receipt must include a deletion ID, request date, affected data categories, deletion status, completion date, the data classes removed, the data classes retained and the reason.
+- **Deletion receipts and deletion/legal-hold audit logs are retained for 2 years** (A-034). Access is restricted.
+- Never retain deleted media merely as proof of deletion.
 - "Deleted" means the primary system no longer serves or lists the data; backup expiry is stated separately.
+
+#### 5.7.6 Legal holds, consent withdrawal and equal treatment
+
+- A valid legal hold temporarily pauses deletion. Only data covered by the hold is preserved; access remains restricted. Deletion resumes after formal release. Every hold and release is recorded in an audit log.
+- When a user withdraws consent for a particular data use, stop the affected processing; delete data that no longer has a valid reason to be retained; preserve only data that must legally be retained; and record the withdrawal and resulting actions.
+- Free and premium accounts receive identical retention and deletion protections. There is no plan-based retention difference, no reduced deletion right for free users and no weaker privacy protection for free users.
+- No account-deletion, legal-hold, consent-withdrawal or automatic-retention workflow is implemented by this contract.
 
 ---
 
@@ -1135,6 +1186,10 @@ Language support is evaluated **per component**. A language is not “supported�
 | Temporary/incomplete upload quota accounting | **Approved (A-032)** | Counts toward quota; reserve, convert on success, release on cancel/expiry; no double-count; show usage |
 | Concurrent reservation safety | **Required (A-032)** | Atomic reservations must not allow the account to exceed 10 GB |
 | Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** | Timer starts from last successful upload activity; cleanup removes data and releases reservation idempotently |
+| Completed-asset retention | **A-034 table** | 90/7/30-day periods by asset category; timer from last qualifying project activity |
+| Account deletion grace | **30 days (A-034)** | `active → pending_deletion → deleting → deleted`; cancel/recover during grace |
+| Backup retention | **30 days (A-034)** | Secure backups; restore must reapply deletions |
+| Deletion receipts and audit logs | **2 years (A-034)** | Request date, categories, status, completion date; restricted access |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
 | Global worker concurrency | **2** | Match 4 vCPU pilot |
 | Renders per day per workspace | **10** | Bound CPU and storage |
@@ -1198,7 +1253,7 @@ No paid service or cloud provider is active under the zero-budget policy.
 | Media abuse | Approved file limits; automatic type/size validation; malware and file-integrity checks; malformed-file rejection; no arbitrary URL ingestion |
 | Consent | Face/voice/testimonial consent before upload; revocation; disclosure |
 | Logging | Request IDs; no signed URLs, tokens, secrets or full personal data in logs |
-| Retention | Configurable deletion; old signed URLs expire; backups follow policy |
+| Retention | A-034 periods by asset category; old signed URLs expire; 30-day backups; 2-year deletion records |
 | Cost | Per-job and monthly caps; queue limits; no GPU/paid API |
 
 Existing controls in [`SECURITY.md`](SECURITY.md) still apply.
@@ -1238,10 +1293,12 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Email delivery provider for verification and password reset.
-- SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, exact retention defaults, deletion, encryption and recovery remain outstanding.
+- SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, encryption and recovery remain outstanding; backup retention is approved by A-034.
 - 10 GB per-account logical storage quota is approved by **A-031**.
 - Temporary/incomplete-upload quota accounting is approved by **A-032**.
 - Abandoned incomplete uploads expire after **7 days (168 hours)** from the last successful upload activity (A-033).
+- Completed-asset retention and deletion are approved by **A-034**; the policy is not implemented.
+- A pre-deletion warning schedule and notification channel are not specified by A-034.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.
 - H.264/AAC patent-licensing posture.
@@ -1249,7 +1306,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Whether a watermark is required on the free/pilot tier.
 - Phase 1 storage sizing: the 10 GB per-account logical quota is approved (A-031); the 160 GB pilot disk and later 100–500 GB tier remain planning references.
 - TTS provider, voice inventory, male/female coverage by language, consent evidence and narration quality threshold.
-- Account-deletion grace period, backup deletion window, legal-hold policy and deletion-receipt retention.
+- The exact duration of a legal hold is governed by the hold; no fixed duration is approved. The pre-deletion warning schedule and notification channel are not specified by A-034.
 - Payment, credits and pricing remain entirely undecided.
 
 No agent may invent these decisions. See [`DECISIONS.md`](DECISIONS.md).

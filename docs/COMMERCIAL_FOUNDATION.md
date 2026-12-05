@@ -147,6 +147,10 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `quota_permanent_bytes` | Derived | Current permanent stored usage |
 | `quota_remaining_bytes` | Derived | Remaining quota shown to the user |
 | `abandoned_upload_expiry_ms` | 7 days / 168 hours | Abandoned incomplete-upload expiry (A-033); timer from last successful upload activity |
+| `retention_policy` | A-034 | Approved asset retention and deletion; identical for free and premium accounts; no plan override |
+| `deletion_grace_period_ms` | 30 days | Account-deletion grace period (A-034) |
+| `backup_retention_ms` | 30 days | Backup retention (A-034) |
+| `deletion_record_retention_ms` | 2 years | Deletion receipts and audit logs (A-034) |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |
 | `allowed_languages` | `en` | Language tiering |
@@ -154,6 +158,8 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `priority_queue` | false | Future paid priority |
 
 `plan_code`, `entitlements` and `usage_counters` are metadata. They do not create a price, credit balance, invoice or checkout. The definition of one AI use and all pricing remain open in [`DECISIONS.md`](DECISIONS.md) (O-002, O-003, O-004).
+
+**Equal treatment (A-034):** retention and deletion protections are identical for free and premium accounts. There are no plan-based retention differences, no reduced deletion rights for free users and no weaker privacy protections for free users. Retention is not a paid entitlement.
 
 **Security rule:** the API enforces entitlements. Hiding a button in the browser is not a quota control.
 

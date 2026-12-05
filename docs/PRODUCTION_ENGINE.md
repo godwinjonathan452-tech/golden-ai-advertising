@@ -88,7 +88,7 @@ Browser recording support varies. It is a convenience path, not the only path.
 | EDL | Approved edit decisions | Versioned |
 | Render | Final export | Derived from source + EDL |
 
-The original source is retained for the seller's retention window. Deletion is explicit and audited. A proxy never replaces the original.
+Original product photographs and original demonstration videos are retained for **90 days** after the last qualifying project activity under A-034. Deletion is explicit and audited. A proxy never replaces the original. Optimized editing copies, previews and proxies are retained 7 days; generated advertisements, exported videos and thumbnails 30 days; transcripts, captions, EDL versions and job metadata 90 days.
 
 ---
 

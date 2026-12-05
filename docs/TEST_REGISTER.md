@@ -231,7 +231,7 @@ Run the commands above and record the final output in the release report. A test
 | S3-compatible abstraction recorded | Pass |
 | Immutable source requirement recorded | Pass |
 | Private storage and time-limited access recorded | Pass |
-| Backup/retention/deletion/encryption/recovery outstanding items recorded | Pass |
+| Historical pass: backup/retention/deletion/encryption/recovery outstanding items recorded; retention/deletion later approved by A-034 | Pass |
 | O-012 removed from open table and A-E classification | Pass |
 | Existing application tests | 68/68 pass |
 | `site/` changes | None |
@@ -337,3 +337,45 @@ Run the commands above and record the final output in the release report. A test
 | `tests/` changes | None |
 
 **Honesty note:** this pass records the approved expiry policy. It does not implement cleanup, upload handling, quota enforcement or storage.
+
+## O-021 retention and deletion policy decision pass
+
+**Scope:** documentation only. No deletion job, archival workflow, account-deletion flow, warning system, backup system or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-021 recorded as A-034 | Pass |
+| Original product photographs 90 days | Pass |
+| Original demonstration videos 90 days | Pass |
+| Optimized editing copies 7 days | Pass |
+| Preview files 7 days | Pass |
+| Video proxies 7 days | Pass |
+| Generated advertisements 30 days | Pass |
+| Exported videos 30 days | Pass |
+| Thumbnails 30 days | Pass |
+| Transcripts 90 days | Pass |
+| Captions and subtitles 90 days | Pass |
+| EDL versions 90 days | Pass |
+| Job metadata 90 days | Pass |
+| Last qualifying project activity defined | Pass |
+| Login does not reset retention | Pass |
+| Automatic deletion after expiry recorded | Pass |
+| Archiving does not extend retention | Pass |
+| Archived restore limited by retention | Pass |
+| Early deletion includes original, derived, preview, thumbnail and temporary copies | Pass |
+| Account deletion 30-day grace and cancellation | Pass |
+| Backup retention 30 days and restore re-applies deletion | Pass |
+| Legal holds and audit logging | Pass |
+| Consent withdrawal process | Pass |
+| Deletion receipts and audit logs 2 years | Pass |
+| No deleted media retained as proof | Pass |
+| Equal free/premium protections | Pass |
+| Pre-deletion warnings required | Pass |
+| No warning schedule or channel invented | Pass |
+| A-030, A-031, A-032 and A-033 preserved | Pass |
+| O-021 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not implement retention enforcement, automatic deletion, archiving, account deletion, warnings, backups, legal holds, consent withdrawal or deletion receipts.

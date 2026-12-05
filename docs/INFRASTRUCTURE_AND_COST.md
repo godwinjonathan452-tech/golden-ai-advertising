@@ -103,7 +103,7 @@ A rough planning model for one uploaded minute:
 | Thumbnails and preview | 5–20 MB | Derived |
 | **Planning total** | **~0.2–0.6 GB per source minute + variants** | Use 0.5 GB as a conservative planning unit |
 
-At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. That workload is at or beyond the top of the later 100–500 GB shared tier and is outside Phase 1. Keep failed and partial renders on a short retention policy.
+At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups and failed renders. That workload is at or beyond the top of the later 100–500 GB shared tier and is outside Phase 1. A-034 fixes completed-asset retention; failed and partial renders remain on an unapproved 24-hour operational recommendation.
 
 ### 3.1 Capacity reconciliation
 
@@ -209,7 +209,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 5. **Monthly cap.** Stop paid jobs at the cap; queue or reject with a clear message.
 6. **Idempotency.** A retry must not create a second charge.
 7. **Auto-shutdown.** Stop GPU workers when the queue is empty.
-8. **Retention.** Delete failed/partial renders and old proxies on a schedule.
+8. **Retention.** Apply the approved A-034 periods by asset category; delete failed/partial renders and old proxies on a schedule, with the 24-hour failed/temporary figure still an unapproved recommendation.
 9. **No idle GPU.** A development GPU is not a production service.
 10. **Measure accepted output.** Track cost per approved advertisement, not cost per API call.
 
@@ -226,6 +226,10 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | Per-account logical storage quota | **10 GB (A-031)** |
 | Temporary/incomplete upload quota accounting | **Approved (A-032)** |
 | Abandoned incomplete-upload expiry | **7 days / 168 hours (A-033)** |
+| Completed-asset retention | **A-034 table** |
+| Account deletion grace | **30 days (A-034)** |
+| Backup retention | **30 days (A-034)** |
+| Deletion receipts and audit logs | **2 years (A-034)** |
 | Concurrent jobs per workspace | 2 |
 | Global worker concurrency | 2 |
 | Renders per day | 10 |
@@ -234,7 +238,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | GPU | Disabled |
 | Paid AI APIs | Disabled |
 
-The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032; abandoned incomplete uploads expire after 7 days (168 hours) under A-033. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
+The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032; abandoned incomplete uploads expire after 7 days (168 hours) under A-033. Completed-asset retention and deletion are approved by A-034: 90 days for original photos, original videos, transcripts, captions, EDL versions and job metadata; 7 days for optimized editing copies, previews and proxies; 30 days for generated advertisements, exported videos and thumbnails. Account deletion has a 30-day grace period, backups are retained 30 days and deletion receipts/audit logs are retained 2 years. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

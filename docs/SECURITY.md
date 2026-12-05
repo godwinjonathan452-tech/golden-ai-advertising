@@ -203,33 +203,49 @@ A signed URL is a bearer capability. Do not log it, put it in analytics or share
 
 ## 18. Retention and deletion
 
-A future policy must state, at minimum:
+The approved retention and deletion policy is **A-034**. Retention periods begin after the last qualifying project activity.
 
-- original source retention;
-- proxy/render retention;
-- transcript and caption retention;
-- generated asset retention;
-- account deletion window;
-- backup deletion window;
-- legal hold and dispute exception;
-- consent withdrawal effect.
+| Asset category | Approved retention |
+|---|---:|
+| Original product photographs | **90 days** |
+| Original demonstration videos | **90 days** |
+| Optimized editing copies | **7 days** |
+| Preview files | **7 days** |
+| Video proxies | **7 days** |
+| Generated advertisements | **30 days** |
+| Exported videos | **30 days** |
+| Thumbnails | **30 days** |
+| Transcripts | **90 days** |
+| Captions and subtitles | **90 days** |
+| EDL versions | **90 days** |
+| Job metadata | **90 days** |
 
-Deletion must be tested, not only described. A deleted asset must not remain downloadable through an old signed URL after expiry.
+Eligible assets are automatically deleted after their retention periods. Abandoned incomplete uploads remain governed separately by A-033: 7 days / 168 hours from the last successful upload activity.
+
+The following actions reset the applicable project's countdown: uploading or replacing content; editing or modifying an advertisement; generating a new advertisement; updating captions, voiceovers or subtitles; saving project changes. Logging into an account does not reset it.
+
+Archiving does not extend retention. Archived files retain their expiry deadlines; users may restore an archived project while its required files remain within their retention periods. No unlimited retention is created by archiving.
 
 Phase 1 deletion requirements:
 
-- A user can request account deletion with re-authentication and typed confirmation.
+- A user can request early deletion before normal expiry. It includes original files, derived copies, preview files, thumbnails and temporary copies, subject to valid legal holds.
+- A user can request account deletion with re-authentication and typed confirmation. The approved grace period is 30 days; the user can cancel and recover during it. After 30 days, permanent deletion begins and includes associated projects, original media and derived assets, subject to applicable legal requirements.
 - A workspace owner can request workspace deletion; the request stops new uploads, renders and jobs.
-- Account/workspace deletion removes projects, source media, proxies, transcripts, captions, thumbnails, renders, exports and job metadata.
+- Account/workspace deletion removes projects, source media, optimized copies, previews, proxies, transcripts, captions, thumbnails, renders, exports and job metadata.
 - Source and render deletion removes all derived objects, purges caches and stops issuing download URLs.
 - Existing signed URLs must fail at expiry and are revoked where the storage backend supports it.
-- Backups may retain deleted data for a bounded 30-day window. A restore must re-apply the deletion before serving traffic.
-- Confirmation must include a deletion ID, scope, `completed_at`, `backup_until` and any legal-hold reason.
+- Backups are retained for the approved **30 days**. Deleted data may remain in existing backups until they expire. A restore must re-apply the recorded deletion before serving traffic.
+- Confirmation must include a deletion ID, request date, affected data categories, deletion status, completion date, scope, `completed_at`, `backup_until` and any legal-hold reason.
+- Deletion receipts and deletion/legal-hold audit logs are retained for **2 years**; access is restricted. Deleted media is never retained merely as proof of deletion.
 - The UI and support material must not claim immediate erasure from backups.
 - Object Lock/versioning must have a documented deletion procedure and must not silently block erasure.
-- Legal holds and required audit records are the only intended exceptions.
+- A valid legal hold temporarily pauses deletion. Only data covered by the hold is preserved; access remains restricted; deletion resumes after formal release; every hold and release is audit-logged.
+- Consent withdrawal stops affected processing, deletes data without a valid reason to retain, preserves only legally required data and records the withdrawal and actions.
+- Free and premium accounts receive identical retention and deletion protections. There are no plan-based retention differences, no reduced deletion rights for free users and no weaker privacy protections for free users.
 
-Deletion receipt and backup-window disclosure are release-gate requirements, not optional UI copy.
+Users must receive understandable warnings before permanent deletion. A-034 does not specify a warning schedule or notification channel.
+
+Deletion receipt and backup-window disclosure are release-gate requirements, not optional UI copy. No deletion or automatic-retention workflow is implemented.
 
 ---
 
@@ -261,7 +277,7 @@ No backend, upload, voice, presenter or payment feature is public until:
 4. Consent and deletion flows are tested.
 5. Provider keys are server-side only.
 6. Cost caps are enforced and tested.
-7. The privacy notice and retention policy are approved.
+7. The retention policy is approved by A-034; the privacy notice must be approved before real customer data.
 8. A human truthfulness review is complete.
 9. The founder approves the release.
 
@@ -302,7 +318,7 @@ A single personal workspace is sufficient for Phase 1, but the schema must suppo
 
 ## 23. Phase 1 retention and quota controls
 
-Recommended defaults: source 90 days, staging 7 days after last successful upload activity for abandoned incomplete uploads (A-033), proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. These other retention defaults require founder approval.
+Approved by A-034: original photographs 90 days, original videos 90 days, optimized editing copies 7 days, preview files 7 days, proxies 7 days, generated advertisements 30 days, exported videos 30 days, thumbnails 30 days, transcripts 90 days, captions/subtitles 90 days, EDL versions 90 days and job metadata 90 days. Account deletion has a 30-day grace period; backups are retained 30 days; deletion receipts and audit logs are retained 2 years. Abandoned incomplete uploads remain 7 days under A-033. The failed/temporary 24-hour figure remains an unapproved operational recommendation.
 
 Enforce server-side:
 
@@ -328,7 +344,7 @@ No Phase 1 public deployment until:
 5. Retry/idempotency tests pass.
 6. Backup and restore are tested, including re-applying deletion after restore.
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
-8. Retention and privacy copy are approved.
+8. The A-034 retention policy is approved; the privacy copy must be approved before real customer data.
 9. The proposed customer-support and incident-response plan is approved and staffed.
 10. All 68 existing checks still pass.
 11. The founder explicitly approves deployment.
