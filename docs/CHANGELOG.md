@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — O-016 Phase 1 upload limits and storage requirements approved
+
+**Goal:** record the founder-approved Phase 1 limits and storage requirements without implementing or activating anything.
+
+### Recorded
+
+- **A-030 / O-016:** maximum product photograph 20 MB per file; maximum short demonstration video 500 MB per file; maximum original demonstration-video duration 10 minutes; maximum generated advertisement duration 60 seconds; maximum accepted source resolution 4K; maximum simultaneous upload sessions 2 per user.
+- The 4K limit is an acceptance limit for source uploads, not a requirement to process or export every video at 4K.
+- Storage requirements: resumable uploads, visible progress, automatic file-type and file-size validation, malware and file-integrity checks, immutable original sources, separate optimized editing/preview copies, abandoned-upload cleanup and per-account storage quotas.
+- **O-026** remains open: the numerical total storage quota per account/workspace is not approved. The 10 GB figure is a planning reference only.
+- **O-027** remains open: the exact abandoned incomplete-upload expiry is not approved. The 24-hour figure is a planning reference only.
+- Both values must remain configurable.
+- No upload, storage, validation, malware scanner, quota enforcement, cleanup job or backend implementation was created.
+
+### Reconciled
+
+- Removed O-016 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, production-engine, commercial, roadmap, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
 ## Unreleased — O-012 object storage backend approved
 
 **Goal:** record the founder’s approval of the storage boundary without activating or deploying storage.

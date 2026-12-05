@@ -286,14 +286,15 @@ A single personal workspace is sufficient for Phase 1, but the schema must suppo
 
 ## 22. Phase 1 upload and download controls
 
-- Presigned upload URL scoped to one staging key, 15-minute expiry.
-- Enforce the 1 GB and 10-minute limits before and after upload.
-- Compute SHA-256 server-side; reject a mismatch.
-- Run `ffprobe` with a timeout and resource limits.
+- Presigned, resumable upload session scoped to one staging key, 15-minute URL expiry; show visible progress and allow interrupted mobile uploads to continue.
+- Enforce 20 MB per product photograph, 500 MB per short demonstration video, 10 minutes of source duration, 4K maximum accepted source resolution and 2 simultaneous upload sessions per user before and after upload.
+- Treat 4K as an acceptance limit only; do not require processing or export at 4K.
+- Automatically validate file type and file size; compute SHA-256 server-side and reject a mismatch.
+- Run malware and file-integrity checks; run `ffprobe` with a timeout and resource limits.
 - Validate magic bytes/container/codec, not only the filename or declared MIME type.
-- Promote to an immutable content-addressed source with create-only semantics.
+- Promote to an immutable content-addressed source with create-only semantics; create separate optimized copies for editing and preview.
 - Never pass a user filename or metadata into a shell string.
-- Keep staging private and delete it after ingest or 24 hours.
+- Keep staging private and delete it after ingest. The exact expiry for abandoned incomplete uploads is **OPEN / O-027** and remains configurable; 24 hours is a planning reference only.
 - Issue download URLs only to an authenticated owner/editor; expire in 10 minutes.
 - Do not log signed URLs; log request ID, user/workspace, export ID and outcome.
 - Reject downloads for deleted/expired exports.
@@ -301,20 +302,20 @@ A single personal workspace is sufficient for Phase 1, but the schema must suppo
 
 ## 23. Phase 1 retention and quota controls
 
-Recommended defaults: source 90 days, staging 24 hours, proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. These require founder approval.
+Recommended defaults: source 90 days, staging 24 hours after ingest, proxy 7 days, transcript 90 days, renders 30 days, failed temp 24 hours, account soft delete 30 days. The abandoned incomplete-upload expiry is **OPEN / O-027**. These require founder approval.
 
 Enforce server-side:
 
-- 10 GB per-workspace logical storage quota.
+- Per-account/workspace storage quota; the numerical total value is **OPEN / O-026** and remains configurable. The 10 GB figure is an unapproved planning reference only.
 - 2 concurrent jobs per workspace.
 - 2 global worker slots.
 - 10 renders/day.
 - 3 retries.
 - 30-minute render timeout.
 
-At 80% storage/quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs.
+At 80% of the approved storage quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs. Cleanup must remove abandoned incomplete uploads using the configurable expiry (O-027).
 
-The **10 GB** figure is a per-workspace logical quota. The **160 GB** figure is the pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
+The **10 GB** figure is an unapproved per-account/workspace planning reference; the numerical quota is **O-026**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
 
 ## 24. Phase 1 release gate
 

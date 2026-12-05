@@ -135,10 +135,14 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 
 | Entitlement | Phase 1 pilot value | Future use |
 |---|---:|---|
-| `max_upload_bytes` | 1 GB | Per-file cap |
-| `max_duration_ms` | 10 minutes | Source cap |
-| `max_output_duration_ms` | 60 seconds | Advertising output cap |
-| `storage_bytes` | 10 GB | Workspace logical storage quota |
+| `max_photo_bytes` | 20 MB | Product photograph cap (A-030) |
+| `max_video_bytes` | 500 MB | Short demonstration video cap (A-030) |
+| `max_duration_ms` | 10 minutes | Source cap (A-030) |
+| `max_output_duration_ms` | 60 seconds | Advertising output cap (A-030) |
+| `max_source_resolution` | 4K | Accepted source only; not an export requirement |
+| `max_concurrent_uploads` | 2 | Simultaneous upload sessions per user |
+| `storage_bytes` | **OPEN / O-026** | Per-account/workspace quota; 10 GB is a planning reference only |
+| `abandoned_upload_expiry_ms` | **OPEN / O-027** | Abandoned incomplete-upload expiry; 24 hours is a planning reference only |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |
 | `allowed_languages` | `en` | Language tiering |

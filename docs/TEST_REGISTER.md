@@ -240,3 +240,31 @@ Run the commands above and record the final output in the release report. A test
 | Paid service, spending or deployment | None |
 
 **Honesty note:** this pass records a storage decision and outstanding requirements. It does not deploy SeaweedFS, create an R2 bucket, configure storage, create keys or start a backend.
+
+## O-016 upload limits and storage requirements decision pass
+
+**Scope:** documentation only. No upload, storage, validation, quota, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-016 recorded as A-030 | Pass |
+| 20 MB photograph limit recorded | Pass |
+| 500 MB video limit recorded | Pass |
+| 10-minute source limit recorded | Pass |
+| 60-second generated output limit recorded | Pass |
+| 4K accepted-source limit recorded, with no 4K processing/export requirement | Pass |
+| 2 simultaneous upload sessions recorded | Pass |
+| Resumable uploads and visible progress recorded | Pass |
+| Type/size validation and malware/integrity checks recorded | Pass |
+| Immutable originals and optimized editing/preview copies recorded | Pass |
+| Abandoned-upload cleanup recorded | Pass |
+| Per-account storage quotas recorded | Pass |
+| Numerical storage quota marked OPEN / O-026 | Pass |
+| Abandoned-upload expiry marked OPEN / O-027 | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Service/account/storage activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records approved limits and requirements. It does not implement uploads, storage, malware scanning, quota enforcement or cleanup.

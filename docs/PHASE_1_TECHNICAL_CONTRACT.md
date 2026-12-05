@@ -29,7 +29,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 | User accounts | Supabase Auth (GoTrue) with Postgres; local self-hosted GoTrue; first hosted plan is Supabase Free, not activated; secure server-side sessions; workspace ownership | A-017/A-028 |
 | Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
 | Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
-| Budget and quotas | CPU only; hard upload, duration, storage, queue and job limits; no GPU or paid API in Phase 1 | A-020 |
+| Budget and quotas | CPU only; approved upload, duration, resolution and concurrent-upload limits; storage quota open (O-026); no GPU or paid API in Phase 1 | A-020/A-030 |
 | Exports | 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 | A-021 |
 | Retention | Source 90 days, proxy 7 days, renders 30 days, transcript 90 days as configurable defaults | A-022 |
 | Acceptance | The 13-point workflow gate in section 14 | A-023 |
@@ -160,7 +160,7 @@ Kubernetes is not part of this path until there is measured need and an operator
 
 | Prefix | Contents | Mutability | Default retention |
 |---|---|---|---|
-| `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify or 24 h | 24 hours |
+| `staging/{workspace_id}/{upload_id}/` | Presigned upload target | Temporary; deleted after verify; abandoned incomplete expiry **OPEN / O-027** | 24 hours after ingest (planning) |
 | `sources/{workspace_id}/{sha256}/original.{ext}` | Immutable original | Create-only; never edited | 90 days after last project activity, or explicit deletion |
 | `proxies/{workspace_id}/{asset_id}/proxy.mp4` | Analysis/preview proxy | Regenerable | 7 days, or until project archive |
 | `transcripts/{workspace_id}/{asset_id}/` | JSON, SRT, VTT | Derived; regenerable | 90 days |
@@ -184,16 +184,16 @@ Kubernetes is not part of this path until there is measured need and an operator
 
 ### 4.3 Upload path
 
-**Recommendation:** browser uploads directly to a presigned staging URL; the API never buffers a 1 GB file in memory.
+**Recommendation:** browser uploads directly to a presigned staging URL; the API never buffers the 500 MB video or 20 MB photo in memory. Use resumable upload sessions so an interrupted mobile upload can continue, and show visible progress in the client.
 
 ```
 1. POST /v1/uploads
    -> API checks session, workspace, quota and declared metadata
    -> creates upload_id + asset row in `pending`
    -> returns presigned PUT URL for staging key, expiry 15 min
-2. Browser PUTs the file to the staging URL
+2. Browser PUTs the file to the staging URL, resuming from the last acknowledged part if interrupted; the UI shows visible progress.
 3. POST /v1/uploads/{upload_id}/complete
-   -> server HEADs the object, checks size
+   -> server HEADs the object, checks size and declared type
    -> enqueues `ingest` job
 4. Ingest job:
    a. stream the staging object, compute SHA-256
@@ -206,7 +206,7 @@ Kubernetes is not part of this path until there is measured need and an operator
    h. enqueue analysis
 ```
 
-If the checksum does not match, the staging object is deleted and the asset is marked `rejected`. If the file is valid, the asset becomes `ready` only after the source promote succeeds.
+If the checksum does not match, the staging object is deleted and the asset is marked `rejected`. The server performs automatic file-type and file-size validation, mandatory malware and file-integrity checks, and checksum verification. A local development profile may use a stub scanner only for synthetic fixtures and must label the result as not production-verified. If the file is valid, the asset becomes `ready` only after the source promote succeeds. Original uploaded videos are preserved as immutable source assets; editing and preview use separate optimized copies.
 
 **Fallback for local development:** stream the upload through the API to a local staging directory, then use the same ingest job. Do not expose this fallback as the production path without load testing.
 
@@ -215,14 +215,14 @@ If the checksum does not match, the staging object is deleted and the asset is m
 | Data | Recommended default | Notes |
 |---|---|---|
 | Original source | 90 days after last project activity | Configurable; explicit deletion; legal hold exception |
-| Staging upload | 24 hours | Delete after ingest or expiry |
+| Staging upload | 24 hours after ingest | Delete after ingest; abandoned incomplete-upload expiry is **OPEN / O-027**, not approved |
 | Proxy | 7 days | Regenerate from source if needed |
 | Transcript/captions | 90 days | Keep with project record; derived |
 | Renders/exports | 30 days | Seller downloads before expiry; re-render after expiry |
 | Failed/temporary artefacts | 24 hours | Clean aggressively |
 | Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
 
-These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry.
+These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The numerical total storage quota is **O-026**; the exact abandoned-upload expiry is **O-027**. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the configurable expiry value.
 
 ### 4.5 Secure downloads
 
@@ -241,18 +241,19 @@ These are **recommendations**, not approved policy. Retention, deletion, backup,
 - Delete failed partial renders.
 - Expire proxies and thumbnails aggressively.
 - Keep one approved render per format; delete superseded attempts.
-- Enforce per-workspace storage quotas before upload.
-- Warn at 80% of quota; reject new uploads at 100%.
+- Enforce per-account/workspace storage quotas before upload; the numerical total quota is **O-026** and remains configurable.
+- Warn at 80% of quota; reject new uploads at 100% once the quota value is approved.
+- Clean up abandoned incomplete uploads; the exact expiry is **O-027** and remains configurable.
 - Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>. R2 is a future option only and is not activated (A-029).
 - Do not rely on a free tier for permanent originals.
 
 ### 4.7 Capacity reconciliation
 
-Three storage figures describe three different limits:
+Planning documents use three storage figures for three different purposes; the 10 GB quota is not approved:
 
 | Figure | Meaning |
 |---|---|
-| **10 GB** | Per-workspace logical quota. It limits one workspace's source, proxy, transcript and render storage. |
+| **10 GB** | **Unapproved planning reference** for a per-account/workspace logical quota. The approved numerical value is **O-026**. |
 | **160 GB** | Future pilot host disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
 | **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
 
@@ -260,12 +261,12 @@ Planning unit: **one source-minute equivalent = 0.5 GB**, meaning one minute of 
 
 | Capacity | Calculation | Planning result |
 |---|---:|---|
-| One 10 GB workspace | 10 / 0.5 | About **20 source-minute equivalents**; warn at 8 GB (about 16). |
-| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**, leaving about 5 GB of the 10 GB quota for revisions or extra renders. |
+| One 10 GB planning workspace | 10 / 0.5 | About **20 source-minute equivalents**; this is not an approved quota. |
+| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**; compare with the future approved quota (O-026). |
 | 160 GB pilot disk | (160 − 40) / 0.5 = 240; apply 20% headroom | About **180–240 source-minute equivalents across all workspaces**, not per workspace. |
 | Later 100–500 GB shared tier | 100 / 0.5 to 500 / 0.5 | About **200–1,000 source-minute equivalents** before backups. |
 
-These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention. The per-workspace quota remains authoritative even when the host has spare capacity.
+These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention. The approved per-account/workspace quota (O-026) will be authoritative once recorded.
 
 ---
 
@@ -361,8 +362,10 @@ A user may create an upload only when:
 - the workspace is active and not suspended;
 - the user is owner or editor;
 - storage quota and upload rate are below limits;
-- the declared size/duration is within limits;
-- the content type is on the allowlist.
+- the user has fewer than **2** simultaneous upload sessions;
+- the declared size/duration is within the approved limits: 20 MB per product photograph, 500 MB per short demonstration video and 10 minutes of source duration;
+- the accepted source resolution is no more than 4K; this is an acceptance limit, not a requirement to process or export at 4K;
+- the content type is on the allowlist and the server validates the real type.
 
 The server computes the real size and checksum; client declarations are untrusted.
 
@@ -373,9 +376,14 @@ Keep entitlement fields in the database now; do not activate payment:
 | Field | Purpose |
 |---|---|
 | `plan_code` | `pilot` now; future `free`, `basic`, `professional`, `business`, `agency` |
-| `max_upload_bytes` | Per-file cap |
-| `max_duration_ms` | Source duration cap |
-| `storage_bytes` | Workspace storage cap |
+| `max_photo_bytes` | Per-photo cap; approved at 20 MB |
+| `max_video_bytes` | Per-video cap; approved at 500 MB |
+| `max_duration_ms` | Source duration cap; approved at 10 minutes |
+| `max_output_duration_ms` | Generated advertisement cap; approved at 60 seconds |
+| `max_source_resolution` | Accepted source resolution; approved at 4K |
+| `max_concurrent_uploads` | Simultaneous upload sessions; approved at 2 |
+| `storage_bytes` | Per-account/workspace storage cap; numerical value **OPEN / O-026** |
+| `abandoned_upload_expiry_ms` | Abandoned incomplete-upload expiry; exact value **OPEN / O-027** |
 | `concurrent_jobs` | Worker concurrency per workspace |
 | `renders_per_day` | Daily render quota |
 | `allowed_languages` | Language entitlement |
@@ -625,6 +633,7 @@ Idempotency-Key: 3f4c...
 
 `pending` → `uploading` → `verifying` → `ready`
 `pending`/`uploading`/`verifying` → `rejected` or `failed`.
+`pending`/`uploading` → `abandoned` after the configurable expiry (O-027); abandoned staging objects are cleaned up.
 
 A rejected asset cannot be attached to a project. The client may upload again with a new idempotency key.
 
@@ -1072,15 +1081,18 @@ Language support is evaluated **per component**. A language is not “supported�
 
 | Limit | Value | Reason |
 |---|---:|---|
-| Max upload size | **1 GB** | Fits phone footage and pilot disk |
-| Max source duration | **10 minutes** | Bounds ASR/proxy/render cost |
-| Max output duration | **60 seconds** | Advertising format, predictable render time |
-| Max source resolution | **3840×2160** | Accept phone 4K; proxy at 720p |
+| Max product photograph size | **20 MB per file** | Approved image upload limit |
+| Max short demonstration video size | **500 MB per file** | Approved video upload limit |
+| Max source duration | **10 minutes** | Approved original demonstration-video limit |
+| Max output duration | **60 seconds** | Approved generated advertisement limit |
+| Max source resolution | **4K** | Accepted source uploads only; not a processing/export requirement |
 | Max source frame rate | **60 fps** | Avoid slow-motion edge cases |
 | Min source duration | **2 seconds** | Avoid meaningless jobs |
+| Max simultaneous upload sessions per user | **2** | Bounds concurrent staging and abuse |
 | Max EDL clips | **20** | Bounds render complexity |
 | Max EDL versions per project | **50** | Bounds audit/storage |
-| Workspace storage | **10 GB** | Per-workspace logical quota; warn at 8 GB. Not the host disk. |
+| Per-account/workspace storage | **OPEN / O-026** | Numerical total quota not selected; 10 GB is a planning reference only |
+| Abandoned incomplete-upload expiry | **OPEN / O-027** | Exact expiry not selected; 24 hours is a planning reference only |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
 | Global worker concurrency | **2** | Match 4 vCPU pilot |
 | Renders per day per workspace | **10** | Bound CPU and storage |
@@ -1092,7 +1104,7 @@ Language support is evaluated **per component**. A language is not “supported�
 | GPU | **Disabled** | Phase 1 is CPU-only |
 | Paid AI APIs | **Disabled** | No founder approval |
 
-**Capacity interpretation:** the 10 GB figure is a per-workspace logical quota. The 160 GB figure is the total pilot disk, of which about 100–120 GB is usable media after overhead. The 100–500 GB figure is a later shared tier, not Phase 1 capacity. See §4.7.
+**Capacity interpretation:** the 10 GB figure is an unapproved per-account/workspace planning reference; the numerical total quota is O-026. The 160 GB figure is the total future pilot disk, of which about 100–120 GB is usable media after overhead. The 100–500 GB figure is a later shared tier, not Phase 1 capacity. The 4K limit is an acceptance limit only; processing and export may use lower resolutions. See §4.7.
 
 ### 12.2 Budget policy — founder-approved zero budget (A-026)
 
@@ -1137,11 +1149,11 @@ No paid service or cloud provider is active under the zero-budget policy.
 |---|---|
 | Auth | Secure HttpOnly cookies; rotating refresh tokens; email verification; CSRF; rate limits; no tokens in `localStorage` |
 | Ownership | Every query/object key scoped to `workspace_id`; authorisation on every request |
-| Upload | Presigned URL scoped to one staging key; size cap; checksum; magic-byte/ffprobe validation; no shell interpolation |
+| Upload | Presigned/resumable URL scoped to one staging key; 20 MB photo / 500 MB video caps; 2 sessions per user; checksum; magic-byte/ffprobe validation; visible progress; no shell interpolation |
 | Storage | Private buckets; no listing; short-lived signed GET; encryption at rest/transit; source read-only after ingest |
 | Processing | Worker in a container; non-root; no DB superuser; no payment keys; restricted egress; FFmpeg argument arrays and timeouts |
 | Secrets | Server-side secret manager or `0600` environment file; never in `site/`; never logged |
-| Media abuse | File limits; malformed-file rejection; optional malware scanning; no arbitrary URL ingestion |
+| Media abuse | Approved file limits; automatic type/size validation; malware and file-integrity checks; malformed-file rejection; no arbitrary URL ingestion |
 | Consent | Face/voice/testimonial consent before upload; revocation; disclosure |
 | Logging | Request IDs; no signed URLs, tokens, secrets or full personal data in logs |
 | Retention | Configurable deletion; old signed URLs expire; backups follow policy |
@@ -1185,13 +1197,14 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Email delivery provider for verification and password reset.
 - SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, exact retention defaults, deletion, encryption and recovery remain outstanding.
-- Whether the first public pilot permits 1 GB / 10-minute sources.
+- Numerical total storage quota per account/workspace: **O-026**. The 10 GB figure is not approved.
+- Exact expiry for abandoned incomplete uploads: **O-027**. The 24-hour figure is not approved.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.
 - H.264/AAC patent-licensing posture.
 - Domain, CDN and public-launch approval.
 - Whether a watermark is required on the free/pilot tier.
-- Phase 1 storage sizing: approve 10 GB per workspace, the 160 GB pilot disk and the later 100–500 GB tier as separate limits.
+- Phase 1 storage sizing: the numerical per-account/workspace quota is O-026; the 160 GB pilot disk and later 100–500 GB tier remain planning references.
 - TTS provider, voice inventory, male/female coverage by language, consent evidence and narration quality threshold.
 - Account-deletion grace period, backup deletion window, legal-hold policy and deletion-receipt retention.
 - Payment, credits and pricing remain entirely undecided.

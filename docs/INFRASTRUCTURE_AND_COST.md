@@ -43,14 +43,14 @@ Minimum sizing:
 | Worker | 4–8 vCPU, 8–16 GB RAM | FFmpeg and Whisper are CPU-heavy |
 | PostgreSQL | 2 vCPU, 2–4 GB RAM, 20–50 GB disk | Start small; back up |
 | Queue | 1 small broker | RabbitMQ or Valkey |
-| Object storage | 160 GB pilot disk, approx. 100–120 GB usable media; later 100–500 GB shared tier | Originals, proxies, renders, thumbnails; the 10 GB figure is a per-workspace quota, not the disk size |
+| Object storage | 160 GB future pilot disk, approx. 100–120 GB usable media; later 100–500 GB shared tier | Originals, proxies, renders, thumbnails; the 10 GB figure is an unapproved planning reference, not the disk size |
 | Bandwidth | Metered | Downloads can exceed compute cost at scale |
 
 A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in service fees. That is the recommended first build and test environment.
 
 ### Phase 1 pilot envelope and hosting comparison
 
-The Phase 1 contract narrows the pilot to CPU-only real video and a 10 GB workspace quota. The **$15–$40** figure is a future planning estimate only. No paid service, hosting or spending cap is approved; the founder-approved service budget is **$0**.
+The Phase 1 contract narrows the pilot to CPU-only real video. The **10 GB** workspace figure is an unapproved planning reference; the numerical total quota is **O-026**. The **$15–$40** figure is a future planning estimate only. No paid service, hosting or spending cap is approved; the founder-approved service budget is **$0**.
 
 | Hosting option | Advantages | Disadvantages | Planning cost |
 |---|---|---|---:|
@@ -107,11 +107,11 @@ At 1,000 uploaded minutes per month, plan for roughly 0.5–1 TB before backups 
 
 ### 3.1 Capacity reconciliation
 
-Phase 1 uses three different storage numbers for three different things:
+Planning documents use three different storage numbers for three different things; only the 160 GB and 100–500 GB figures are capacity planning, and none is an approved purchase:
 
 | Figure | Meaning |
 |---|---|
-| **10 GB** | Per-workspace logical quota. It is not the host disk and is not reduced by another workspace's usage. |
+| **10 GB** | Unapproved planning reference for a per-account/workspace logical quota. The numerical value is **O-026**. |
 | **160 GB** | Future pilot host disk. Reserve about 40 GB for the OS, PostgreSQL, containers, queue, logs and safety, leaving about 120 GB for media. |
 | **100–500 GB** | Later shared object-storage tier. It is not the Phase 1 quota and does not fit on the 160 GB pilot disk. |
 
@@ -119,12 +119,12 @@ Planning unit: **one source-minute equivalent = 0.5 GB**. This means one minute 
 
 | Capacity | Calculation | Planning result |
 |---|---:|---|
-| One 10 GB workspace | 10 / 0.5 | About **20 source-minute equivalents**; warn at 8 GB (about 16). |
-| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**, leaving about 5 GB of the 10 GB quota for revisions or extra renders. |
+| One 10 GB planning workspace | 10 / 0.5 | About **20 source-minute equivalents**; not an approved quota. |
+| One maximum 10-minute upload | 10 × 0.5 | About **5 GB including normal derivatives**; compare with the future approved quota (O-026). |
 | 160 GB pilot disk | (160 − 40) / 0.5 = 240; apply 20% headroom | About **180–240 source-minute equivalents across all workspaces**, not per workspace. |
 | Later 100–500 GB shared tier | 100 / 0.5 to 500 / 0.5 | About **200–1,000 source-minute equivalents** before backups. |
 
-These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention on the pilot. The per-workspace 10 GB quota remains authoritative even when the host or shared tier has spare capacity.
+These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention on the pilot. The approved per-account/workspace quota (O-026) will be authoritative once recorded.
 
 Egress is a separate cost. A single 30 s 1080p download can be 20–80 MB; 10,000 downloads can be 0.2–0.8 TB. Use signed URLs, expiry, download limits and a CDN only when the volume justifies it.
 
@@ -174,7 +174,7 @@ The component range below is an unconstrained estimate and is **not** spending a
 | Backups / monitoring | $1 | $10 |
 | **Total** | **$15** | **$80 unconstrained; no approved cap** |
 
-Assumptions: one small region; about 180–240 source-minute equivalents across all workspaces on a 160 GB pilot after overhead; a single workspace is capped at 10 GB (about 20 source-minute equivalents); later 100–500 GB shared storage is a separate cost; no CDN, no paid AI, no 24/7 GPU.
+Assumptions: one small region; about 180–240 source-minute equivalents across all workspaces on a 160 GB pilot after overhead; a single workspace was assumed capped at 10 GB (about 20 source-minute equivalents), but the approved quota is O-026; later 100–500 GB shared storage is a separate cost; no CDN, no paid AI, no 24/7 GPU.
 
 ### T2 — photo and campaign
 
@@ -217,11 +217,14 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 
 | Limit | Phase 1 value |
 |---|---:|
-| Max upload | 1 GB |
+| Max product photograph | 20 MB per file |
+| Max short demonstration video | 500 MB per file |
 | Max source duration | 10 minutes |
+| Max accepted source resolution | 4K (acceptance only) |
+| Max simultaneous upload sessions | 2 per user |
 | Output duration | 5–60 seconds |
-| Max source resolution | 3840×2160 |
-| Workspace storage | 10 GB |
+| Per-account/workspace storage quota | **OPEN / O-026** |
+| Abandoned incomplete-upload expiry | **OPEN / O-027** |
 | Concurrent jobs per workspace | 2 |
 | Global worker concurrency | 2 |
 | Renders per day | 10 |
@@ -230,7 +233,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | GPU | Disabled |
 | Paid AI APIs | Disabled |
 
-The 10 GB figure is a per-workspace logical quota; the 160 GB figure is the host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
+The 10 GB figure is an unapproved per-account/workspace planning reference; the numerical quota is O-026. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

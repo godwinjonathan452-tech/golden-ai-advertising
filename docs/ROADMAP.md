@@ -86,7 +86,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 - Signed downloads, retention and audit record.
 - Existing 68 checks still pass.
 
-**Phase 1 limits:** 1 GB upload, 10-minute source, 5–60 second output, 10 GB per-workspace logical storage, CPU only, no GPU or paid API. The 160 GB figure is the pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
+**Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The numerical per-account/workspace storage quota is **OPEN / O-026**; abandoned-upload expiry is **OPEN / O-027**. The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 

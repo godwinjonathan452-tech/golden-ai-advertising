@@ -59,7 +59,7 @@ No step may silently skip the approval gate. A render may be repeated from the s
 ### 4.1 Gallery upload
 
 - Accept phone or desktop video through a file input.
-- The limit is open in O-016. The Phase 1 contract proposes **1 GB / 10 minutes**; a 15–120 second / 500 MB fixture is a local test subset, not an approved production limit. Do not treat either as approved until O-016 is recorded.
+- A-030 approves **20 MB per product photograph**, **500 MB per short demonstration video**, **10 minutes** maximum source duration, **4K** maximum accepted source resolution and **2 simultaneous upload sessions per user**. The 4K limit is an acceptance limit, not a processing or export requirement. The numerical total storage quota and abandoned-upload expiry remain open (O-026/O-027).
 - Validate the container and codec with `ffprobe`; do not trust the filename or browser MIME type.
 - Reject unsupported, corrupt, encrypted or decompression-bomb inputs.
 - Store the original under a private object key with a SHA-256 checksum.
@@ -282,7 +282,7 @@ approved EDL + immutable source + approved assets
 | 1:1 square | Feed, catalogue | 1080 × 1080 |
 | 16:9 horizontal | YouTube, web, presentation | 1920 × 1080 |
 | 4:5 portrait | Feed / print preview | 1080 × 1350 |
-| Optional 4K | Approved higher-cost tier | 2160 × 3840 / 3840 × 2160 |
+| Optional 4K | Source acceptance only; not a guaranteed export tier | 2160 × 3840 / 3840 × 2160 |
 
 The existing studio already offers 4:5, 1:1, 9:16 and 16:9 posters and 720p video sizes. The server target is 1080p; 4K is not promised.
 
