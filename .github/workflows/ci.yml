@@ -44,5 +44,11 @@ jobs:
       - name: Local video renderer checks
         run: node tests/check_renderer.js
 
+      - name: Multi-clip sequence checks
+        run: node tests/check_multi_clip.js
+
       - name: Local video renderer browser check
         run: python3 tests/check_renderer_browser.py
+
+      - name: Multi-clip browser check
+        run: python3 tests/check_multi_clip_browser.py

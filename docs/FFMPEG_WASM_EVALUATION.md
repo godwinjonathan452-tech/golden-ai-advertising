@@ -145,3 +145,10 @@ Retrieved 5 December 2026:
   <https://www.npmjs.com/package/@ffmpeg/core-mt/v/0.12.10>
 - `@ffmpeg/ffmpeg` package metadata:
   <https://www.npmjs.com/package/@ffmpeg/ffmpeg/v/0.12.15>
+
+## Milestone 3A note (2 Dec 2026)
+
+Milestone 3A reuses the same browser `MediaRecorder` adapter for an ordered
+sequence of up to six clips. It adds no FFmpeg, no GPL core, no MP4 and no new
+dependency. The aggregate limits are recorded in A-045 and
+`docs/TEST_REGISTER.md`. This evaluation and O-030 remain unchanged.

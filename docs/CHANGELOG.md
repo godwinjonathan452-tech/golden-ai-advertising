@@ -1,5 +1,69 @@
 # Changelog
 
+## 2 Dec 2026 — Real Product Demonstration Editor milestone 3A: ordered multi-clip sequence
+
+**Goal:** extend the working single-clip local renderer to an ordered sequence of product clips, without a server, paid API, FFmpeg or MP4 export.
+
+### Implemented
+
+- Added `site/studio-clips.js`, a pure clip model for ordered clips, per-clip trims, duration/byte totals, move/remove, sequence plans and safe plan restoration.
+- Added a **multiple-file** product-video input. Up to six clips can be selected in one picker action or added in later actions.
+- Added a clip list with active-clip highlighting, file name, size, source duration, selected duration, edit, move up, move down and remove controls.
+- Added per-clip trim state. Switching clips loads that clip into the existing source preview and keeps its own start/end range.
+- Added sequence preview that plays the selected ranges in order.
+- Added one sequential WebM render: one canvas capture stream, one audio graph and one `MediaRecorder`; the hidden video element switches from clip to clip.
+- Added sequence limits: 6 clips, 100 MB per clip, 60 seconds per clip, 180 seconds total, 300 MB aggregate source, 1280 px longest edge, 30 fps.
+- Preserved source audio when available and added an explicit mute path for the whole sequence.
+- Added `golden-demo-sequence/v1` edit-plan JSON. It stores clip order, names, sizes, durations, trims and edit instructions; it never stores `File` objects or blob URLs.
+- Added sequence plan restore only when every clip fingerprint matches, so a stale plan cannot be applied to different footage.
+- Added stale-output invalidation when a clip is added, trimmed, reordered, removed, muted or annotated.
+- Added honest error states for too many clips, too-long sequences, oversized aggregate sources, missing sources/URLs, invalid trims, unsupported audio capture and recorder failures.
+- Added `tests/check_multi_clip.js` (16 checks), `tests/check_multi_clip_browser.py` (33 real Chromium checks) and `tests/multi_clip_browser_test.js`.
+- Added both suites to CI.
+
+### Files
+
+- `site/studio-clips.js` — new ordered clip model, limits, sequence plan and plan matching.
+- `site/studio-editor.js` — clip list, per-clip trim, reorder/remove, sequence preview, sequence render wiring and plan restore.
+- `site/studio-renderer.js` — sequence validation and sequential canvas/MediaRecorder renderer.
+- `site/studio.html` — multiple input, clip list, sequence summary, preview and render copy.
+- `site/studio-editor.css` — clip list and mobile action styles.
+- `site/index.html` — honest multi-clip capability copy.
+- `tests/check_multi_clip.js`, `tests/check_multi_clip_browser.py`, `tests/multi_clip_browser_test.js` — new tests.
+- `tests/check_app.py`, `tests/check_renderer.js`, `.github/workflows/ci.yml` — integration and CI updates.
+- `README.md`, `AGENTS.md`, `docs/TEST_REGISTER.md`, `docs/CHANGELOG.md`, `docs/DECISIONS.md` (A-045), `docs/FEATURES.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/TECHNOLOGY_AND_LICENSES.md`, `docs/PHASE_1_TECHNICAL_CONTRACT.md`, `docs/PRODUCTION_ENGINE.md`, `docs/QUALITY_AND_TEST_STRATEGY.md`, `docs/LOCAL_DEVELOPMENT_PLAN.md`, `docs/INFRASTRUCTURE_AND_COST.md`, `docs/README.md` — status and evidence updates.
+
+### Verification
+
+- 23/23 static checks pass.
+- 10/10 canvas text checks pass.
+- 3/3 image checks pass.
+- 27/27 engine checks pass.
+- 5/5 WebM checks pass.
+- 13/13 editor checks pass.
+- 13/13 renderer checks pass.
+- 16/16 multi-clip checks pass.
+- **110/110 non-browser checks pass.**
+- **62/62 optional real-browser checks pass** (29 single-clip + 33 multi-clip).
+- The M2 single-clip browser harness was rerun after the sequence changes: **29/29 PASS**.
+- The multi-clip browser harness recorded two synthetic 2.6-second WebM clips with audio, loaded both through the real multiple-file input, reordered and trimmed them to a 2.0-second sequence, previewed it, rendered one **2.0-second, 320×240 WebM** with `video/webm;codecs=vp9,opus`, and decoded **12,153 audio bytes**.
+- The real sequence download produced `clip-two-sequence-trim.webm` with EBML header `1A45DFA3`; observed runs were **41,720–42,827 bytes**.
+- Muted sequence render reported **0 decoded audio bytes**.
+- Cancel returned “Rendering cancelled”, hid the preview and disabled the download.
+- Sequence plan saved as `golden-demo-sequence/v1`; clearing it returned the output to “Not saved”.
+- Removing a clip left both browser source files intact.
+- The 390 px layout had `scrollWidth 390` against `innerWidth 390`, with no horizontal overflow.
+
+### Boundaries
+
+- The sequence output is WebM, desktop-first and limited to six clips. It is not MP4, FFmpeg, transitions, captions, narration or a server-quality deliverable.
+- Clips are decoded one at a time, but all selected source files remain in memory. Large sequences can still exhaust a phone browser; the render control is disabled above the limits.
+- No source or output is uploaded. No server, database, account, payment, AI service or paid dependency was added.
+- No deployment was performed and no money was spent.
+- FFmpeg.wasm remains blocked on O-030; no GPL core was added.
+- M2 and M3A commits remain local until the founder authorizes a push.
+
+
 ## Unreleased — Real Product Demonstration Editor milestone 2: actual local WebM render
 
 **Goal:** move from an edit-plan-only milestone to an actual edited video that the seller can preview and download, without a server, paid API or unreviewed GPL bundle.

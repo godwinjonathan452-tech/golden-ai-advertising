@@ -68,7 +68,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Goal:** a seller can upload or record a real product demonstration and receive a reviewable, truthful advertisement.
 
-**Contract status:** technical contract and decisions documented in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). **Browser editor milestones 1–2 implemented; backend pipeline not started.**
+**Contract status:** technical contract and decisions documented in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). **Browser editor milestones 1–3A implemented; backend pipeline not started.**
 
 **Scope:**
 
@@ -84,9 +84,9 @@ The phases are priorities, not permission to remove or abandon any approved feat
 - Music/SFX mixing with ducking and loudness normalisation.
 - 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 exports.
 - Signed downloads, retention and audit record.
-- All 94 current checks still pass (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser renderer harness.
+- All 110 current non-browser checks still pass, plus the optional 62 real-browser checks (29 single-clip + 33 multi-clip).
 
-**Browser milestones 1–2:** local video selection, preview, metadata validation, non-destructive trim plan and edit-plan JSON, followed by a single-clip trimmed WebM render with optional source audio. The renderer is browser `MediaRecorder`, limited to 100 MB source, 60-second selected range, 1280 px longest edge and 30 fps. The source is never overwritten or uploaded. No backend, ASR, FFmpeg, MP4 or multi-clip export is implemented.
+**Browser milestones 1–3A:** local video selection, preview, metadata validation, non-destructive trim plans, ordered multi-clip editing, sequence preview and a sequential WebM render with optional source audio. The renderer is browser `MediaRecorder`, limited to 100 MB per clip, 60 seconds per clip, 6 clips, 180 seconds total, 300 MB aggregate source, 1280 px longest edge and 30 fps. Originals are never overwritten or uploaded. No backend, ASR, FFmpeg, MP4, transitions or generated scenes are implemented.
 
 **Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity (A-033); completed-asset retention and deletion are **approved by A-034** (90/7/30-day periods by asset category, 30-day account-deletion grace, 30-day backups, 2-year deletion records). The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
 
@@ -94,7 +94,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future option only. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027. Frontend visibility remains O-001; the exact backend repository name, owner, access rules and secret management remain O-029.
 
-**Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 94 current checks.
+**Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 110 current non-browser checks.
 
 **Phase 1 founder decisions still required:** French beta and TTS/voice inventory. Upload, storage and retention limits are approved by A-030 through A-034 and are not open. Retention and deletion are approved by A-034. Backup storage, frequency, encryption, 24-hour RPO target, 12-hour RTO target (4-hour future target), monthly restore testing and failure alerts are approved by A-035 through A-041; the RPO and RTO are unverified targets and no backup or restore system is implemented. H.264/AAC MP4 remains the required export; codec flexibility is an architectural requirement and commercial patent clearance is a pre-launch legal gate under A-042. No codec licence has been purchased or legal clearance claimed. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Email delivery is local Mailpit capture only under A-043; no hosted email provider is selected or activated, and hosted delivery requires separate founder approval. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
@@ -274,4 +274,4 @@ The original GOLDEN DIGITAL repository must remain untouched by this project's w
 - No deployment, push, merge or paid activation without explicit approval.
 - Original footage is preserved; edits are non-destructive.
 - No invented product demonstration, testimonial, result or claim.
-- The existing browser-only application and its 94 checks remain working.
+- The existing browser-only application and its 110 non-browser checks remain working.

@@ -2,7 +2,7 @@
 
 **Status:** target strategy for the approved expansion. The current suite remains the release gate for v1.2.1.
 
-The existing studio has 68 legacy automated checks, 13 Real Product Demonstration Editor checks and 13 local renderer checks, for 94 current checks. The expansion must add tests without weakening or replacing them.
+The existing studio has 68 legacy automated checks, 13 Real Product Demonstration Editor checks, 13 local renderer checks and 16 multi-clip sequence checks, for 110 current non-browser checks. The expansion must add tests without weakening or replacing them.
 
 ---
 
@@ -35,10 +35,12 @@ node tests/check_studio.js        # 27 checks
 node tests/check_webm.js           # 5 checks
 node tests/check_editor.js         # 13 checks
 node tests/check_renderer.js       # 13 checks
-python3 tests/check_renderer_browser.py  # 29 checks; skips without Chromium
+node tests/check_multi_clip.js     # 16 checks
+python3 tests/check_renderer_browser.py   # 29 checks; skips without Chromium
+python3 tests/check_multi_clip_browser.py # 33 checks; skips without Chromium
 ```
 
-Total: **94 checks**, plus 29 optional real-browser checks.
+Total: **110 non-browser checks**, plus **62 optional real-browser checks** (29 single-clip + 33 multi-clip).
 
 The browser-only path must keep working when the backend is unavailable. A failed backend must not break the existing poster, copy or local video tools.
 
@@ -203,7 +205,7 @@ The current mobile checks must continue to pass.
 
 A phase is not releasable until:
 
-1. The current 94 checks pass.
+1. The current 110 non-browser checks pass.
 2. New unit and integration tests pass.
 3. Media outputs pass `ffprobe` and browser playback.
 4. A consent-cleared fixture set passes.
@@ -241,6 +243,6 @@ Before Phase 1 UI work, build the backend contract tests and the EDL tests. Befo
 - captions;
 - three MP4 exports;
 - signed download;
-- existing 94 checks still green.
+- existing 110 non-browser checks still green.
 
 That is the minimum evidence for a truthful Phase 1.

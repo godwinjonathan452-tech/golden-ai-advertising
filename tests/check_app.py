@@ -30,7 +30,8 @@ REQUIRED_IDS = {
         "downloadVideo", "voiceSelect", "downloadSubtitle", "plansGrid",
         "demoVideoInput", "demoVideoPreview", "demoTimeline", "demoDownloadPlan",
         "demoOutputRendered", "demoRenderBtn", "demoCancelRender", "demoRenderProgress",
-        "demoRenderStatus", "demoRenderedPreview", "demoDownloadRendered"
+        "demoRenderStatus", "demoRenderedPreview", "demoDownloadRendered",
+        "demoClipList", "demoClipSummary", "demoPreviewSequence"
     ],
 }
 

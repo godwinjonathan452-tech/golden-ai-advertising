@@ -172,8 +172,8 @@ check("the studio page includes the local render controls", () => {
         assert(html.includes('id="' + id + '"'), "missing #" + id);
     }
     assert(html.includes('src="studio-renderer.js"'), "renderer script is not loaded");
-    assert(html.includes("100 MB source"), "render size limit is not stated");
-    assert(html.includes("60 seconds selected range"), "render duration limit is not stated");
+    assert(html.includes("100 MB per clip"), "render size limit is not stated");
+    assert(html.includes("60 seconds per clip"), "render duration limit is not stated");
     assert(html.includes("720p maximum output"), "render output limit is not stated");
 });
 

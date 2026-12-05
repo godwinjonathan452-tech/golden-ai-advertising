@@ -1,7 +1,7 @@
 # Documentation index
 
 **Product:** GOLDEN AI ADVERTISING STUDIO
-**Current runtime:** v1.2.1, with Real Product Demonstration Editor milestones 1–2 (local trim plan and single-clip WebM render).
+**Current runtime:** v1.2.1, with Real Product Demonstration Editor milestones 1–3A (ordered multi-clip trim plans and single-clip or sequential local WebM render).
 **Target architecture:** the approved expansion described in these documents; **not implemented**.
 **Founder and final authority:** Godwin Jonathan
 

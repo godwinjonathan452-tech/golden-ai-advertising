@@ -142,7 +142,7 @@ node tests/check_renderer.js
 python3 tests/check_renderer_browser.py
 ```
 
-The current suite must remain **94/94** (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser harness.
+The current suite must remain **110/110** non-browser checks, plus the optional 62 real-browser checks (29 single-clip + 33 multi-clip).
 
 ### 5.2 Local backend tests
 
@@ -182,7 +182,7 @@ Use the real local stack for integration tests where practical. Do not replace t
 10. Retry a transient failure; verify no duplicate export.
 11. Delete a source and render; verify derived objects and URLs fail.
 12. Restore a local backup; verify deletion records are re-applied.
-13. Run all 94 current checks.
+13. Run all 110 current non-browser checks.
 
 No step may use real customer data.
 
@@ -289,6 +289,6 @@ Do not start the local skeleton until:
 2. The founder records the blocking decisions in `docs/DECISIONS.md`.
 3. The support and incident-response plan is approved as a proposed procedure.
 4. The local stack is confirmed to use synthetic/founder-owned data only.
-5. The existing 94 checks pass.
+5. The existing 110 non-browser checks pass.
 
 The local plan does not authorise a public deployment, real customer data or a paid service.

@@ -19,7 +19,7 @@
 
 The studio accepts image files up to 12 MB and local product videos up to 500 MB, 10 minutes and 4K. Images are decoded locally; videos are previewed locally and a separate edit plan is stored or downloaded. Neither is sent to a server. The editor never overwrites the selected source file.
 
-The local renderer has a stricter, separate limit: 100 MB source, 60-second selected range, 1280 px longest edge and 30 fps. It reads the selected source through the browser, writes a WebM blob in memory and offers a download. It does not upload the source or output. A file larger than the render limit remains editable through the trim plan, but the render control is disabled with an explanation.
+The local renderer has stricter, separate limits: 100 MB per clip, 60 seconds per clip, at most 6 clips, 180 seconds total selected duration, 300 MB aggregate source, 1280 px longest edge and 30 fps. It reads the selected clips through the browser, writes one WebM blob in memory and offers a download. It does not upload the sources or output. A clip larger than the render limit remains editable through the trim plan, but the render control is disabled with an explanation.
 
 The browser is not a trusted security boundary. A future server must repeat every validation: file type, decoded dimensions, byte size, content policy and malware handling.
 
@@ -90,7 +90,9 @@ The frontend repository’s public/private visibility is **not decided**. **O-00
 | Background removal is a heuristic | Label it; allow manual replacement |
 | Generated claims may be misleading | Claim scanner, quality gate and human review |
 | Video export depends on `MediaRecorder` | Desktop-first label and capability check |
-| Local render can consume CPU and memory on a large source | Hard 100 MB source / 60-second range / 1280 px limits; source is never uploaded; cancel stops the recorder and clears the partial result |
+| Local render can consume CPU and memory on a large source | Hard 100 MB per-clip / 60-second per-clip / 6-clip / 180-second / 300 MB aggregate / 1280 px limits; sources are never uploaded; cancel stops the recorder and clears the partial result; only one clip is decoded at a time during sequence render |
+| A long multi-clip sequence can exhaust a phone browser | The render control is disabled above the limits; only one clip is decoded at a time; the UI labels the sequence as desktop-first; cancel stops the recorder and clears the partial result |
+| Sequence audio capture may fail in a browser | The renderer reports the unsupported/blocked state and offers a muted path; it never claims audio was included when it was not |
 | Local output is not server-validated or malware-scanned | The user downloads their own browser-generated file; no output is uploaded or shared; the interface does not claim server quality control |
 | FFmpeg.wasm would add GPL and CSP obligations | Not bundled; O-030 and a CSP/security review are required before any FFmpeg.wasm integration |
 | Device voices vary by browser and operating system | Label browser speech, not neural voice |
@@ -367,5 +369,5 @@ No Phase 1 public deployment until:
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
 8. The A-034 retention policy is approved; the privacy copy must be approved before real customer data.
 9. The proposed customer-support and incident-response plan is approved and staffed.
-10. All 94 current checks still pass (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser renderer harness.
+10. All 110 current non-browser checks still pass, plus the optional 62 real-browser checks (29 single-clip + 33 multi-clip).
 11. The founder explicitly approves deployment.

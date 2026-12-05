@@ -268,7 +268,7 @@ The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-u
 
 ## 7. What remains free
 
-- The current static studio and its 94 automated checks.
+- The current static studio and its 110 automated non-browser checks.
 - Local browser posters, copy, Creative Director, intelligence review and WebM recording.
 - Local Docker Compose development.
 - FFmpeg, faster-whisper, Kokoro, Piper, BiRefNet, PySceneDetect, PostgreSQL, Celery and SeaweedFS under their respective licences.

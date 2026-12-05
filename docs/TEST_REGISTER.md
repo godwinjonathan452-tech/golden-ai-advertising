@@ -10,7 +10,9 @@ node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
 node tests/check_renderer.js
+node tests/check_multi_clip.js
 python3 tests/check_renderer_browser.py
+python3 tests/check_multi_clip_browser.py
 ```
 
 ## Automated results
@@ -24,9 +26,11 @@ python3 tests/check_renderer_browser.py
 | `tests/check_webm.js` | 5 | PASS | The real WebM duration patch inserts or updates Duration, preserves the Segment and updates Info size |
 | `tests/check_editor.js` | 13 | PASS | The real editor module validates video files and metadata, enforces approved limits, normalizes trim ranges, keeps source/edit/output separate, and checks the page integration and no-network boundary |
 | `tests/check_renderer.js` | 13 | PASS | The real renderer module enforces 100 MB / 60 s / 1280 px / 30 fps limits, validates ranges and file types, selects WebM codecs, separates source/edit/output, reports unsupported browsers and checks page integration and no-network boundaries |
+| `tests/check_multi_clip.js` | 16 | PASS | The real clip model enforces 6 clips / 180 s / 300 MB aggregate / 60 s per clip, calculates durations, moves and removes clips without mutation, rejects invalid trims, builds a safe sequence plan, restores matching plans, and checks sequence validation and page integration |
 | `tests/check_renderer_browser.py` | 29 | PASS | A real Chromium page records a synthetic WebM with audio, renders a 1.5 s trim, checks duration, dimensions, source audio, format, progress, playback, real download, muted output, cancel and corrupt-source error states. Skips only when Chromium is unavailable |
+| `tests/check_multi_clip_browser.py` | 33 | PASS | A real Chromium page records two synthetic WebM clips with audio, loads both through the real multiple-file input, trims and reorders them, previews the sequence, renders one 2.0 s WebM with audio, downloads it, renders muted, cancels, saves the sequence plan, removes a clip and checks the 390 px layout |
 
-**Total non-browser automated checks: 94 passed. Optional real-browser harness: 29/29 passed.**
+**Total non-browser automated checks: 110 passed. Optional real-browser harness: 62/62 passed (29 single-clip + 33 multi-clip).**
 
 ## Real Product Demonstration Editor — browser milestone 1
 
@@ -84,6 +88,35 @@ python3 tests/check_renderer_browser.py
 | Corrupt source | Pass — browser decode error shown; no render claim |
 
 **Honesty note:** the local render is a real WebM output and a real download. It is not MP4, not FFmpeg, not multi-clip, not captioned, not narrated and not a server-quality deliverable. The browser harness uses a synthetic source, not a real phone-camera fixture. The source and output never leave the device. FFmpeg.wasm is not bundled; see [`FFMPEG_WASM_EVALUATION.md`](FFMPEG_WASM_EVALUATION.md) and O-030.
+
+## Multi-clip sequence — browser milestone 3A
+
+**Scope:** ordered selection of up to six local clips, per-clip trim, reorder, remove, sequence preview, sequence edit-plan JSON and one sequential WebM render with optional source audio. No server, FFmpeg.wasm, MP4, transitions, ASR or generated scenes are involved.
+
+| Check | Result |
+|---|---|
+| `node tests/check_multi_clip.js` | **16/16 PASS** |
+| `python3 tests/check_multi_clip_browser.py` | **33/33 PASS** |
+| Limits: 6 clips, 100 MB per clip, 60 s per clip, 180 s total, 300 MB aggregate, 1280 px longest edge, 30 fps | Pass |
+| Ordered clip list, move up/down and remove without deleting source files | Pass |
+| Per-clip trim state and total selected duration | Pass |
+| Invalid clip, invalid range, too many clips and oversized sequence rejected | Pass |
+| Sequence plan separates clips, edit instructions and output; no file or blob URL | Pass |
+| Sequence plan restores only when the clip fingerprints match | Pass |
+| Two synthetic 2.6 s clips with audio recorded in Chromium | Pass — about 48 KB each |
+| Both clips loaded through the real multiple-file input | Pass — “2 clips loaded locally”; list shows 2 |
+| Reorder and per-clip trims | Pass — order changed to `clip-two.webm,clip-one.webm`; total selected 2.0 s |
+| Complete sequence preview | Pass — started and finished in order |
+| Sequential render | Pass — 2.0 s, 320×240, `video/webm;codecs=vp9,opus`, `2 clips` |
+| Source audio | Pass — metadata “Source audio included”; playback decoded 12,153 audio bytes |
+| Real download | Pass — `clip-two-sequence-trim.webm`, 41,720–42,827 bytes across observed runs, EBML header `1A45DFA3` |
+| Muted sequence | Pass — “Muted by request”; no decoded audio bytes |
+| Cancel sequence | Pass — status “Rendering cancelled”; preview hidden; download disabled |
+| Save and clear sequence plan | Pass — `golden-demo-sequence/v1` saved; output returns to “Not saved” |
+| Remove clip | Pass — list drops to 1 card while the browser still holds both source files |
+| Mobile layout at 390 px | Pass — `scrollWidth 390`, `innerWidth 390`, clip list 313 px |
+
+**Honesty note:** the multi-clip output is a real sequential WebM and a real download. It is not MP4, not FFmpeg, not transitions, not captions, not narration and not a server-quality deliverable. The browser harness uses synthetic clips, not real phone-camera fixtures. Only one clip is decoded at a time, but all source files remain selected in memory. The source and output never leave the device. FFmpeg.wasm remains unbundled; O-030 remains open.
 
 ## Architecture expansion — documentation-only verification
 
@@ -167,7 +200,7 @@ The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md)
 | AC-10 | Three MP4s are produced | Exact dimensions/fps/codec/duration; `ffprobe` passes | Not executed |
 | AC-11 | Secure downloads work | Authenticated URL; unauthorised/expired fails; audit | Not executed |
 | AC-12 | Errors retry safely | Retry matrix; idempotency; no duplicate export | Not executed |
-| AC-13 | Existing studio remains intact | All 94 current checks pass; no `site/` regression | Not executed for Phase 1; current 94 pass |
+| AC-13 | Existing studio remains intact | All 110 current non-browser checks pass; no `site/` regression | Not executed for Phase 1; current 110 pass |
 
 The acceptance gate is not satisfied until these are executed on a declared test environment and recorded here with real command output, fixture hashes and media metadata.
 

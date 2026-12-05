@@ -521,6 +521,6 @@ Phase 1 is complete only when all of the following have been demonstrated on rea
 9. 9:16, 1:1 and 16:9 MP4 exports pass `ffprobe` and play.
 10. The render is reproducible from source + EDL.
 11. No output contains an unapproved synthetic scene or voice.
-12. The existing 94 current checks still pass (81 at milestone 1 + 13 renderer checks), plus the optional 29-check real-browser renderer harness.
+12. The existing 110 current non-browser checks still pass, plus the optional 62 real-browser checks (29 single-clip + 33 multi-clip).
 
 Until these are met, Phase 1 is **not built**.

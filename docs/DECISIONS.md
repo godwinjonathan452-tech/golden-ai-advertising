@@ -48,6 +48,7 @@
 | A-042 | O-015 decided: H.264/AAC MP4 remains a required export format; commercial codec patent clearance is deferred to a pre-launch legal review; export architecture remains codec-flexible; no codec licences purchased now; no paid commitment or service activation; no claim of legal clearance before review. | Founder instruction, this task; recorded below. |
 | A-043 | O-019 decided: Mailpit is approved for local development email capture/testing; no real emails during local development; no hosted email provider selected or activated yet; hosted delivery deferred until real hosted verification or password-reset emails are necessary; any hosted provider selection/activation requires separate founder approval; no paid email services, subscriptions, accounts or spending authorized. | Founder instruction, this task; recorded below. |
 | A-044 | Milestone 2 uses a browser `MediaRecorder` WebM adapter for the actual trimmed render. Limits: 100 MB source, 60-second selected range, 1280 px longest edge, 30 fps, WebM; source audio is included when the browser exposes it and the user can render muted. The source is never uploaded or overwritten. The GPL-2.0-or-later FFmpeg.wasm core is **not bundled** pending O-030. MP4, multi-clip editing, captions, cinematic scenes and AI video remain outside this milestone. | Founder instruction for Milestone 2; `site/studio-renderer.js`; `tests/check_renderer.js`; `tests/check_renderer_browser.py`; `docs/FFMPEG_WASM_EVALUATION.md`. |
+| A-045 | Milestone 3A extends the browser `MediaRecorder` adapter to an ordered multi-clip sequence: up to 6 clips, 100 MB per clip, 60 seconds per clip, 180 seconds total, 300 MB aggregate source, 1280 px longest edge, 30 fps, WebM; source audio is included when available and the user can render muted. One canvas stream and one recorder produce the sequence; clips are decoded one at a time. The source files are never uploaded or overwritten. No FFmpeg, MP4, transitions, ASR, captions or paid service is added. | Founder instruction for Milestone 3A; `site/studio-clips.js`; `site/studio-renderer.js`; `tests/check_multi_clip.js`; `tests/check_multi_clip_browser.py`. |
 
 ## Open — founder decision required
 
@@ -273,7 +274,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-023 — Phase 1 acceptance gate
 
-**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the current 94 checks (81 at milestone 1 + 13 renderer checks).
+**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the current 110 non-browser checks.
 
 **Alternatives considered:** manual demo-only acceptance; screenshot-only proof; unit tests without media inspection; accepting a rendered file because it opens. These are insufficient for a media pipeline.
 
@@ -601,6 +602,38 @@ tests/check_renderer_browser.py` records a synthetic source with audio, renders
 a 1.5-second trimmed clip, checks duration/dimensions/audio/playback, verifies a
 real downloaded WebM file and exercises muted render, cancel and corrupt-source
 error states. It skips only when Chromium is unavailable.
+
+### A-045 — Milestone 3A ordered multi-clip sequence (engineering decision, not a founder spending or deployment approval)
+
+**Decision:** Milestone 3A composes an ordered list of up to six local video
+clips into one sequential WebM. Each clip keeps a non-destructive trim range.
+The sequence renderer uses one canvas capture stream, one audio graph and one
+`MediaRecorder`, switching the hidden video element from clip to clip. Clips are
+decoded one at a time; all source files remain selected in memory so the user
+can re-trim or reorder without re-uploading.
+
+**Limits:** 6 clips, 100 MB per clip, 60 seconds per selected clip range,
+180 seconds total selected duration, 300 MB aggregate source, 1280 px longest
+edge, 30 fps, WebM. The first clip sets the output frame; other aspect ratios
+are letterboxed. Source audio is included when the browser exposes it and the
+user has not selected mute.
+
+**Why these limits:** they keep the browser within the same conservative
+single-clip envelope while bounding total decode time and memory. They are not
+a server-quality promise. A phone may not encode a long sequence reliably.
+
+**Boundary:** this decision does not approve MP4/H.264 export, transitions,
+overlays, per-clip audio mixing, captions, ASR, cinematic scenes, AI presenters,
+paid services or deployment. A-042's codec patent gate, A-044's single-clip
+renderer decision and A-026's zero budget remain in force.
+
+**Verification:** `node tests/check_multi_clip.js` checks ordering, duration,
+limits, invalid ranges, plan safety and page integration. `python3
+tests/check_multi_clip_browser.py` records two synthetic clips with audio,
+loads both through the real multiple-file input, reorders and trims them,
+previews the sequence, renders and downloads a 2.0-second WebM, checks audio and
+muted output, cancels a render, saves the sequence plan, removes a clip and
+checks the 390 px layout. It skips only when Chromium is unavailable.
 
 ## Not decided by an agent
 

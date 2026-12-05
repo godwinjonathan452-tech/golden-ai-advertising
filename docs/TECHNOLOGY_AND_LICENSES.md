@@ -149,6 +149,12 @@ output, not an edit-plan placeholder. It is not FFmpeg, not MP4 and not a
 multi-scene cinematic renderer. The source is never uploaded or overwritten.
 See `docs/FFMPEG_WASM_EVALUATION.md` and `docs/DECISIONS.md` A-044.
 
+Milestone 3A reuses the same browser APIs for an ordered sequence: 6 clips,
+100 MB per clip, 60 seconds per clip, 180 seconds total, 300 MB aggregate
+source, 1280 px longest edge, 30 fps, optional source audio and an explicit
+mute. One canvas stream and one recorder produce the sequence; clips are decoded
+one at a time. This adds no dependency, no FFmpeg and no MP4. See A-045.
+
 Mediabunny is a browser media reading/writing library under MPL-2.0. It can support preview and container work; final delivery still goes through the server renderer.
 
 ### 3.3 Speech-to-text

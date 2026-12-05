@@ -29,6 +29,7 @@ This repository is a **separate application** from the GOLDEN DIGITAL website. I
 | Creative Director | Working, rule-based |
 | GOLDEN Intelligence review layer | Working, rule-based |
 | 5-scene video plan and WebM export | Working, desktop-first; duration metadata repaired locally |
+| Real Product Demonstration Editor | Working, limited: up to 6 clips, per-clip trims, reorder, sequence preview and one local WebM render; no MP4, transitions or ASR |
 | Browser voice preview | Working, device voices |
 | Subtitle SRT export | Working |
 | Brand Memory and local drafts | Working, browser storage |
@@ -39,11 +40,11 @@ The application never claims that an unconnected AI, voice, music, presenter or 
 
 ---
 
-## Architecture expansion — backend approved, not built; browser editor milestone 1 implemented
+## Architecture expansion — backend approved, not built; browser editor milestones 1–3A implemented
 
 The founder approved a larger advertising-production platform: real product-video editing, photo-to-video, AI video generation, hybrid advertisements, a coordinating AI Production Director, voice and language, global adaptation and phased delivery.
 
-**None of that platform is implemented.** The current runtime remains the browser-only v1.2.1 studio. The planning documents are:
+**The server-side platform is not implemented.** The current runtime remains the browser-only v1.2.1 studio, now with a local Real Product Demonstration Editor that selects, orders, trims and renders multiple clips as one WebM. The planning documents are:
 
 - [`docs/README.md`](docs/README.md) — documentation index
 - [`docs/PHASE_1_TECHNICAL_CONTRACT.md`](docs/PHASE_1_TECHNICAL_CONTRACT.md) — Phase 1 real-video contract: hosting, storage, accounts, APIs, EDL, exports, quotas, retries and acceptance criteria (contract only; not implemented)
@@ -83,12 +84,14 @@ node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
 node tests/check_renderer.js
+node tests/check_multi_clip.js
 python3 tests/check_renderer_browser.py
+python3 tests/check_multi_clip_browser.py
 ```
 
-The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch. `check_editor.js` exercises the real editor validation and edit-plan module. `check_renderer.js` exercises the real local renderer limits and output planning. `check_renderer_browser.py` is a real Chromium check; it skips when Chromium is unavailable.
+The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch. `check_editor.js` exercises the real editor validation and edit-plan module. `check_renderer.js` exercises the real local renderer limits and output planning. `check_multi_clip.js` exercises the real clip sequence model and sequence validation. `check_renderer_browser.py` and `check_multi_clip_browser.py` are real Chromium checks; they skip when Chromium is unavailable.
 
-Total: **94 automated checks**, plus 29 optional real-browser render checks.
+Total: **110 automated non-browser checks**, plus **62 optional real-browser checks** (29 single-clip and 33 multi-clip).
 
 ---
 
@@ -108,9 +111,10 @@ site/                     public application, published directory
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
   studio-video.js         local WebM duration metadata repair
-  studio-editor.js        local real-video editor and trim plan
+  studio-editor.js        local real-video editor, clip list and sequence plan
   studio-editor.css       editor workspace styles
-  studio-renderer.js      local trimmed WebM render adapter
+  studio-clips.js         ordered clip model, limits and sequence plan
+  studio-renderer.js      local single-clip and multi-clip WebM render adapter
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
@@ -120,8 +124,11 @@ tests/
   check_webm.js           WebM duration metadata checks
   check_editor.js         real-video editor validation and edit-plan checks
   check_renderer.js       local renderer limits and output-plan checks
-  check_renderer_browser.py  optional real Chromium render check
-  renderer_browser_test.js   browser harness loaded by the optional check
+  check_multi_clip.js     multi-clip ordering, limits and sequence-plan checks
+  check_renderer_browser.py  optional real Chromium single-clip check
+  renderer_browser_test.js   browser harness loaded by the single-clip check
+  check_multi_clip_browser.py optional real Chromium multi-clip check
+  multi_clip_browser_test.js browser harness loaded by the multi-clip check
 docs/                     architecture, features, security, decisions and provenance
   README.md               documentation index
   PRODUCTION_ENGINE.md    real video, voice and export blueprint

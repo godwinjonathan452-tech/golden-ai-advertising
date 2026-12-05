@@ -1,11 +1,12 @@
 /*
  * GOLDEN AI ADVERTISING STUDIO — local video renderer
- * Milestone 2 · MediaRecorder WebM adapter
+ * Milestones 2–3A · MediaRecorder WebM adapter for one clip or an ordered sequence
  * Founder: Godwin Jonathan
  *
- * This adapter renders the selected source range locally. It does not upload
- * the source, does not modify it and does not claim MP4 or FFmpeg support.
- * The adapter boundary lets a future native FFmpeg worker replace this engine.
+ * This adapter renders the selected source range or ordered clip sequence
+ * locally. It does not upload or modify the sources and does not claim MP4 or
+ * FFmpeg support. The adapter boundary lets a future native FFmpeg worker
+ * replace this engine.
  */
 
 (function (global) {
@@ -17,6 +18,9 @@
     const MAX_OUTPUT_DIMENSION = 1280;
     const FPS = 30;
     const MIN_RENDER_SECONDS = 0.1;
+    const MAX_SEQUENCE_CLIPS = 6;
+    const MAX_SEQUENCE_SECONDS = 180;
+    const MAX_SEQUENCE_BYTES = 300 * 1024 * 1024;
     const VIDEO_EXTENSION = /\.(mp4|m4v|mov|webm|ogv|ogg|3gp|3g2)$/i;
 
     const ERROR_TEXT = {
@@ -41,7 +45,13 @@
         "recorder-start-failed": "The local recorder did not start.",
         "recorder-error": "The local recorder reported an error.",
         "playback-blocked": "The browser blocked source playback. Press play once, then try again.",
-        "render-empty": "The renderer produced an empty file. Try a different source or browser."
+        "render-empty": "The renderer produced an empty file. Try a different source or browser.",
+        "missing-clips": "Choose at least one clip before rendering a sequence.",
+        "too-many-clips": "A sequence can contain at most 6 clips. Remove a clip and try again.",
+        "sequence-too-long": "The selected clips total more than the 180-second sequence limit. Shorten the trims or remove a clip.",
+        "sequence-too-large": "The selected clips total more than the 300 MB sequence limit. Use smaller clips or remove one.",
+        "clip-missing-source": "One clip is missing its source file.",
+        "clip-missing-url": "One clip is missing its local preview URL. Reload the page and select the clips again."
     };
 
     function errorMessage(code) {
@@ -209,6 +219,440 @@
         } catch (error) {
             // A frame may not be ready yet; the next animation frame retries.
         }
+    }
+
+    function targetSequenceDimensions(clips) {
+        const first = Array.isArray(clips) ? clips[0] : null;
+        if (!first) return { width: 0, height: 0 };
+        return targetDimensions(first.width, first.height, MAX_OUTPUT_DIMENSION);
+    }
+
+    function renderSequenceFilename(clips) {
+        const first = Array.isArray(clips) ? clips[0] : null;
+        const base = first && first.file && first.file.name
+            ? String(first.file.name).replace(/\.[^.]+$/, "")
+            : "product-sequence";
+        const safe = base
+            .replace(/[^a-z0-9._-]+/gi, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 70) || "product-sequence";
+        return safe + "-sequence-trim.webm";
+    }
+
+    function validateSequenceRequest(request) {
+        const errors = [];
+        const clips = request && Array.isArray(request.clips) ? request.clips : [];
+        if (clips.length === 0) errors.push("missing-clips");
+        if (clips.length > MAX_SEQUENCE_CLIPS) errors.push("too-many-clips");
+
+        let totalDuration = 0;
+        let totalBytes = 0;
+        clips.forEach(function (clip) {
+            if (!clip || !clip.file) {
+                errors.push("clip-missing-source");
+                return;
+            }
+            if (!clip.url) errors.push("clip-missing-url");
+            const size = Number(clip.file.size);
+            if (Number.isFinite(size)) totalBytes += size;
+            const rawStart = clip.start !== undefined && clip.start !== null ? clip.start : clip.trimStart;
+            const rawEnd = clip.end !== undefined && clip.end !== null ? clip.end : clip.trimEnd;
+            const start = Number(rawStart);
+            const end = Number(rawEnd);
+            if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+                totalDuration += end - start;
+            }
+            const check = validateRenderRequest({
+                file: clip.file,
+                start: rawStart,
+                end: rawEnd,
+                duration: clip.duration,
+                width: clip.width,
+                height: clip.height,
+                muted: Boolean(request && request.muted)
+            });
+            check.errors.forEach(function (code) {
+                if (errors.indexOf(code) === -1) errors.push(code);
+            });
+        });
+
+        if (totalDuration > MAX_SEQUENCE_SECONDS) errors.push("sequence-too-long");
+        if (totalBytes > MAX_SEQUENCE_BYTES) errors.push("sequence-too-large");
+
+        return {
+            ok: errors.length === 0,
+            errors: errors,
+            totalDuration: totalDuration,
+            totalBytes: totalBytes
+        };
+    }
+
+    function createSequenceController(request) {
+        let cancel = function () {};
+        const promise = new Promise(function (resolve, reject) {
+            const validation = validateSequenceRequest(request);
+            if (!validation.ok) {
+                reject(makeError(validation.errors[0]));
+                return;
+            }
+            if (!canRender()) {
+                reject(makeError("unsupported-browser"));
+                return;
+            }
+
+            const clips = request.clips.slice();
+            const totalDuration = validation.totalDuration;
+            const dimensions = targetSequenceDimensions(clips);
+            if (!dimensions.width || !dimensions.height) {
+                reject(makeError("dimensions-unreadable"));
+                return;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = dimensions.width;
+            canvas.height = dimensions.height;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            if (!ctx) {
+                reject(makeError("no-canvas"));
+                return;
+            }
+
+            const video = document.createElement("video");
+            video.playsInline = true;
+            video.preload = "auto";
+            video.muted = true;
+            video.volume = 0;
+
+            const audioExpected = !request.muted && clips.some(function (clip) {
+                return clip.hasAudio === true;
+            });
+            let audioContext = null;
+            let audioDestination = null;
+            let mediaSource = null;
+            let canvasStream = null;
+            let outputStream = null;
+            let recorder = null;
+            let frameRequest = 0;
+            let completed = 0;
+            let finished = false;
+            let cancelled = false;
+            let stopped = false;
+            const chunks = [];
+
+            function reportStatus(message, state) {
+                if (typeof request.onStatus === "function") {
+                    try { request.onStatus(message, state || ""); } catch (error) { /* UI callback must not stop rendering. */ }
+                }
+            }
+
+            function reportProgress(ratio, current, total) {
+                if (typeof request.onProgress === "function") {
+                    try {
+                        request.onProgress({
+                            ratio: Math.max(0, Math.min(1, ratio)),
+                            current: Math.max(0, current),
+                            duration: Math.max(0, total)
+                        });
+                    } catch (error) { /* UI callback must not stop rendering. */ }
+                }
+            }
+
+            function cleanup() {
+                if (frameRequest) {
+                    cancelAnimationFrame(frameRequest);
+                    frameRequest = 0;
+                }
+                try { video.pause(); } catch (error) { /* The source is already stopped. */ }
+                try {
+                    video.removeAttribute("src");
+                    video.load();
+                } catch (error) { /* The preview is already empty. */ }
+                if (outputStream) {
+                    outputStream.getTracks().forEach(function (track) {
+                        try { track.stop(); } catch (error) { /* Track is already stopped. */ }
+                    });
+                }
+                if (canvasStream) {
+                    canvasStream.getTracks().forEach(function (track) {
+                        try { track.stop(); } catch (error) { /* Track is already stopped. */ }
+                    });
+                }
+                if (mediaSource) {
+                    try { mediaSource.disconnect(); } catch (error) { /* The source is already disconnected. */ }
+                }
+                if (audioContext) {
+                    try { audioContext.close(); } catch (error) { /* The context is already closed. */ }
+                }
+            }
+
+            function finishCancelled() {
+                if (finished) return;
+                finished = true;
+                cleanup();
+                resolve({ cancelled: true, rendered: false, engine: ENGINE });
+            }
+
+            function fail(code, detail) {
+                if (finished) return;
+                finished = true;
+                cleanup();
+                try {
+                    if (recorder && recorder.state !== "inactive") recorder.stop();
+                } catch (error) { /* The recorder is already stopped. */ }
+                reject(makeError(code, detail));
+            }
+
+            function stop() {
+                if (stopped) return;
+                stopped = true;
+                if (frameRequest) {
+                    cancelAnimationFrame(frameRequest);
+                    frameRequest = 0;
+                }
+                try {
+                    if (!recorder || recorder.state === "inactive") {
+                        finishCancelled();
+                    } else {
+                        recorder.stop();
+                    }
+                } catch (error) {
+                    finishCancelled();
+                }
+            }
+
+            cancel = function () {
+                if (finished) return;
+                cancelled = true;
+                reportStatus("Cancelling the sequence render…", "warn");
+                stop();
+            };
+
+            function waitForEvent(name, timeout) {
+                return new Promise(function (resolveEvent, rejectEvent) {
+                    let timer = 0;
+                    function cleanupListener() {
+                        if (timer) clearTimeout(timer);
+                        video.removeEventListener(name, onEvent);
+                        video.removeEventListener("error", onError);
+                    }
+                    function onEvent() {
+                        cleanupListener();
+                        resolveEvent();
+                    }
+                    function onError() {
+                        cleanupListener();
+                        rejectEvent(makeError("playback-blocked"));
+                    }
+                    video.addEventListener(name, onEvent, { once: true });
+                    video.addEventListener("error", onError, { once: true });
+                    timer = setTimeout(function () {
+                        cleanupListener();
+                        rejectEvent(makeError("playback-blocked", "Timed out waiting for " + name + "."));
+                    }, timeout || 10000);
+                });
+            }
+
+            async function loadClip(clip, index) {
+                reportStatus("Loading clip " + (index + 1) + " of " + clips.length + "…", "warn");
+                video.pause();
+                video.src = clip.url;
+                video.muted = !audioExpected;
+                video.volume = audioExpected ? 1 : 0;
+                video.load();
+                await waitForEvent("loadedmetadata", 10000);
+                const start = Math.max(0, Math.min(Number(clip.start), (Number(video.duration) || Number(clip.end)) - 0.01));
+                if (Math.abs(video.currentTime - start) > 0.03) {
+                    const seeked = waitForEvent("seeked", 10000);
+                    video.currentTime = start;
+                    await seeked;
+                }
+                if (finished || cancelled) return false;
+                await video.play();
+                return true;
+            }
+
+            function drawClip(clip) {
+                return new Promise(function (resolveDraw) {
+                    const clipDuration = Math.max(0, Number(clip.end) - Number(clip.start));
+                    function tick() {
+                        if (finished || cancelled) {
+                            resolveDraw();
+                            return;
+                        }
+                        drawContained(ctx, video, dimensions.width, dimensions.height);
+                        const current = Math.max(0, Math.min(Number(video.currentTime), Number(clip.end)) - Number(clip.start));
+                        const elapsed = completed + Math.min(current, clipDuration);
+                        reportProgress(totalDuration > 0 ? elapsed / totalDuration : 0, elapsed, totalDuration);
+                        if (Number(video.currentTime) >= Number(clip.end) - 0.03 || video.ended) {
+                            try { video.pause(); } catch (error) { /* The clip is already paused. */ }
+                            completed += Math.max(0, Math.min(Number(video.currentTime), Number(clip.end)) - Number(clip.start));
+                            resolveDraw();
+                            return;
+                        }
+                        frameRequest = requestAnimationFrame(tick);
+                    }
+                    tick();
+                });
+            }
+
+            async function run() {
+                try {
+                    canvasStream = canvas.captureStream(FPS);
+                } catch (error) {
+                    fail("no-canvas-stream");
+                    return;
+                }
+
+                if (audioExpected) {
+                    const AudioContextClass = global.AudioContext || global.webkitAudioContext;
+                    if (!AudioContextClass) {
+                        fail("audio-capture-unsupported");
+                        return;
+                    }
+                    try {
+                        audioContext = new AudioContextClass();
+                        await audioContext.resume();
+                        mediaSource = audioContext.createMediaElementSource(video);
+                        audioDestination = audioContext.createMediaStreamDestination();
+                        mediaSource.connect(audioDestination);
+                    } catch (error) {
+                        fail("audio-capture-unsupported", error && error.message ? error.message : "");
+                        return;
+                    }
+                }
+
+                const outputTracks = canvasStream.getVideoTracks().slice();
+                if (audioExpected && audioDestination) {
+                    outputTracks.push.apply(outputTracks, audioDestination.stream.getAudioTracks());
+                }
+                outputStream = new MediaStream(outputTracks);
+                const mimeType = chooseMimeType(
+                    audioExpected,
+                    typeof MediaRecorder.isTypeSupported === "function"
+                        ? MediaRecorder.isTypeSupported.bind(MediaRecorder)
+                        : null
+                );
+                if (!mimeType) {
+                    fail("no-supported-codec");
+                    return;
+                }
+                try {
+                    recorder = new MediaRecorder(outputStream, {
+                        mimeType: mimeType,
+                        videoBitsPerSecond: 4000000,
+                        audioBitsPerSecond: 128000
+                    });
+                } catch (error) {
+                    fail("recorder-create-failed", error && error.message ? error.message : "");
+                    return;
+                }
+
+                recorder.ondataavailable = function (event) {
+                    if (event.data && event.data.size > 0) chunks.push(event.data);
+                };
+                recorder.onerror = function (event) {
+                    const detail = event && event.error && event.error.name ? event.error.name : "";
+                    fail("recorder-error", detail);
+                };
+                recorder.onstop = function () {
+                    if (cancelled) {
+                        finishCancelled();
+                        return;
+                    }
+                    if (!chunks.length) {
+                        fail("render-empty");
+                        return;
+                    }
+                    const recordedType = recorder.mimeType || mimeType;
+                    const blob = new Blob(chunks, { type: recordedType.split(";")[0] || "video/webm" });
+                    const finish = function (finalBlob) {
+                        if (finished) return;
+                        if (!finalBlob || !finalBlob.size) {
+                            fail("render-empty");
+                            return;
+                        }
+                        finished = true;
+                        cleanup();
+                        resolve({
+                            cancelled: false,
+                            rendered: true,
+                            engine: ENGINE,
+                            blob: finalBlob,
+                            filename: renderSequenceFilename(clips),
+                            mimeType: recordedType,
+                            width: dimensions.width,
+                            height: dimensions.height,
+                            duration: totalDuration,
+                            requestedDuration: totalDuration,
+                            size: finalBlob.size,
+                            audioIncluded: audioExpected,
+                            muted: Boolean(request.muted),
+                            clipCount: clips.length,
+                            clips: clips.map(function (clip) {
+                                return {
+                                    name: clip.file.name,
+                                    size: clip.file.size,
+                                    start: Number(clip.start),
+                                    end: Number(clip.end)
+                                };
+                            }),
+                            createdAt: new Date().toISOString()
+                        });
+                    };
+                    if (global.GOLDEN_STUDIO_VIDEO && typeof global.GOLDEN_STUDIO_VIDEO.fixDuration === "function") {
+                        global.GOLDEN_STUDIO_VIDEO.fixDuration(blob, totalDuration * 1000)
+                            .then(finish)
+                            .catch(function () { finish(blob); });
+                    } else {
+                        finish(blob);
+                    }
+                };
+
+                reportProgress(0, 0, totalDuration);
+                reportStatus("Preparing the clip sequence…", "warn");
+                try {
+                    recorder.start(250);
+                } catch (error) {
+                    fail("recorder-start-failed", error && error.message ? error.message : "");
+                    return;
+                }
+
+                for (let index = 0; index < clips.length; index += 1) {
+                    if (finished || cancelled) return;
+                    const clip = clips[index];
+                    try {
+                        const loaded = await loadClip(clip, index);
+                        if (!loaded || finished || cancelled) return;
+                        reportStatus("Rendering clip " + (index + 1) + " of " + clips.length + " locally…", "warn");
+                        await drawClip(clip);
+                    } catch (error) {
+                        fail(error && error.code ? error.code : "playback-blocked", error && error.message ? error.message : "");
+                        return;
+                    }
+                }
+
+                if (finished || cancelled) return;
+                reportStatus("Finalising the sequence WebM…", "warn");
+                try {
+                    if (recorder.state !== "inactive") recorder.stop();
+                } catch (error) {
+                    fail("recorder-error", error && error.message ? error.message : "");
+                }
+            }
+
+            run().catch(function (error) {
+                fail(error && error.code ? error.code : "recorder-error", error && error.message ? error.message : "");
+            });
+        });
+
+        return {
+            promise: promise,
+            cancel: function () { cancel(); }
+        };
+    }
+
+    function renderSequence(request) {
+        return createSequenceController(request).promise;
     }
 
     function createController(request) {
@@ -546,15 +990,23 @@
         MAX_OUTPUT_DIMENSION: MAX_OUTPUT_DIMENSION,
         FPS: FPS,
         MIN_RENDER_SECONDS: MIN_RENDER_SECONDS,
+        MAX_SEQUENCE_CLIPS: MAX_SEQUENCE_CLIPS,
+        MAX_SEQUENCE_SECONDS: MAX_SEQUENCE_SECONDS,
+        MAX_SEQUENCE_BYTES: MAX_SEQUENCE_BYTES,
         errorMessage: errorMessage,
         targetDimensions: targetDimensions,
+        targetSequenceDimensions: targetSequenceDimensions,
         chooseMimeType: chooseMimeType,
         renderFilename: renderFilename,
+        renderSequenceFilename: renderSequenceFilename,
         validateRenderRequest: validateRenderRequest,
+        validateSequenceRequest: validateSequenceRequest,
         buildRenderPlan: buildRenderPlan,
         detectSupport: detectSupport,
         canRender: canRender,
         createController: createController,
-        render: render
+        createSequenceController: createSequenceController,
+        render: render,
+        renderSequence: renderSequence
     });
 })(typeof window !== "undefined" ? window : globalThis);

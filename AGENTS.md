@@ -40,9 +40,10 @@ site/                     the only published directory
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
   studio-video.js         local WebM duration metadata repair
-  studio-editor.js        local real-video editor and trim plan
+  studio-editor.js        local real-video editor, clip list and sequence plan
   studio-editor.css       editor workspace styles
-  studio-renderer.js      local trimmed WebM render adapter
+  studio-clips.js         ordered clip model, sequence limits and plan
+  studio-renderer.js      local single-clip and multi-clip WebM render adapter
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
@@ -52,8 +53,11 @@ tests/
   check_webm.js           WebM duration metadata checks
   check_editor.js         real-video editor validation and edit-plan checks
   check_renderer.js       local renderer limits and output-plan checks
-  check_renderer_browser.py  optional real Chromium render check
-  renderer_browser_test.js   browser harness loaded by the optional check
+  check_multi_clip.js     multi-clip ordering, limits and sequence-plan checks
+  check_renderer_browser.py  optional real Chromium single-clip check
+  renderer_browser_test.js   browser harness loaded by the single-clip check
+  check_multi_clip_browser.py optional real Chromium multi-clip check
+  multi_clip_browser_test.js browser harness loaded by the multi-clip check
 docs/                     architecture, features, security, decisions and provenance
   README.md               documentation index
   PHASE_1_TECHNICAL_CONTRACT.md  Phase 1 API, storage, auth, EDL, exports and acceptance
@@ -80,7 +84,9 @@ node tests/check_studio.js
 node tests/check_webm.js
 node tests/check_editor.js
 node tests/check_renderer.js
+node tests/check_multi_clip.js
 python3 tests/check_renderer_browser.py   # optional; skips without Chromium
+python3 tests/check_multi_clip_browser.py # optional; skips without Chromium
 
 # local preview
 cd site && python3 -m http.server 8899
@@ -120,9 +126,9 @@ There is no build step, no package manager and no bundler. Keep it that way unle
 | AI presenters and virtual models | Not connected |
 | Marketplace submission | Draft only |
 | Expanded production platform | Backend architecture and research only; not implemented |
-| Real Product Demonstration Editor | Browser milestones 1–2: local upload, preview, validation, trim plan and single-clip trimmed WebM render with optional source audio; no backend, FFmpeg or MP4 |
-| Phase 1 real-video contract | Browser milestones 1–2 implemented; backend pipeline not started |
-| Existing automated checks | 94/94 passing (81 at milestone 1 + 13 renderer); 29 optional browser checks |
+| Real Product Demonstration Editor | Browser milestones 1–3A: up to 6 clips, per-clip trims, reorder, sequence preview and one local WebM render with optional source audio; no backend, FFmpeg, MP4, transitions or ASR |
+| Phase 1 real-video contract | Browser milestones 1–3A implemented; backend pipeline not started |
+| Existing automated checks | 110/110 non-browser checks passing; 62 optional browser checks (29 single-clip + 33 multi-clip) |
 | Public deployment | Not performed |
 
 **Deployment:** manual only through `.github/workflows/pages.yml`. It publishes `./site`. Never start it without explicit founder approval.
