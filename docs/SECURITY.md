@@ -111,7 +111,7 @@ The expansion introduces data that the current browser-only app does not hold.
 | Commercial records | Credits, payments, invoices | Server-side ledger; audit; PCI scope review |
 | Model/provider records | Version, licence, prompt, cost | Audit log; no secret in the record |
 
-Do not place large media blobs in PostgreSQL. Use private object storage and store only metadata.
+Do not place large media blobs in PostgreSQL. Use private object storage and store only metadata. A-029 approves SeaweedFS for initial local/self-hosted development and R2 only as a future option; both remain behind an S3-compatible adapter, with no public buckets and no activation yet.
 
 ---
 

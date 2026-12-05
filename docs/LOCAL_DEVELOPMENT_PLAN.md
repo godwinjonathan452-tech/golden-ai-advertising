@@ -58,7 +58,7 @@ No GPU is required. No paid account is required.
 | `postgres` | Users, workspaces, projects, assets, EDLs, jobs, quotas, audit | `5432` optional | Local only; no production dump |
 | `rabbitmq` | Durable job queue | `5672` optional | Management UI optional |
 | `worker` | Celery CPU worker: ffprobe, proxy, ASR, proposal, render, inspect | none | Non-root; resource-limited |
-| `seaweedfs` | Private S3-compatible object storage | internal | Local bucket/prefixes |
+| `seaweedfs` | Private S3-compatible object storage | internal | Approved for local development by A-029; not deployed |
 | `mailpit` | Local email capture for verification/reset tests | `8025` optional | No real email sent |
 | `minio-client` or AWS CLI | Test-only bucket inspection | none | Never used against production |
 

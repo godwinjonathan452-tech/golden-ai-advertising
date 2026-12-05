@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — O-012 object storage backend approved
+
+**Goal:** record the founder’s approval of the storage boundary without activating or deploying storage.
+
+### Recorded
+
+- **A-029 / O-012:** SeaweedFS is approved for initial local/self-hosted development storage.
+- Cloudflare R2 is approved only as a possible future managed option, subject to separate founder authorisation.
+- The application must use an S3-compatible storage abstraction.
+- Original uploads remain immutable source assets.
+- Storage remains private, with controlled access and time-limited upload/download URLs.
+- Backup, retention, deletion, encryption and recovery requirements remain outstanding where not approved.
+- No SeaweedFS deployment, Cloudflare account, R2 bucket, hosting or storage purchase is approved.
+
+### Reconciled
+
+- Removed O-012 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, roadmap, local-development, external-services, technology, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No storage service, account, bucket, hosting, API, GPU, subscription, payment or deployment activated.
+
 ## Unreleased — O-011 Supabase Auth approved
 
 **Goal:** record the founder’s approval of Supabase Auth and document the Free-plan boundary without activating a project.

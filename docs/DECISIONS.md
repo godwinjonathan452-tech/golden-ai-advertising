@@ -19,7 +19,7 @@
 | A-013 | Generated scenes, synthetic voices and presenters must be labelled; invented product demonstrations, testimonials, results and claims are prohibited. | `docs/FEATURES.md`; `docs/SECURITY.md`. |
 | A-014 | Free/open-source and CPU-first components are preferred; GPU generation is optional and must have a hard cost cap. | `docs/TECHNOLOGY_AND_LICENSES.md`; `docs/INFRASTRUCTURE_AND_COST.md`. |
 | A-015 | Phase 1 hosting recommendation: **superseded** by A-024/A-025. The original single-VPS/Oracle research is retained for history; no host, region or Oracle activation is approved. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §3; A-024/A-025. |
-| A-016 | Phase 1 storage recommendation: S3-compatible abstraction, self-hosted SeaweedFS for the pilot, optional Cloudflare R2 later; private buckets and content-addressed immutable sources. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4. |
+| A-016 | Phase 1 storage design: S3-compatible abstraction; SeaweedFS approved for local/self-hosted development by A-029; Cloudflare R2 a future managed option subject to separate authorisation; private buckets and content-addressed immutable sources. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4; A-029. |
 | A-017 | Phase 1 auth design: Supabase Auth (GoTrue) with Postgres, secure HttpOnly sessions and workspace-scoped ownership. Provider approved by A-028; local development uses self-hosted GoTrue; first hosted plan is Free, not activated. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §5; A-028. |
 | A-018 | Phase 1 processing contract: presigned staging upload, immutable source, staged ingest/analyse/render jobs, versioned EDL and approval before render. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §6–§8. |
 | A-019 | Phase 1 language recommendation: English first, French beta after tests, Hausa/Yoruba research only, Igbo not supported initially. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §11. |
@@ -32,6 +32,7 @@
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
 | A-027 | O-010 decided: the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository. Exact repository name and access configuration require separate founder approval; no repository is created by this decision. | Founder approval of Option A, this task; recorded below. |
 | A-028 | O-011 decided: Supabase Auth is the approved preferred authentication provider. Initially use the Supabase Free plan when a hosted project is separately authorised; document its limits and migration path. Do not activate or configure a Supabase project now. Local development uses the free/open-source Supabase Auth/GoTrue container. | Founder instruction, this task; recorded below. |
+| A-029 | O-012 decided: SeaweedFS is approved for initial local/self-hosted development storage. Cloudflare R2 is approved as a possible future managed cloud-storage option, subject to separate founder authorization. The application must use an S3-compatible storage abstraction; original uploads remain immutable sources; storage stays private with controlled, time-limited access. | Founder instruction, this task; recorded below. |
 
 ## Open — founder decision required
 
@@ -45,7 +46,6 @@
 | O-006 | Which AI providers are approved, and what is the monthly cost cap? | Required before any paid AI integration. |
 | O-007 | Should GOLDEN DIGITAL link, embed or share identity with this application? | Required before integration work. |
 | O-008 | When may the first public deployment happen? | No public deployment or merge has occurred. A documentation branch and PR exist; a PR is not a deployment. |
-| O-012 | Which object-storage backend is approved for the first deployment: SeaweedFS or Cloudflare R2? | Required before upload and storage implementation. |
 | O-013 | Which languages and voices are validated first? | A language must not be advertised before ASR, translation and TTS are tested. |
 | O-014 | Is a synthetic presenter offered at all, and under what consent/disclosure policy? | Required before presenter research becomes a product. |
 | O-015 | What is the H.264/AAC patent-licensing posture? | MP4 delivery may carry codec patent obligations separate from FFmpeg's copyright licence. |
@@ -81,7 +81,6 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 | O-006 | **E** | Paid AI providers are outside Phase 1. Local CPU components continue without this decision. |
 | O-007 | **E** | GOLDEN DIGITAL identity/embedding is an integration decision, not a Phase 1 dependency. |
 | O-008 | **D** | Public deployment timing is explicitly a launch gate. It does not block local work. |
-| O-012 | **A** | The storage backend determines the upload and object-key design. A local adapter is still needed for the skeleton. |
 | O-013 | **E** | English is the contract default and audio can be seller-supplied. Non-English voices and TTS claims can wait. Voice testing may separately become **B**. |
 | O-014 | **E** | Synthetic presenters are a later-phase feature and are not part of Phase 1. |
 | O-015 | **D** | H.264/AAC patent posture must be reviewed before public paid delivery. Local tests can use the codec under a development posture. |
@@ -97,7 +96,7 @@ The classes below describe when a decision becomes necessary. They do **not** ra
 
 `C-01` is a review label, not an O-number. It maps to the contract’s unresolved storage-sizing item: the 10 GB workspace quota, 160 GB pilot disk and later 100–500 GB tier. It is classified **A** because the local quota and capacity checks need the model, while purchase of any storage remains a separate founder spending decision.
 
-O-009, O-010, O-011 and O-018 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028** and **A-025**.
+O-009, O-010, O-011, O-012 and O-018 are no longer open decisions. They are recorded as decided in **A-024**, **A-027**, **A-028**, **A-029** and **A-025**.
 
 ## Phase 1 decision records — decisions and recommendations, not activation
 
@@ -127,7 +126,9 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 ### A-016 — Object storage
 
-**Recommended approach:** put storage behind an S3-compatible adapter. Use self-hosted SeaweedFS for the pilot. Add an optional Cloudflare R2 or equivalent S3 backend later. Store originals in `sources/{workspace}/{sha256}/original.ext` with create-only semantics; never edit or overwrite the source object.
+**Status:** the provider boundary is approved by **A-029**. SeaweedFS is approved for initial local/self-hosted development. Cloudflare R2 is a possible future managed option, subject to separate founder authorisation. Neither is activated or deployed.
+
+**Recommended approach:** put storage behind an S3-compatible adapter. Use self-hosted SeaweedFS for local/self-hosted development. A future Cloudflare R2 or equivalent S3 backend must remain behind the same adapter. Store originals in `sources/{workspace}/{sha256}/original.ext` with create-only semantics; never edit or overwrite the source object.
 
 **Confirmed facts:** SeaweedFS is Apache-2.0 and provides an S3-compatible gateway with presigned URL support behind a reverse proxy. Source: <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy>. Cloudflare R2 includes 10 GB-month free, lists standard storage at $0.015/GB-month and does not charge egress. Source: <https://developers.cloudflare.com/r2/pricing/>.
 
@@ -143,7 +144,7 @@ These records support [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRA
 
 **Security implications:** private buckets only; no listing; short-lived signed URLs; source prefix read-only to workers after ingest; encryption at rest/transit; tenant-scoped keys; no public object ACLs.
 
-**Unresolved questions:** SeaweedFS vs R2 for the first deployment, backup target, Object Lock/versioning support, retention defaults, and whether source originals are backed up offsite.
+**Unresolved questions:** backup destination and restore test, Object Lock/versioning support, retention defaults, whether source originals are backed up offsite, encryption-key ownership and recovery targets. SeaweedFS/R2 provider selection is decided by A-029; R2 activation remains separately authorised.
 
 ### A-017 — User accounts and sessions
 
@@ -318,6 +319,16 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 **Boundary:** the browser never receives the service-role key or auth admin secret. Hosted Supabase must not be used to store large video media; media remains in the private object-storage design. Any hosted project, paid upgrade, email provider or production use requires separate founder approval.
 
 **Record:** O-011 is decided by this record and is no longer open.
+
+### A-029 — O-012 object storage backend (founder-approved)
+
+**Decision:** **SeaweedFS is approved for initial local/self-hosted development storage.** **Cloudflare R2 is approved as a possible future managed cloud-storage option, subject to separate founder authorization.** The application must use an **S3-compatible storage abstraction** so storage providers can be changed without rebuilding the application. Original uploaded files must be preserved as **immutable source assets**. Storage must remain **private**, with controlled access and **time-limited upload/download URLs where appropriate**.
+
+**Boundary:** SeaweedFS is not activated or deployed. No Cloudflare account or R2 bucket may be created. No hosting or storage may be purchased. No paid storage service is approved. This decision does not begin backend implementation.
+
+**Outstanding requirements:** backup destination, restore test and recovery targets (O-020); retention defaults and deletion policy (O-021/A-022); encryption-key ownership and rotation; Object Lock/versioning support; R2 commercial terms and any future activation; and the exact storage adapter interface. These remain outstanding decisions where not yet approved.
+
+**Record:** O-012 is decided by this record and is no longer open.
 
 ## Not decided by an agent
 

@@ -113,12 +113,12 @@ The real-video pilot needs platform services, not only AI providers. None is pur
 |---|---|---|---|
 | Hosting | Local-first development | **Founder-approved; no provider selected** | A-024: production hosting and region deferred; no paid hosting approved |
 | Free staging | Oracle Cloud Always Free | **Future evaluation only; not approved** | A-025: do not create an account or activate Oracle; staging may be evaluated later with separate approval |
-| Object storage | Self-hosted SeaweedFS | **Recommended; not activated** | Private S3-compatible gateway; presigned upload/download |
-| Object storage | Cloudflare R2 | **Alternative; not activated** | 10 GB-month free, no egress fees, paid beyond; vendor dependency |
+| Object storage | SeaweedFS | **Approved for local/self-hosted development; not activated** | A-029: private S3-compatible gateway; presigned upload/download; no deployment yet |
+| Object storage | Cloudflare R2 | **Future managed option; not approved for activation** | A-029: requires separate founder authorisation; no account or bucket; 10 GB-month free, no egress fees, paid beyond |
 | Auth | Supabase Auth (GoTrue) | **Approved provider; Free plan; not activated** | A-028: local self-hosted GoTrue; hosted Free plan not created; no paid auth service |
 | Auth alternative | FastAPI-Users | **Not selected; fallback only** | MIT; only if a future founder decision changes the provider |
 | Queue | Celery + RabbitMQ | **Recommended; not activated** | Durable jobs, retries, dead letters |
 | Reverse proxy | Caddy | **Recommended; not activated** | TLS and routing |
 | Email | SMTP provider | **Open decision** | Required for verification and password reset |
 
-The full contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Supabase Auth is approved by A-028; the hosted Free plan is not activated. Hosting and storage remain subject to founder approval in [`DECISIONS.md`](DECISIONS.md).
+The full contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Supabase Auth is approved by A-028; the hosted Free plan is not activated. SeaweedFS is approved for local/self-hosted development and R2 is a future option under A-029; neither is activated. Hosting remains subject to founder approval in [`DECISIONS.md`](DECISIONS.md).

@@ -90,7 +90,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Features:** F-01, F-05 (real-footage part), F-06 (voice/captions), F-07 (basic format adaptation), F-10 (basic technical QC).
 
-**Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027.
+**Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future option only. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027.
 
 **Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
 

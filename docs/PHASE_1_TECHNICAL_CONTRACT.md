@@ -25,7 +25,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 | Decision | Recommendation | Record |
 |---|---|---|
 | Hosting | Local-first development; production hosting and data region deferred; no provider selected; Oracle staging may be evaluated later only with separate approval; future architecture must remain portable to cloud | A-024/A-025 |
-| Object storage | S3-compatible adapter; self-hosted SeaweedFS for the pilot; optional Cloudflare R2 later | A-016 |
+| Object storage | S3-compatible adapter; SeaweedFS approved for local/self-hosted development; Cloudflare R2 future managed option subject to separate authorisation; private immutable sources | A-016/A-029 |
 | User accounts | Supabase Auth (GoTrue) with Postgres; local self-hosted GoTrue; first hosted plan is Supabase Free, not activated; secure server-side sessions; workspace ownership | A-017/A-028 |
 | Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
 | Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
@@ -168,7 +168,7 @@ Kubernetes is not part of this path until there is measured need and an operator
 | `thumbnails/{workspace_id}/{asset_id}/` | Poster frames | Regenerable | 30 days |
 | `tmp/{job_id}/` | Worker scratch | Ephemeral | 24 hours |
 
-**Recommendation:** use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database.
+**Decision (A-029):** use an S3-compatible storage abstraction. SeaweedFS is approved for initial local/self-hosted development; Cloudflare R2 is a possible future managed option subject to separate founder authorisation. Use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database.
 
 ### 4.2 Immutable source rules
 
@@ -180,7 +180,7 @@ Kubernetes is not part of this path until there is measured need and an operator
 6. Deletion is an explicit, audited operation with a retention/legal-hold check.
 7. If the storage provider supports Object Lock or bucket versioning, enable it; otherwise enforce immutability at the application and worker-permission layers.
 
-**Confirmed:** SeaweedFS provides an S3-compatible gateway and its official wiki documents presigned URL support behind a reverse proxy: <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy>
+**Confirmed:** SeaweedFS provides an S3-compatible gateway and its official wiki documents presigned URL support behind a reverse proxy: <https://github.com/seaweedfs/seaweedfs/wiki/S3-Nginx-Proxy>. It is approved for local/self-hosted development by A-029 but is not activated.
 
 ### 4.3 Upload path
 
@@ -222,7 +222,7 @@ If the checksum does not match, the staging object is deleted and the asset is m
 | Failed/temporary artefacts | 24 hours | Clean aggressively |
 | Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
 
-These are **recommendations**, not approved policy. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry.
+These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry.
 
 ### 4.5 Secure downloads
 
@@ -243,7 +243,7 @@ These are **recommendations**, not approved policy. The founder must approve ret
 - Keep one approved render per format; delete superseded attempts.
 - Enforce per-workspace storage quotas before upload.
 - Warn at 80% of quota; reject new uploads at 100%.
-- Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>
+- Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>. R2 is a future option only and is not activated (A-029).
 - Do not rely on a free tier for permanent originals.
 
 ### 4.7 Capacity reconciliation
@@ -1184,9 +1184,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Production hosting provider and region are deferred by A-024; Oracle staging evaluation is deferred and not approved by A-025.
 - Supabase Auth is approved by A-028. A hosted Supabase Free project is not activated; any paid upgrade or migration remains a separate decision.
 - Email delivery provider for verification and password reset.
-- Storage backend for the first deployment: SeaweedFS local versus R2.
-- Backup destination and restore test.
-- Exact retention defaults.
+- SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, exact retention defaults, deletion, encryption and recovery remain outstanding.
 - Whether the first public pilot permits 1 GB / 10-minute sources.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.

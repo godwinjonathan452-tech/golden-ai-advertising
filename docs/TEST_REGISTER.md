@@ -218,3 +218,25 @@ Run the commands above and record the final output in the release report. A test
 | Paid service, spending or deployment | None |
 
 **Honesty note:** this pass records a provider decision and planning notes. It does not create a Supabase project, configure auth, create keys, start a backend or deploy anything.
+
+## O-012 object storage decision pass
+
+**Scope:** documentation only. No storage service, account or bucket was created; no implementation or activation.
+
+| Check | Result |
+|---|---|
+| O-012 recorded as A-029 | Pass |
+| SeaweedFS approved for local/self-hosted development | Pass |
+| R2 recorded as future option only | Pass |
+| S3-compatible abstraction recorded | Pass |
+| Immutable source requirement recorded | Pass |
+| Private storage and time-limited access recorded | Pass |
+| Backup/retention/deletion/encryption/recovery outstanding items recorded | Pass |
+| O-012 removed from open table and A-E classification | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Storage/service/account/bucket activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records a storage decision and outstanding requirements. It does not deploy SeaweedFS, create an R2 bucket, configure storage, create keys or start a backend.

@@ -31,7 +31,7 @@ Static site (existing)
   -> PostgreSQL
   -> queue (Celery + RabbitMQ or Valkey)
   -> CPU worker (FFmpeg, faster-whisper, Kokoro)
-  -> object storage (SeaweedFS or S3-compatible)
+  -> object storage (SeaweedFS local; S3-compatible adapter; R2 future option)
   -> signed downloads
 ```
 

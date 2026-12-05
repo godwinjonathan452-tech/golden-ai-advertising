@@ -284,8 +284,9 @@ Backend repository boundary is decided in **A-027**: the public frontend remains
 
 Authentication provider is decided in **A-028**: Supabase Auth. Local development uses self-hosted GoTrue; the first hosted plan is Supabase Free, not activated.
 
+Object storage is decided in **A-029**: SeaweedFS for initial local/self-hosted development; Cloudflare R2 as a future managed option subject to separate authorisation; S3-compatible adapter; private immutable sources. Backup, retention, deletion, encryption and recovery remain open.
+
 - Hosting provider and data region.
-- Object storage backend (SeaweedFS vs R2), backup destination and retention.
 - GPU provider and monthly cap.
 - Which languages are validated first.
 - Whether synthetic presenters are offered at all.

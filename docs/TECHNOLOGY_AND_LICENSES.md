@@ -27,7 +27,7 @@ The shortlist is deliberately small. It favours free, self-hostable, CPU-first c
 | Queue | Celery + RabbitMQ or Valkey | BSD/MPL/BSD, self-hostable | 1 |
 | API | FastAPI | MIT, small operational footprint | 1 |
 | Database | PostgreSQL | PostgreSQL licence, mature | 1 |
-| Object storage | SeaweedFS or S3-compatible storage | Apache-2.0; avoids AGPL obligation of MinIO | 1 |
+| Object storage | SeaweedFS; S3-compatible adapter; R2 future option | Apache-2.0; avoids AGPL obligation of MinIO; A-029 | 1 |
 | Auth | Supabase Auth | MIT; approved by A-028; Free plan not activated | 2 |
 | Scene detection | PySceneDetect | BSD-3-Clause | 1 |
 
@@ -59,7 +59,7 @@ Legend for commercial status:
 | RabbitMQ | MPL-2.0 | None | **Cleared** | Queue broker |
 | Valkey | BSD-3-Clause | None | **Cleared** | Queue/cache alternative |
 | Caddy | Apache-2.0 | None | **Cleared** | TLS and reverse proxy |
-| SeaweedFS | Apache-2.0 | None | **Cleared** | Object storage |
+| SeaweedFS | Apache-2.0 | None | **Cleared** | Approved for local/self-hosted development (A-029) |
 | MinIO | AGPL-3.0 | None | **Conditional** | Network copyleft; legal review and source obligations if modified/distributed |
 | Supabase platform | Apache-2.0 | None | **Cleared** | Self-hosted platform; hosted service terms separate |
 | Supabase Auth / GoTrue | MIT | None | **Cleared** | Approved authentication provider (A-028) |
