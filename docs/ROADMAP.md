@@ -68,7 +68,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Goal:** a seller can upload or record a real product demonstration and receive a reviewable, truthful advertisement.
 
-**Contract status:** technical contract and decisions documented in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). **Implementation not started.**
+**Contract status:** technical contract and decisions documented in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). **Browser editor milestone 1 implemented; backend pipeline not started.**
 
 **Scope:**
 
@@ -84,7 +84,9 @@ The phases are priorities, not permission to remove or abandon any approved feat
 - Music/SFX mixing with ducking and loudness normalisation.
 - 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 exports.
 - Signed downloads, retention and audit record.
-- Existing 68 checks still pass.
+- All 81 current checks still pass (68 legacy + 13 editor checks).
+
+**Browser milestone 1:** local video selection, preview, metadata validation, non-destructive trim plan and edit-plan JSON. The source is never overwritten. No backend, ASR, FFmpeg or rendered video export is implemented.
 
 **Phase 1 limits:** 20 MB product photographs, 500 MB short demonstration videos, 10-minute source, 60-second generated output, 4K accepted source resolution, 2 simultaneous upload sessions per user, CPU only, no GPU or paid API. The per-account logical storage quota is **10 GB (A-031)**; temporary/incomplete-upload accounting is **approved by A-032**; abandoned incomplete uploads expire after **7 days (168 hours)** of inactivity (A-033); completed-asset retention and deletion are **approved by A-034** (90/7/30-day periods by asset category, 30-day account-deletion grace, 30-day backups, 2-year deletion records). The 160 GB figure is a future pilot host disk; the 100–500 GB figure is a later shared tier, not Phase 1. See the contract for the full quota and retry policy.
 
@@ -92,7 +94,7 @@ The phases are priorities, not permission to remove or abandon any approved feat
 
 **Infrastructure:** local Docker Compose CPU worker, PostgreSQL, RabbitMQ, SeaweedFS, Caddy and Supabase Auth. SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future option only. Future hosting is deferred by A-024; no VPS, region, GPU or paid provider is selected or approved. **Repository boundary:** the public frontend remains in this repository; the backend will live in a separate private service repository under A-027. Frontend visibility remains O-001; the exact backend repository name, owner, access rules and secret management remain O-029.
 
-**Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 68 existing checks.
+**Release gate:** the 13 acceptance criteria in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §14, including real footage + approved EDL + three playable MP4s + human truthfulness review + all 81 current checks.
 
 **Phase 1 founder decisions still required:** French beta and TTS/voice inventory. Upload, storage and retention limits are approved by A-030 through A-034 and are not open. Retention and deletion are approved by A-034. Backup storage, frequency, encryption, 24-hour RPO target, 12-hour RTO target (4-hour future target), monthly restore testing and failure alerts are approved by A-035 through A-041; the RPO and RTO are unverified targets and no backup or restore system is implemented. H.264/AAC MP4 remains the required export; codec flexibility is an architectural requirement and commercial patent clearance is a pre-launch legal gate under A-042. No codec licence has been purchased or legal clearance claimed. Supabase Auth is approved by A-028; the hosted Free plan is not activated. Email delivery is local Mailpit capture only under A-043; no hosted email provider is selected or activated, and hosted delivery requires separate founder approval. Production host/region is deferred by A-024. See [`DECISIONS.md`](DECISIONS.md).
 
@@ -271,4 +273,4 @@ The original GOLDEN DIGITAL repository must remain untouched by this project's w
 - No deployment, push, merge or paid activation without explicit approval.
 - Original footage is preserved; edits are non-destructive.
 - No invented product demonstration, testimonial, result or claim.
-- The existing browser-only application and its 68 checks remain working.
+- The existing browser-only application and its 81 checks remain working.

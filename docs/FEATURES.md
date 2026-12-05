@@ -61,6 +61,7 @@ Status legend:
 | Lighting and motion graphics | Working | Canvas effects |
 | WebM video export | Working, desktop-first | `MediaRecorder` support varies by browser |
 | WebM duration metadata | Working, limited | Duration is patched for player compatibility; seeking remains browser-dependent |
+| Real Product Demonstration Editor (local milestone 1) | Working, limited | Video selection, local preview, metadata validation, non-destructive trim plan and edit-plan JSON; source unchanged; no rendered clip, ASR or FFmpeg |
 | Vertical, square, horizontal video | Working | 720×1280, 720×720, 1280×720 |
 
 ## Not connected or not built
@@ -79,7 +80,7 @@ Status legend:
 | Voice-over embedded in video | Not built | Audio mixing and rendering pipeline |
 | Lip synchronisation | Not built | Provider and alignment pipeline |
 | Licensed music library | Not built | Licensing and payment |
-| Advanced timeline editing | Not built | Editor architecture |
+| Advanced multi-clip timeline | Not built | Basic single-clip trim plan exists; multi-clip editing and rendered output are not built |
 | Accounts and sign-in | Not built | Auth provider and privacy policy |
 | Cloud storage | Not built | Backend and data residency decision |
 | GOLDEN Credits | Not built | Server-side ledger and transaction policy |
@@ -112,7 +113,7 @@ Status legend for this section:
 | ID | Production method | Status | Current relationship | Target phase |
 |---|---|---|---|---|
 | M-01 | Photo-to-video | Approved, not built | Current photos become posters and canvas video scenes; no photo-to-video export | 2 |
-| M-02 | Real video-to-advertisement | Approved, not built | Current WebM is a generated canvas recording, not editing of seller footage | 1 |
+| M-02 | Real video-to-advertisement | Approved, not built | A local trim-plan editor now previews seller footage, but rendered advertisement export is not built; the current WebM is a generated canvas recording | 1 |
 | M-03 | AI video generation | Approved, not built | No generative model connected | 4 |
 | M-04 | Hybrid advertisement | Approved, not built | No real-footage + generated-scene timeline | 2–4 |
 
@@ -122,7 +123,7 @@ Status legend for this section:
 
 | ID | Feature | Approved scope | Status | Phase | Dependency |
 |---|---|---|---|---|---|
-| F-01 | Real Product Demonstration Editor | Upload or record real product footage; analyse, propose cuts, remove pauses/mistakes, improve audio, caption, narrate, export; preserve original | **Approved; Phase 1 technical contract complete; not built** | 1 | CPU backend, FFmpeg, ASR |
+| F-01 | Real Product Demonstration Editor | Upload or record real product footage; analyse, propose cuts, remove pauses/mistakes, improve audio, caption, narrate, export; preserve original | **Browser milestone 1 working, limited: upload, preview, metadata validation, trim plan; ASR, FFmpeg, rendered export and backend not built** | 1 | CPU backend, FFmpeg, ASR |
 | F-02 | AI Advertising Director | Analyse the product, recommend audience, style, strategy, concepts, headlines, scripts, CTAs and alternatives | **Rule-based Creative Director exists; advanced AI director approved, not built** | 3 | Planner adapter, evidence rules |
 | F-03 | AI Presenter and Spokesperson Studio | Choose or create a presenter, script, voice, lip-sync and disclosure | **Approved, not built** | 4 | GPU, consent, presenter licence |
 | F-04 | Multiple Advertisement Versions | Generate several distinct approved versions and rank them | **Deterministic variations exist; campaign-grade versions not built** | 3 | Director, EDL, quality |
@@ -140,7 +141,7 @@ Status legend for this section:
 
 ### Feature notes
 
-- **F-01** is the first implementation milestone. It must not be described as AI video generation; it is assisted editing of the seller's real footage. Its Phase 1 API, storage, EDL, export and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); implementation has not started.
+- **F-01** is the first implementation milestone. It must not be described as AI video generation; it is assisted editing of the seller's real footage. Its Phase 1 API, storage, EDL, export and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). A browser-only milestone 1 now implements local upload, preview, metadata validation and a non-destructive trim plan; the backend pipeline has not started.
 - **F-02** keeps the existing rule-based director. The advanced director may use an LLM for planning, but facts and claims still require human review.
 - **F-03** is not approved for production until consent, likeness, disclosure and model-licence review are complete.
 - **F-04** must not flood the seller with near-identical variants. Each variant needs a stated reason.

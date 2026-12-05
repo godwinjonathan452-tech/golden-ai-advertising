@@ -40,6 +40,8 @@ site/                     the only published directory
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
   studio-video.js         local WebM duration metadata repair
+  studio-editor.js        local real-video editor milestone 1
+  studio-editor.css       editor workspace styles
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
@@ -47,6 +49,7 @@ tests/
   check_image.js          plain-background removal checks
   check_studio.js         inherited studio engine checks
   check_webm.js           WebM duration metadata checks
+  check_editor.js         real-video editor validation and edit-plan checks
 docs/                     architecture, features, security, decisions and provenance
   README.md               documentation index
   PHASE_1_TECHNICAL_CONTRACT.md  Phase 1 API, storage, auth, EDL, exports and acceptance
@@ -71,6 +74,7 @@ node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
+node tests/check_editor.js
 
 # local preview
 cd site && python3 -m http.server 8899
@@ -109,9 +113,10 @@ There is no build step, no package manager and no bundler. Keep it that way unle
 | Paid AI text, image or video | Not connected |
 | AI presenters and virtual models | Not connected |
 | Marketplace submission | Draft only |
-| Expanded production platform | Architecture and research only; not implemented |
-| Phase 1 real-video contract | Contract complete; implementation not started |
-| Existing automated checks | 68/68 passing |
+| Expanded production platform | Backend architecture and research only; not implemented |
+| Real Product Demonstration Editor | Browser milestone 1: local upload, preview, validation and trim plan; no rendered clip or backend |
+| Phase 1 real-video contract | Browser milestone 1 implemented; backend pipeline not started |
+| Existing automated checks | 81/81 passing (68 legacy + 13 editor) |
 | Public deployment | Not performed |
 
 **Deployment:** manual only through `.github/workflows/pages.yml`. It publishes `./site`. Never start it without explicit founder approval.

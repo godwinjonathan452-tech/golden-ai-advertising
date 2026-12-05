@@ -1,0 +1,227 @@
+/* Real Product Demonstration Editor — milestone 1 */
+
+.editor-section {
+  background: #0f0f14;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.editor-panel {
+  min-width: 0;
+}
+
+.editor-output-panel {
+  grid-column: 1 / -1;
+}
+
+.editor-source-panel .editor-preview {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  margin: 14px 0 0;
+  background: #08080b;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.editor-preview[hidden] {
+  display: none;
+}
+
+.editor-drop {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border: 1px dashed rgba(231, 189, 101, 0.55);
+  border-radius: 10px;
+  background: rgba(231, 189, 101, 0.04);
+}
+
+.editor-drop strong {
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.editor-drop span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.editor-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.editor-meta-grid div {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #111116;
+}
+
+.editor-meta-grid dt {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.editor-meta-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.editor-timeline {
+  position: relative;
+  height: 34px;
+  margin: 12px 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, rgba(231, 189, 101, 0.08) 1px, transparent 1px) 0 0 / 10% 100%,
+    #0b0b10;
+}
+
+.editor-timeline-selection {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border-left: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+  background: rgba(231, 189, 101, 0.18);
+}
+
+.editor-timeline-playhead {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 0;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+.editor-timeline-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.editor-output-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.editor-output-grid article {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #111116;
+}
+
+.editor-output-grid h3 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.editor-output-grid p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.editor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border: 1px solid rgba(231, 189, 101, 0.4);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.editor-actions .button,
+.editor-actions .button-quiet,
+.editor-actions .text-button {
+  min-height: 44px;
+}
+
+.editor-note {
+  margin-top: 12px;
+  padding: 12px;
+  border-left: 2px solid var(--gold);
+  background: rgba(231, 189, 101, 0.05);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-output-panel {
+    grid-column: auto;
+  }
+
+  .editor-source-panel .editor-preview {
+    max-height: 52vh;
+  }
+}
+
+@media (max-width: 760px) {
+  .editor-meta-grid,
+  .editor-output-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .editor-actions .button,
+  .editor-actions .button-quiet,
+  .editor-actions .text-button {
+    width: 100%;
+  }
+}

@@ -2,7 +2,7 @@
 
 **Status:** target strategy for the approved expansion. The current suite remains the release gate for v1.2.1.
 
-The existing studio has 68 automated checks. The expansion must add tests without weakening or replacing them.
+The existing studio has 68 legacy automated checks plus 13 Real Product Demonstration Editor checks, for 81 current checks. The expansion must add tests without weakening or replacing them.
 
 ---
 
@@ -33,9 +33,10 @@ node tests/check_text.js          # 10 checks
 node tests/check_image.js          # 3 checks
 node tests/check_studio.js        # 27 checks
 node tests/check_webm.js           # 5 checks
+node tests/check_editor.js         # 13 checks
 ```
 
-Total: **68 checks**.
+Total: **81 checks**.
 
 The browser-only path must keep working when the backend is unavailable. A failed backend must not break the existing poster, copy or local video tools.
 
@@ -200,7 +201,7 @@ The current mobile checks must continue to pass.
 
 A phase is not releasable until:
 
-1. The current 68 checks pass.
+1. The current 81 checks pass.
 2. New unit and integration tests pass.
 3. Media outputs pass `ffprobe` and browser playback.
 4. A consent-cleared fixture set passes.
@@ -238,6 +239,6 @@ Before Phase 1 UI work, build the backend contract tests and the EDL tests. Befo
 - captions;
 - three MP4 exports;
 - signed download;
-- existing 68 checks still green.
+- existing 81 checks still green.
 
 That is the minimum evidence for a truthful Phase 1.

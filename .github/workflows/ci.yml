@@ -37,3 +37,6 @@ jobs:
 
       - name: WebM duration metadata checks
         run: node tests/check_webm.js
+
+      - name: Real Product Demonstration Editor checks
+        run: node tests/check_editor.js

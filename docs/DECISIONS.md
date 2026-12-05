@@ -14,7 +14,7 @@
 | A-008 | No feature may be labelled operational unless it is implemented and tested. | `docs/FEATURES.md` |
 | A-009 | The founder approved the expanded advertising-production scope on 2 Dec 2026: four production methods, 15 features, a coordinating AI Production Director, real video, voice, global adaptation and phased delivery. | Founder instruction; documented in `docs/FEATURES.md` and `docs/ROADMAP.md`. |
 | A-010 | The expanded scope is **architecture and research only**. No engine implementation, merge, deployment, paid service or subscription is approved by this task. | Founder instruction; this documentation branch. |
-| A-011 | Existing v1.2.1 functionality, files and 68 checks must be preserved. The expansion is additive and must not replace the current browser studio. | `docs/ARCHITECTURE.md`; regression suite. |
+| A-011 | Existing v1.2.1 functionality, files and the 68 checks that existed at approval must be preserved. The expansion is additive and must not replace the current browser studio; the current suite is 81. | `docs/ARCHITECTURE.md`; regression suite. |
 | A-012 | Real product footage is immutable and editing is non-destructive through a versioned EDL; every proposed edit and final export requires human review. | `docs/PRODUCTION_ENGINE.md`. |
 | A-013 | Generated scenes, synthetic voices and presenters must be labelled; invented product demonstrations, testimonials, results and claims are prohibited. | `docs/FEATURES.md`; `docs/SECURITY.md`. |
 | A-014 | Free/open-source and CPU-first components are preferred; GPU generation is optional and must have a hard cost cap. | `docs/TECHNOLOGY_AND_LICENSES.md`; `docs/INFRASTRUCTURE_AND_COST.md`. |
@@ -26,7 +26,7 @@
 | A-020 | Phase 1 technical limits: CPU only, no GPU/paid API; historical 1 GB upload is superseded by A-030; the 10 GB per-account logical quota is now approved by A-031. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §12; A-026; A-030; A-031. |
 | A-021 | Phase 1 exports: 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080, 30 fps, H.264/AAC MP4, -14 LUFS. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §10. |
 | A-022 | Historical retention recommendation, superseded by A-034. Proposed source 90 days, proxy 7 days, renders 30 days and transcript 90 days; the failed/temporary 24-hour item remains an unapproved operational recommendation. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §4.4; A-034. |
-| A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 existing checks. | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
+| A-023 | Phase 1 acceptance gate: 13 measurable workflow criteria, including all 68 checks existing at approval and the 13 editor checks added later (81 current). | `docs/PHASE_1_TECHNICAL_CONTRACT.md` §14. |
 | A-024 | O-009 decided: development begins locally; no production hosting provider or data region is selected; production hosting decisions are deferred until deployment planning; the architecture must support future worldwide deployment and local-to-cloud migration without a complete rebuild. | Founder instruction, this task; recorded below. |
 | A-025 | O-018 decided: Oracle Cloud Always Free may be evaluated as a future staging option; it is **not approved for activation now**; do not create an Oracle account, activate Oracle services or purchase a VPS; local development is the immediate priority. | Founder instruction, this task; recorded below. |
 | A-026 | Zero-budget development policy: available service budget **$0**; free and open-source technologies preferred; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development. | Founder instruction, this task; recorded below. |
@@ -270,7 +270,7 @@ All use H.264 High, `yuv420p`, AAC-LC 192 kbps/48 kHz stereo, `+faststart`, -14 
 
 ### A-023 — Phase 1 acceptance gate
 
-**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the existing 68 checks.
+**Recommended approach:** accept Phase 1 only when all 13 criteria in `PHASE_1_TECHNICAL_CONTRACT.md` §14 pass, including original preservation, ffprobe validation, proxy, transcript, proposal, approval, versioned EDL, captions, three MP4s, signed downloads, safe retries and the 81 current checks (68 legacy + 13 editor).
 
 **Alternatives considered:** manual demo-only acceptance; screenshot-only proof; unit tests without media inspection; accepting a rendered file because it opens. These are insufficient for a media pipeline.
 

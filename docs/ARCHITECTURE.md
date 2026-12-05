@@ -1,7 +1,7 @@
 # Architecture
 
 **Current runtime:** v1.2.1 local-first browser app.
-**Target:** approved platform expansion; not implemented. See sections 8–12.
+**Target:** approved platform expansion; backend not implemented. A browser-only Real Product Demonstration Editor milestone 1 exists. See sections 8–12.
 
 ## 1. Shape
 
@@ -108,7 +108,7 @@ The application is standalone today. The following seams are ready for a later, 
 
 ## 8. Target platform architecture
 
-**Status:** founder-approved scope; **not implemented**. The runtime remains v1.2.1 and the existing browser-only application must keep working.
+**Status:** founder-approved scope; **backend not implemented**. The runtime remains v1.2.1, the existing browser-only application must keep working, and a local browser editor milestone 1 now exists in `site/studio-editor.js`.
 
 The expansion adds a separate production platform behind the static studio. It does not replace the current pages, engine modules or tests.
 
@@ -237,7 +237,7 @@ A render is final only after an approved EDL and a passed quality inspection. Pa
 4. **Feature-flag the connection.** The static app must detect the absence of a backend and fall back to local tools.
 5. **Do not loosen CSP globally.** Add only the approved API origin; keep `script-src 'self'`.
 6. **Do not migrate local data silently.** If accounts arrive, offer an explicit import with consent.
-7. **Keep the current tests green.** The 68 checks remain the regression gate.
+7. **Keep the current tests green.** The 68 legacy checks plus 13 editor checks (81 total) remain the regression gate.
 8. **Do not activate payments or credits.** The commercial model is prepared, not live.
 
 ### 9.1 Known compatibility pressures
@@ -247,10 +247,10 @@ A render is final only after an approved EDL and a passed quality inspection. Pa
 | `connect-src 'self'` CSP | Backend API is a different origin | Add only the approved API origin; keep scripts same-origin |
 | No build step or package manager | Editor complexity may invite a framework | Keep the static app build-free; add a separate editor app only with approval |
 | Browser `MediaRecorder` video | Server FFmpeg produces final MP4 | Keep the local path as preview; do not remove it |
-| Canvas video is generated, not real-footage editing | Real demonstration requires a timeline | Add a separate real-video editor; do not pretend the canvas is one |
+| Canvas video is generated, not real-footage editing | Real demonstration requires a timeline | Basic browser editor milestone 1 exists; advanced timeline, ASR, FFmpeg and rendered export are not built. Do not pretend the canvas is one. |
 | `localStorage` drafts | Accounts and cloud projects | Offer explicit import; never upload silently |
 | Rule-based Creative Director | Advanced AI director | Keep the deterministic path and label any LLM path |
-| 68 static checks | Backend/media tests | Add tests; do not weaken the existing suite |
+| 81 static checks | Backend/media tests | Add tests; do not weaken the existing suite |
 | Display-only plans/currencies | Credits and payments | Keep display-only until founder records pricing and payment decisions |
 | No authentication | Multi-user workspaces | Do not add multi-user features before auth and tenant isolation |
 
@@ -272,7 +272,7 @@ The first implementation milestone is the self-hosted CPU pilot, not a public co
 
 ## 11. Security boundary
 
-The current app has no server and no upload. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned incomplete uploads expire after 7 days (168 hours) from the last successful upload activity under A-033. Completed-asset retention and deletion are approved by A-034: 90 days for original photos, original videos, transcripts, captions, EDL versions and job metadata; 7 days for optimized editing copies, previews and proxies; 30 days for generated advertisements, exported videos and thumbnails. Retention starts after the last qualifying project activity; account deletion has a 30-day grace period; backups are retained 30 days; deletion receipts and audit logs are retained 2 years.
+The current app has no server and no network upload. A local browser video selection and preview path now exists, but the source file stays on the device. The expansion introduces personal footage, voices, faces and potentially payment records. That changes the threat model. A-030 sets the Phase 1 acceptance limits: 20 MB photos, 500 MB videos, 10-minute sources, 4K accepted source resolution, 60-second generated output and 2 simultaneous upload sessions per user. The 10 GB per-account logical quota is approved by A-031; temporary/incomplete uploads count toward it and use a reserve/convert/release lifecycle under A-032; abandoned incomplete uploads expire after 7 days (168 hours) from the last successful upload activity under A-033. Completed-asset retention and deletion are approved by A-034: 90 days for original photos, original videos, transcripts, captions, EDL versions and job metadata; 7 days for optimized editing copies, previews and proxies; 30 days for generated advertisements, exported videos and thumbnails. Retention starts after the last qualifying project activity; account deletion has a 30-day grace period; backups are retained 30 days; deletion receipts and audit logs are retained 2 years.
 
 See [`SECURITY.md`](SECURITY.md) for the required controls: private storage, signed URLs, tenant isolation, consent, retention, deletion, FFmpeg sandboxing, provider key isolation and synthetic-media disclosure.
 
@@ -319,7 +319,7 @@ None of these may be invented by an agent. See [`DECISIONS.md`](DECISIONS.md).
 
 ## 13. Phase 1 concrete architecture (contract only)
 
-**Status:** documented, **not implemented**. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md).
+**Status:** backend contract documented, **not implemented**. The browser editor milestone 1 is separate and does not satisfy this backend contract. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md).
 
 ### 13.1 Pilot topology
 

@@ -8,6 +8,7 @@ node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
+node tests/check_editor.js
 ```
 
 ## Automated results
@@ -19,8 +20,35 @@ node tests/check_webm.js
 | `tests/check_image.js` | 3 | PASS | Plain-background removal clears a connected background and keeps the product centre opaque |
 | `tests/check_studio.js` | 27 | PASS | The inherited engine still has 12 departments, distinct department language across six variations, complete copy, claims checks, formats, scenes, camera, intelligence, quality, market, adaptation and no unresolved placeholders |
 | `tests/check_webm.js` | 5 | PASS | The real WebM duration patch inserts or updates Duration, preserves the Segment and updates Info size |
+| `tests/check_editor.js` | 13 | PASS | The real editor module validates video files and metadata, enforces approved limits, normalizes trim ranges, keeps source/edit/output separate, and checks the page integration and no-network boundary |
 
-**Total automated checks: 68 passed.**
+**Total automated checks: 81 passed.**
+
+## Real Product Demonstration Editor — browser milestone 1
+
+| Check | Result |
+|---|---|
+| `node tests/check_editor.js` | **13/13 PASS** |
+| Approved limits: 500 MB, 600 s, 2 s minimum, 4096 px maximum dimension | Pass |
+| Photo and audio files rejected as video | Pass |
+| Oversized and empty files rejected | Pass |
+| 601 s, 1 s, 8K, unreadable duration and unreadable dimensions rejected | Pass |
+| Trim clamping, rounding and minimum trim enforced | Pass |
+| Edit plan separates source, edit instructions and output | Pass |
+| Rendered output is explicitly `false`; no false claim | Pass |
+| Source fingerprint is stable and changes with the source | Pass |
+| Editor page IDs, `playsinline`, video accept list, CSS and script integration | Pass |
+| No network calls, no file writes, object URLs revoked, source-preservation message present | Pass |
+| Existing 68 legacy checks | 68/68 PASS |
+| Desktop browser render at 1792×1000 | Pass; editor section visible and controls present |
+| Mobile-width render at 390 px | Pass; one-column layout and no horizontal overflow observed in the captured page |
+| Headless browser interaction test | **Pass** — a 2.2-second 320×240 WebM was generated with `MediaRecorder`, loaded through the real file input, previewed, and edited. Set-start/set-end from the playhead produced 0.5–1.8 s; the saved plan recorded source name, trim, mute, notes and `output.rendered: false`; the download path produced `browser-test-edit-plan.json` from a blob URL |
+| Invalid file error state | **Pass** — a JPEG was rejected with the video-file message, the trim controls stayed disabled and the input was cleared |
+| Real phone-camera video decode | **Not exercised** — no real phone video fixture was available in this environment |
+| Frame-rate maximum (60 fps) | **Not validated client-side** — the browser API does not expose a reliable metadata value; backend validation remains required |
+| Actual rendered clip export | **Not built** — milestone exports an edit plan only |
+
+**Honesty note:** the editor milestone is browser-only. It does not upload media, run ASR, run FFmpeg, render a clip or create a backend job. The automated tests exercise the real validation and plan-building module, not a real phone video decode.
 
 ## Architecture expansion — documentation-only verification
 
@@ -104,7 +132,7 @@ The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md)
 | AC-10 | Three MP4s are produced | Exact dimensions/fps/codec/duration; `ffprobe` passes | Not executed |
 | AC-11 | Secure downloads work | Authenticated URL; unauthorised/expired fails; audit | Not executed |
 | AC-12 | Errors retry safely | Retry matrix; idempotency; no duplicate export | Not executed |
-| AC-13 | Existing studio remains intact | All 68 checks pass; no `site/` regression | Not executed for Phase 1; current 68 pass |
+| AC-13 | Existing studio remains intact | All 81 current checks pass; no `site/` regression | Not executed for Phase 1; current 81 pass |
 
 The acceptance gate is not satisfied until these are executed on a declared test environment and recorded here with real command output, fixture hashes and media metadata.
 

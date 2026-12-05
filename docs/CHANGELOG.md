@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased — Real Product Demonstration Editor milestone 1
+
+**Goal:** begin application development with the smallest useful, testable browser milestone of the Real Product Demonstration Editor, without pretending a backend exists.
+
+### Implemented
+
+- Added the **Demo Editor** section to the Advertising Studio.
+- Added phone-friendly video selection for MP4, WebM, MOV, M4V, OGG and 3GP files.
+- Added local video preview with `playsinline`, metadata display and source-file preservation.
+- Added client-side validation for the approved limits: 500 MB, 10 minutes, 2-second minimum and 4K maximum source dimension.
+- Added error states for empty, oversized, non-video, undecodable, over-long, too-short and over-4K sources.
+- Added a basic visual timeline, start/end trim controls, playhead controls and selected-range preview.
+- Added a mute flag and editor notes.
+- Added local edit-plan saving and JSON download.
+- Added explicit separation between source media, editing instructions and output.
+- Added `output.rendered: false` to every edit plan so the interface never claims a rendered clip exists.
+- Added object-URL cleanup so the source preview does not leak browser memory.
+- Added `tests/check_editor.js` with 13 checks and wired it into CI.
+
+### Files
+
+- `site/studio-editor.js` — editor validation, trim planning and local UI controller.
+- `site/studio-editor.css` — responsive editor workspace.
+- `site/studio.html` — editor section, navigation link, stylesheet and script.
+- `tests/check_editor.js` — real-module editor checks.
+- `tests/check_app.py` — required editor IDs and CI command check.
+- `.github/workflows/ci.yml` — runs the editor checks.
+- `docs/FEATURES.md`, `docs/PHASE_1_TECHNICAL_CONTRACT.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/PRODUCTION_ENGINE.md`, `docs/LOCAL_DEVELOPMENT_PLAN.md`, `docs/INFRASTRUCTURE_AND_COST.md`, `docs/QUALITY_AND_TEST_STRATEGY.md`, `docs/DECISIONS.md`, `docs/TEST_REGISTER.md`, `README.md` and `AGENTS.md` — status and evidence updates.
+
+### Verification
+
+- 23/23 static checks pass.
+- 10/10 canvas text checks pass.
+- 3/3 image checks pass.
+- 27/27 engine checks pass.
+- 5/5 WebM checks pass.
+- 13/13 editor checks pass.
+- **81/81 current checks pass.**
+- Desktop browser render at 1792×1000 showed the editor section and controls.
+- Mobile-width render at 390 px showed a one-column layout with no horizontal overflow observed.
+- A headless Chromium interaction test generated a 2.2-second WebM, loaded it through the real file input, previewed it, set 0.5–1.8 s from the playhead, muted it, added notes, saved the edit plan and exercised the edit-plan download path. The browser interaction checks passed.
+- A JPEG upload was rejected in the browser with the video-file message; the trim controls stayed disabled and the input was cleared.
+- A real phone-camera video decode was **not exercised**; no real phone video fixture was available in this environment.
+- Frame rate is **not validated** in this browser milestone; the backend remains responsible for the 60 fps acceptance check.
+
+### Boundaries
+
+- No upload, backend, database, account, payment, ASR, FFmpeg or rendered clip export was added.
+- The source video is never overwritten; the edit plan references it by metadata and fingerprint.
+- No external service was activated, no deployment was performed and no money was spent.
+
 ## Unreleased — decision-register consistency corrections
 
 **Goal:** correct five documentation inconsistencies without resolving any founder decision or changing application code.

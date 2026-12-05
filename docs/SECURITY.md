@@ -9,14 +9,14 @@
 | Accounts | None |
 | Payments | None |
 | Paid AI keys | None |
-| Product uploads | Processed in the browser; not uploaded |
+| Product images and videos | Processed in the browser; not uploaded |
 | Campaign records | `localStorage` on the user's device |
 | Public deployment | Not performed |
 | Repository visibility | Public — founder decision pending |
 
 ## 2. Upload controls
 
-The studio accepts image files up to 12 MB. It validates the file type and decodes the image locally. It does not send the image to a server.
+The studio accepts image files up to 12 MB and local product videos up to 500 MB, 10 minutes and 4K. Images are decoded locally; videos are previewed locally and a separate edit plan is stored or downloaded. Neither is sent to a server. The editor never overwrites the selected source file.
 
 The browser is not a trusted security boundary. A future server must repeat every validation: file type, decoded dimensions, byte size, content policy and malware handling.
 
@@ -359,5 +359,5 @@ No Phase 1 public deployment until:
 7. Account/workspace/source/render deletion is tested with a receipt and backup-window disclosure.
 8. The A-034 retention policy is approved; the privacy copy must be approved before real customer data.
 9. The proposed customer-support and incident-response plan is approved and staffed.
-10. All 68 existing checks still pass.
+10. All 81 current checks still pass (68 legacy + 13 editor checks).
 11. The founder explicitly approves deployment.

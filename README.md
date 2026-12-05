@@ -39,7 +39,7 @@ The application never claims that an unconnected AI, voice, music, presenter or 
 
 ---
 
-## Architecture expansion — approved, not built
+## Architecture expansion — backend approved, not built; browser editor milestone 1 implemented
 
 The founder approved a larger advertising-production platform: real product-video editing, photo-to-video, AI video generation, hybrid advertisements, a coordinating AI Production Director, voice and language, global adaptation and phased delivery.
 
@@ -81,11 +81,12 @@ node tests/check_text.js
 node tests/check_image.js
 node tests/check_studio.js
 node tests/check_webm.js
+node tests/check_editor.js
 ```
 
-The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch.
+The suites use only Python standard library and Node built-ins. `check_studio.js` reads the real studio data, copy, intelligence and render files at run time. `check_webm.js` exercises the real WebM duration patch. `check_editor.js` exercises the real editor validation and edit-plan module.
 
-Total: **68 automated checks**.
+Total: **81 automated checks**.
 
 ---
 
@@ -105,6 +106,8 @@ site/                     public application, published directory
   studio-intel.js         GOLDEN Intelligence
   studio-render.js        poster, image and video renderer
   studio-video.js         local WebM duration metadata repair
+  studio-editor.js        local real-video editor milestone 1
+  studio-editor.css       editor workspace styles
   studio-app.js           workspace controller
 tests/
   check_app.py            static, link, security and workflow checks
@@ -112,6 +115,7 @@ tests/
   check_image.js          plain-background removal checks
   check_studio.js         inherited studio engine checks
   check_webm.js           WebM duration metadata checks
+  check_editor.js         real-video editor validation and edit-plan checks
 docs/                     architecture, features, security, decisions and provenance
   README.md               documentation index
   PRODUCTION_ENGINE.md    real video, voice and export blueprint

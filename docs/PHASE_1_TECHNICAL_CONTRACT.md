@@ -1,6 +1,6 @@
 # Phase 1 Technical Contract — Real Video Advertising Engine
 
-**Status:** architecture and research only. **Phase 1 is not implemented.**
+**Status:** backend architecture and research only. **The backend Phase 1 pipeline is not implemented.** A browser-only Real Product Demonstration Editor milestone 1 exists: local video selection, preview, metadata validation, a non-destructive trim plan and edit-plan JSON. It does not implement presigned upload, object storage, FFmpeg, ASR, captions, rendering or any backend service.
 **Scope:** the real-video workflow for GOLDEN AI ADVERTISING STUDIO.
 **Branch:** `docs/master-architecture-expansion`
 **Owner:** Godwin Jonathan, founder and final authority.
@@ -16,7 +16,7 @@ This document converts the approved Phase 1 scope into an implementable contract
 | **Assumption** | A planning estimate or unverified assumption that must be tested. |
 | **Not built** | No runtime implementation exists. |
 
-Nothing in this document is evidence that a backend, storage service, account system, worker, renderer or export exists.
+Nothing in this document is evidence that a backend, storage service, account system, worker, renderer or server-side export exists. The browser-only editor milestone is separate and does not satisfy this backend contract.
 
 ---
 
@@ -1315,7 +1315,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 | AC-10 | Three MP4s are produced | Exact 1080×1920, 1080×1080, 1920×1080; 30 fps; H.264/AAC; duration within one frame; `ffprobe` passes |
 | AC-11 | Secure download links work | Authenticated request returns a short-lived URL; unauthorised/expired URL fails; audit event recorded |
 | AC-12 | Errors retry safely | Transient failure retries per policy; permanent failure does not; same idempotency key produces no duplicate export |
-| AC-13 | Existing studio remains intact | All **68** existing checks pass; no `site/` regression |
+| AC-13 | Existing studio remains intact | All **81** current checks pass (68 legacy + 13 editor checks); no `site/` regression |
 
 **Test environment assumption:** local Docker Compose with synthetic or founder-owned footage; the 4 vCPU / 8 GB VPS figure is a future planning reference only and is not approved. Timing targets are measurements, not release claims.
 
