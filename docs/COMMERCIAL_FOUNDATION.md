@@ -142,7 +142,10 @@ Phase 1 uses a `pilot` plan. No free, paid or agency tier is activated. The sche
 | `max_source_resolution` | 4K | Accepted source only; not an export requirement |
 | `max_concurrent_uploads` | 2 | Simultaneous upload sessions per user |
 | `storage_bytes` | 10 GB | Per-account logical quota (A-031); all stored account files; not physical capacity |
-| `quota_accounting_temp_uploads` | **OPEN / O-028** | Whether temporary/incomplete uploads count toward quota |
+| `quota_accounting_temp_uploads` | Approved (A-032) | Temporary/incomplete data counts; reserve, convert on success, release on cancel/expiry |
+| `quota_reserved_bytes` | Derived | Current reserved usage for in-progress uploads |
+| `quota_permanent_bytes` | Derived | Current permanent stored usage |
+| `quota_remaining_bytes` | Derived | Remaining quota shown to the user |
 | `abandoned_upload_expiry_ms` | **OPEN / O-027** | Abandoned incomplete-upload expiry; 24 hours is a planning reference only |
 | `concurrent_jobs` | 2 | Worker fairness |
 | `renders_per_day` | 10 | CPU/storage control |

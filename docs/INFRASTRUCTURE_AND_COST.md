@@ -50,7 +50,7 @@ A local Docker Compose stack can run Phase 1 on a developer laptop for $0 in ser
 
 ### Phase 1 pilot envelope and hosting comparison
 
-The Phase 1 contract narrows the pilot to CPU-only real video. The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is **O-028**. The **$15–$40** figure is a future planning estimate only. No paid service, hosting or spending cap is approved; the founder-approved service budget is **$0**.
+The Phase 1 contract narrows the pilot to CPU-only real video. The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is approved by **A-032**. The **$15–$40** figure is a future planning estimate only. No paid service, hosting or spending cap is approved; the founder-approved service budget is **$0**.
 
 | Hosting option | Advantages | Disadvantages | Planning cost |
 |---|---|---|---:|
@@ -224,7 +224,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | Max simultaneous upload sessions | 2 per user |
 | Output duration | 5–60 seconds |
 | Per-account logical storage quota | **10 GB (A-031)** |
-| Temporary/incomplete upload quota accounting | **OPEN / O-028** |
+| Temporary/incomplete upload quota accounting | **Approved (A-032)** |
 | Abandoned incomplete-upload expiry | **OPEN / O-027** |
 | Concurrent jobs per workspace | 2 |
 | Global worker concurrency | 2 |
@@ -234,7 +234,7 @@ The first cap should be a hard stop, not a target to spend. A GPU job that would
 | GPU | Disabled |
 | Paid AI APIs | Disabled |
 
-The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is O-028. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
+The 10 GB per-account logical quota is approved by A-031; temporary/incomplete-upload accounting is approved by A-032. The 160 GB figure is the future host disk. See §3.1 for the capacity reconciliation. The full policy is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §12.
 
 ---
 

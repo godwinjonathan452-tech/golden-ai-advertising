@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — O-028 temporary/incomplete-upload quota accounting approved
+
+**Goal:** record the founder-approved quota-accounting policy without implementing quota reservation or enforcement.
+
+### Recorded
+
+- **A-032 / O-028:** temporary and incomplete uploaded data counts against the 10 GB logical quota.
+- Quota is reserved as an upload progresses.
+- Successful completion converts reserved usage into permanent storage usage.
+- Cancellation or expiry releases the reservation.
+- The same stored object is never double-counted.
+- Users see storage usage and remaining available quota.
+- Reservations must be atomic so concurrent uploads cannot exceed the quota.
+- Completion must not count reserved and permanent usage twice; release must be idempotent.
+- The exact abandoned incomplete-upload expiry remains **O-027**; 24 hours remains an unapproved planning reference.
+- No quota reservation, enforcement, upload handling, cleanup, UI indicator or backend implementation was created.
+- No storage service was activated; this is not authorization to accept real customer data.
+
+### Reconciled
+
+- Removed O-028 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
 ## Unreleased — O-026 10 GB per-account logical quota approved
 
 **Goal:** record the founder-approved logical storage quota without activating or implementing storage.
@@ -11,7 +40,7 @@
 - It is a logical quota, not a claim that 10 GB of physical storage is available.
 - The quota must be configurable and changeable without rebuilding the application.
 - Account quota accounting must avoid double-counting the same object.
-- Whether temporary/incomplete uploads count toward quota is **O-028**, which remains open. No policy was invented.
+- Whether temporary/incomplete uploads count toward quota was **O-028** at that point; it was later resolved by A-032.
 - **O-027**, the exact abandoned incomplete-upload expiry, remains open; 24 hours remains an unapproved planning reference.
 - Original source assets remain immutable; no paid storage dependency was introduced.
 - SeaweedFS, Cloudflare R2 and other storage services remain unactivated.
@@ -20,7 +49,7 @@
 ### Reconciled
 
 - Removed O-026 from the open decision table and A–E classification.
-- Added O-028 for temporary/incomplete-upload quota accounting.
+- Added O-028 for temporary/incomplete-upload quota accounting; later resolved by A-032.
 - Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
 - Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
 

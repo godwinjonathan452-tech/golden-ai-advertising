@@ -281,7 +281,7 @@ Run the commands above and record the final output in the release report. A test
 | Logical-not-physical qualification recorded | Pass |
 | Configurable quota recorded | Pass |
 | No-double-counting rule recorded | Pass |
-| Temporary/incomplete-upload accounting marked OPEN / O-028 | Pass |
+| Historical pass: temporary/incomplete-upload accounting marked OPEN / O-028; later resolved by A-032 | Pass |
 | O-027 remains OPEN | Pass |
 | Immutable originals preserved | Pass |
 | No paid storage dependency or service activation | Pass |
@@ -290,3 +290,26 @@ Run the commands above and record the final output in the release report. A test
 | `tests/` changes | None |
 
 **Honesty note:** this pass records the approved quota and unresolved accounting details. It does not implement quota enforcement, upload handling or storage.
+
+## O-028 temporary/incomplete-upload quota accounting decision pass
+
+**Scope:** documentation only. No quota reservation, enforcement, upload handling, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-028 recorded as A-032 | Pass |
+| Temporary/incomplete data counts toward quota | Pass |
+| Reservation-as-upload-progresses recorded | Pass |
+| Reserved-to-permanent conversion recorded | Pass |
+| Cancellation/expiry release recorded | Pass |
+| No-double-counting rule recorded | Pass |
+| User usage/remaining-quota display recorded | Pass |
+| Concurrent reservation safety recorded | Pass |
+| Idempotent release recorded | Pass |
+| O-027 remains OPEN; 24 hours remains unapproved | Pass |
+| No service activation or real-customer-data authorization | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved accounting policy. It does not implement quota reservation, enforcement, upload handling, cleanup or UI.

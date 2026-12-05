@@ -29,7 +29,7 @@ Nothing in this document is evidence that a backend, storage service, account sy
 | User accounts | Supabase Auth (GoTrue) with Postgres; local self-hosted GoTrue; first hosted plan is Supabase Free, not activated; secure server-side sessions; workspace ownership | A-017/A-028 |
 | Processing | Presigned staging upload, immutable source, staged ingest/analyse/render jobs, approved EDL before render | A-018 |
 | Languages | English validated first; French beta after tests; Hausa/Yoruba research; Igbo not supported initially | A-019 |
-| Budget and quotas | CPU only; approved upload, duration, resolution and concurrent-upload limits; 10 GB per-account logical quota (A-031); temporary/incomplete accounting open (O-028); no GPU or paid API in Phase 1 | A-020/A-030/A-031 |
+| Budget and quotas | CPU only; approved upload, duration, resolution and concurrent-upload limits; 10 GB per-account logical quota (A-031); temporary/incomplete reservation policy approved (A-032); no GPU or paid API in Phase 1 | A-020/A-030/A-031/A-032 |
 | Exports | 9:16 1080×1920, 1:1 1080×1080 and 16:9 1920×1080 MP4 | A-021 |
 | Retention | Source 90 days, proxy 7 days, renders 30 days, transcript 90 days as configurable defaults | A-022 |
 | Acceptance | The 13-point workflow gate in section 14 | A-023 |
@@ -170,7 +170,9 @@ Kubernetes is not part of this path until there is measured need and an operator
 
 **Decision (A-029):** use an S3-compatible storage abstraction. SeaweedFS is approved for initial local/self-hosted development; Cloudflare R2 is a possible future managed option subject to separate founder authorisation. Use private buckets/prefixes. Store large media outside PostgreSQL. Keep only metadata, checksums and object keys in the database.
 
-**Quota (A-031):** the initial **10 GB per-account logical quota** covers all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is not a physical-storage guarantee. Account accounting must count each unique object once. Whether temporary/incomplete uploads count is **O-028**.
+**Quota (A-031):** the initial **10 GB per-account logical quota** covers all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets. It is not a physical-storage guarantee. Account accounting must count each unique object once.
+
+**Quota accounting (A-032):** temporary and incomplete uploaded data counts against the quota. Quota is reserved as an upload progresses; successful completion converts the reservation to permanent usage; cancellation or expiry releases it. The same object must not be double-counted, and users must see usage and remaining quota. See §4.8.
 
 ### 4.2 Immutable source rules
 
@@ -224,7 +226,7 @@ If the checksum does not match, the staging object is deleted and the asset is m
 | Failed/temporary artefacts | 24 hours | Clean aggressively |
 | Account deletion | 30-day soft delete, then hard delete | Backups follow a separate 30-day window |
 
-These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The **10 GB per-account logical quota is approved by A-031**; whether temporary/incomplete uploads count is **O-028**; the exact abandoned-upload expiry is **O-027**. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the configurable expiry value.
+These are **recommendations**, not approved policy. Retention, deletion, backup, encryption and recovery requirements remain outstanding where not approved (A-029, O-020, O-021). The **10 GB per-account logical quota is approved by A-031**; temporary/incomplete-upload accounting is approved by **A-032**; the exact abandoned-upload expiry is **O-027**. The founder must approve retention before a public launch. Deletion must remove derived assets and invalidate old signed URLs by expiry. Cleanup must remove abandoned incomplete uploads using the configurable expiry value.
 
 ### 4.5 Secure downloads
 
@@ -245,7 +247,9 @@ These are **recommendations**, not approved policy. Retention, deletion, backup,
 - Keep one approved render per format; delete superseded attempts.
 - Enforce the **10 GB per-account logical quota** approved by A-031 before upload; keep it configurable. The quota covers all stored files belonging to the account/workspace: original photos and videos, optimized editing copies, previews/proxies, generated advertisements/exports and other project assets.
 - Account quota accounting must count each unique object once; do not double-count the same object across source and derived views.
-- Whether temporary/incomplete uploads count toward the quota is **O-028** and remains configurable; no policy is approved.
+- Temporary/incomplete data counts toward quota; reserve quota as an upload progresses, convert the reservation to permanent usage on successful completion, and release it on cancellation or expiry (A-032).
+- Reservations must be atomic so concurrent uploads cannot exceed the 10 GB quota; completion must not double-count reserved and permanent usage; release must be idempotent.
+- Show users their storage usage and remaining available quota.
 - Warn at 80% of quota; reject new uploads at 100%.
 - Clean up abandoned incomplete uploads; the exact expiry is **O-027** and remains configurable.
 - Prefer no-egress-fee storage when scale justifies a provider. **Confirmed:** Cloudflare R2 does not charge egress and includes 10 GB-month storage free; standard storage is listed at $0.015/GB-month: <https://developers.cloudflare.com/r2/pricing/>. R2 is a future option only and is not activated (A-029).
@@ -271,6 +275,19 @@ Planning unit: **one source-minute equivalent = 0.5 GB**, meaning one minute of 
 | Later 100–500 GB shared tier | 100 / 0.5 to 500 / 0.5 | About **200–1,000 source-minute equivalents** before backups. |
 
 These are planning bounds, not guarantees. Measure the actual source bitrate and derivative retention. The approved 10 GB per-account logical quota (A-031) is authoritative; physical capacity is separate.
+
+### 4.8 Quota reservation and accounting (A-032)
+
+1. Temporary and incomplete uploaded data counts against the account's 10 GB logical quota.
+2. Quota is reserved as an upload progresses. A reservation must be established before the corresponding bytes are accepted as usage.
+3. On successful completion, reserved usage is converted to permanent storage usage in one transition.
+4. On cancellation or expiry, the reservation is released. Release must be idempotent so repeated cancellation, expiry or cleanup cannot release the same reservation twice.
+5. The same stored object is counted once. Source and derived views must not double-count the object.
+6. Reservations must be atomic: concurrent uploads must not be able to reserve more than the account's remaining quota.
+7. The user interface must show storage usage and remaining available quota.
+8. The exact abandoned-upload expiry remains **O-027**. The 24-hour figure is a planning reference only and must not be enforced as final policy.
+
+This section is an architecture requirement. It does not implement quota reservation, enforcement, upload handling, cleanup or UI.
 
 ---
 
@@ -387,7 +404,10 @@ Keep entitlement fields in the database now; do not activate payment:
 | `max_source_resolution` | Accepted source resolution; approved at 4K |
 | `max_concurrent_uploads` | Simultaneous upload sessions; approved at 2 |
 | `storage_bytes` | Per-account logical storage cap; approved at 10 GB (A-031) |
-| `quota_accounting_temp_uploads` | Whether temporary/incomplete uploads count toward quota; **OPEN / O-028** |
+| `quota_accounting_temp_uploads` | Approved: temporary/incomplete data counts and uses reservations (A-032) |
+| `quota_reserved_bytes` | Current reserved usage for in-progress uploads |
+| `quota_permanent_bytes` | Current permanent stored usage |
+| `quota_remaining_bytes` | Derived remaining quota shown to the user |
 | `abandoned_upload_expiry_ms` | Abandoned incomplete-upload expiry; exact value **OPEN / O-027** |
 | `concurrent_jobs` | Worker concurrency per workspace |
 | `renders_per_day` | Daily render quota |
@@ -1097,7 +1117,8 @@ Language support is evaluated **per component**. A language is not “supported�
 | Max EDL clips | **20** | Bounds render complexity |
 | Max EDL versions per project | **50** | Bounds audit/storage |
 | Per-account logical storage | **10 GB (A-031)** | Covers all stored account files; not a physical-storage guarantee; accounting must not double-count |
-| Temporary/incomplete upload quota accounting | **OPEN / O-028** | No policy approved; keep configurable |
+| Temporary/incomplete upload quota accounting | **Approved (A-032)** | Counts toward quota; reserve, convert on success, release on cancel/expiry; no double-count; show usage |
+| Concurrent reservation safety | **Required (A-032)** | Atomic reservations must not allow the account to exceed 10 GB |
 | Abandoned incomplete-upload expiry | **OPEN / O-027** | Exact expiry not selected; 24 hours is a planning reference only |
 | Concurrent jobs per workspace | **2** | Prevent queue starvation |
 | Global worker concurrency | **2** | Match 4 vCPU pilot |
@@ -1204,7 +1225,7 @@ The Phase 1 workflow is accepted only when all 13 checks pass on a declared test
 - Email delivery provider for verification and password reset.
 - SeaweedFS is approved for local/self-hosted development by A-029; R2 is a future managed option requiring separate authorisation. Backup destination, restore test, exact retention defaults, deletion, encryption and recovery remain outstanding.
 - 10 GB per-account logical storage quota is approved by **A-031**.
-- Whether temporary/incomplete uploads count toward the quota is **O-028** and is not approved.
+- Temporary/incomplete-upload quota accounting is approved by **A-032**.
 - Exact expiry for abandoned incomplete uploads is **O-027**; the 24-hour figure is not approved.
 - French beta quality threshold and reviewer.
 - Hausa/Yoruba research budget and data-consent process.

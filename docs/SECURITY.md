@@ -306,7 +306,7 @@ Recommended defaults: source 90 days, staging 24 hours after ingest, proxy 7 day
 
 Enforce server-side:
 
-- **10 GB per-account logical storage quota** approved by A-031; configurable; covers all stored account files and must not double-count the same object. Whether temporary/incomplete uploads count is **OPEN / O-028**.
+- **10 GB per-account logical storage quota** approved by A-031; configurable; covers all stored account files and must not double-count the same object. Temporary/incomplete data counts and uses atomic reservations under A-032: reserve during upload, convert to permanent usage on success, release on cancellation/expiry, and show usage/remaining quota.
 - 2 concurrent jobs per workspace.
 - 2 global worker slots.
 - 10 renders/day.
@@ -315,7 +315,7 @@ Enforce server-side:
 
 At 80% of the approved storage quota, warn. At 100%, reject new work with `429 QUOTA_EXCEEDED`. Active work finishes; no new job starts. Deletion must remove derived assets and expire old download URLs. Cleanup must remove abandoned incomplete uploads using the configurable expiry (O-027).
 
-The **10 GB per-account logical quota is approved by A-031**; it is not a physical-storage guarantee. Temporary/incomplete-upload accounting is **O-028**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
+The **10 GB per-account logical quota is approved by A-031**; it is not a physical-storage guarantee. Temporary/incomplete-upload accounting is approved by **A-032**; reservations must be atomic, completion must not double-count, and release must be idempotent. The exact abandoned-upload expiry remains **O-027**. The **160 GB** figure is a future pilot host disk; about 100–120 GB is usable for media after overhead. The **100–500 GB** figure is a later shared tier, not Phase 1. See [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §4.7.
 
 ## 24. Phase 1 release gate
 
