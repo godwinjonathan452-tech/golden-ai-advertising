@@ -1,5 +1,492 @@
 # Changelog
 
+## Unreleased — decision-register consistency corrections
+
+**Goal:** correct five documentation inconsistencies without resolving any founder decision or changing application code.
+
+### Corrected
+
+- **A-030:** replaced the stale “Open / pending founder decision” heading with “Related approvals”. O-016 remains resolved; A-031 approved the 10 GB quota, A-032 temporary accounting and A-033 abandoned-upload expiry.
+- **ROADMAP:** removed “limits” from the Phase 1 founder decisions still required. Upload, storage and retention limits are approved by A-030 through A-034. French beta and TTS/voice inventory remain open.
+- **SECURITY:** removed the claim that A-027 approved public frontend repository visibility. A-027 approves repository separation only; O-001 remains open.
+- **O-029:** created a numbered open decision for the exact backend repository name, owner, access rules and secret-management configuration. A-027 still approves a separate private backend repository; no name is chosen and no repository is created.
+- **ARCHITECTURE and ROADMAP:** reconciled their open-decision lists with `DECISIONS.md`, including O-001, O-007, O-019’s resolved status and O-029.
+
+### Verification
+
+- No application code, `site/` files, tests or configuration changed.
+- No repository was created, named or configured.
+- No external service was activated and no money was spent.
+
+## Unreleased — O-019 local email capture and hosted email deferral approved
+
+**Goal:** record the founder-approved local email testing approach without selecting, configuring or activating a hosted email provider.
+
+### Recorded
+
+- **A-043:** Mailpit is approved for local development email capture and testing.
+- No real emails are sent during local development.
+- No hosted email provider is selected or activated.
+- Hosted email delivery is deferred until real hosted account-verification or password-reset emails become necessary.
+- Any hosted email provider selection or activation requires separate founder approval.
+- No paid email services, subscriptions, accounts or spending are authorized.
+- Mailpit is a local test sink only and must not be treated as production delivery.
+- Hosted email remains disabled and unconfigured.
+- O-019 is resolved and removed from the open decisions.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No Mailpit instance, SMTP credentials, hosted email provider, account or external service was created.
+- No real email was sent and no money was spent.
+
+## Unreleased — O-015 codec patent clearance posture approved
+
+**Goal:** record the founder-approved H.264/AAC patent-licensing posture without purchasing licences, claiming legal clearance or changing export code.
+
+### Recorded
+
+- **A-042:** H.264/AAC MP4 remains a required export format in the product vision.
+- Commercial codec patent clearance is deferred until before commercial launch.
+- Export architecture must remain codec-flexible so codecs can be changed or added without rebuilding the platform.
+- No codec patent licences are purchased now.
+- No paid commitments, service activation or spending are authorized.
+- Commercial H.264/AAC distribution must not be described as legally cleared before review.
+- Before commercial launch, a qualified legal review must cover applicable codec patent obligations in the intended markets and the actual platform business model.
+- A-021 remains in force: 9:16, 1:1 and 16:9 MP4 exports at 30 fps, H.264/AAC, -14 LUFS.
+- O-015 is resolved and removed from the open decisions.
+- The pre-launch legal review remains an unresolved legal gate, not an open architecture decision.
+- No legal opinion, exemption, licence price or worldwide clearance is claimed.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No export codec, application code or configuration changed.
+- No codec licence, paid service, external account or deployment was activated.
+
+## Unreleased — O-020 backup and disaster recovery policy approved
+
+**Goal:** record the founder-approved backup and disaster recovery architecture without implementing backups, encryption, monitoring or restore workflows.
+
+### Recorded
+
+- **A-035:** local self-hosted backups during development, stored separately from primary application data; no paid cloud storage initially; secure off-site backups later only with separate founder authorization.
+- **A-036:** daily automated backups; extra backups before major database migrations and risky system changes; integrity verification after creation; failed verification reported; failed backups never silently classified as successful.
+- **A-037:** encrypt backups before storage with strong modern encryption; keys stored separately from backup files; key access restricted to authorized administrators; keys never exposed in frontend code.
+- **A-038:** initial **24-hour RPO** target; data loss should not exceed 24 hours; target, not verified achievement; validate through actual backup and recovery testing.
+- **A-039:** initial **12-hour RTO** target; **4-hour** future improvement target; neither is a current guarantee; validate through recovery testing.
+- **A-040:** monthly restoration tests, repeated after major backup-system changes; verify restored databases and files; reapply recorded deletion requests before serving users; record every test, failure and corrective action.
+- **A-041:** immediate administrator alerts on backup failure, integrity failure or insufficient storage; record failures and recovery actions; never silently classify a failed backup as successful.
+- **A-034 preserved:** backup retention remains **30 days**; deleted data may remain in existing backups until expiry; restores reapply recorded deletions; backups must be securely protected.
+- O-020 is resolved and removed from the open decisions.
+- No backup, scheduler, encryption, key-management, monitoring, restore or alerting system is implemented.
+- No paid cloud storage, VPS, Oracle, R2, monitoring, encryption, GPU or API service is activated.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No real customer data processed.
+- RPO and RTO remain unverified targets.
+
+## Unreleased — O-021 retention and deletion policy approved
+
+**Goal:** record the founder-approved retention and deletion policy without implementing deletion jobs, archival, account-deletion workflows, warnings, backups or storage changes.
+
+### Recorded
+
+- **A-034 / O-021:** approved retention by asset category.
+- Original product photographs: **90 days**.
+- Original demonstration videos: **90 days**.
+- Optimized editing copies: **7 days**.
+- Preview files: **7 days**.
+- Video proxies: **7 days**.
+- Generated advertisements: **30 days**.
+- Exported videos: **30 days**.
+- Thumbnails: **30 days**.
+- Transcripts: **90 days**.
+- Captions and subtitles: **90 days**.
+- EDL versions: **90 days**.
+- Job metadata: **90 days**.
+- All periods begin after the last qualifying project activity.
+- Uploading/replacing content, editing/modifying an advertisement, generating a new advertisement, updating captions/voiceovers/subtitles and saving project changes reset the countdown. Login does not.
+- Eligible assets are automatically deleted after their retention periods.
+- Archiving does not extend retention; archived files keep their deadlines; restore is limited to files still within retention.
+- Early deletion includes originals, derived copies, previews, thumbnails and temporary copies, subject to valid legal holds; users receive confirmation.
+- Account deletion has a **30-day grace period**, supports cancellation/recovery, and then permanently deletes associated projects, original media and derived assets subject to legal requirements.
+- Backup retention is **30 days**; backups are secured; deleted data may remain until expiry; restore must reapply recorded deletions before serving users.
+- Valid legal holds pause deletion only for covered data, restrict access, resume after formal release and are audit-logged.
+- Consent withdrawal stops affected processing, deletes data without a valid reason to retain, preserves only legally required data and records the actions.
+- Deletion receipts and audit logs are retained **2 years**; records include request date, affected categories, status and completion date; deleted media is not retained as proof; access is restricted.
+- Free and premium accounts receive identical retention and deletion protections.
+- Users receive warnings before permanent deletion; no warning schedule or channel is specified by A-034.
+- A-030 upload limits, A-031 10 GB quota, A-032 reservation accounting, A-033 abandoned incomplete-upload expiry and immutable-original requirements remain in force.
+- A-022 is marked as a historical recommendation superseded by A-034; the failed/temporary 24-hour figure remains unapproved.
+- O-021 is resolved and removed from the open decisions.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+- No backend deletion or storage functionality implemented.
+
+## Unreleased — O-027 7-day abandoned incomplete-upload expiry approved
+
+**Goal:** record the founder-approved abandoned incomplete-upload expiry without implementing cleanup or upload handling.
+
+### Recorded
+
+- **A-033 / O-027:** abandoned incomplete uploads expire after **7 days (168 hours)**.
+- The inactivity timer starts from the **last successful upload activity**.
+- At the threshold, the incomplete upload becomes eligible for cleanup.
+- Cleanup removes the abandoned incomplete-upload data.
+- Cleanup releases the upload's reserved quota.
+- Reservation release is idempotent; repeated cleanup or expiry processing must not release the same reservation twice.
+- The policy works with A-031's 10 GB quota and A-032's reservation/accounting rules.
+- Resumable uploads remain available, and an interrupted upload may be continued before expiry.
+- The earlier 24-hour abandoned-upload figure is superseded.
+- No completed-upload retention or deletion policy was changed.
+- No cleanup job, upload handling, quota enforcement, storage service or backend functionality was created or activated.
+- No real customer data is authorized.
+
+### Reconciled
+
+- Removed O-027 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved A-029, A-030, A-031 and A-032, including the 10 GB quota, upload limits and quota-accounting rules.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
+## Unreleased — O-028 temporary/incomplete-upload quota accounting approved
+
+**Goal:** record the founder-approved quota-accounting policy without implementing quota reservation or enforcement.
+
+### Recorded
+
+- **A-032 / O-028:** temporary and incomplete uploaded data counts against the 10 GB logical quota.
+- Quota is reserved as an upload progresses.
+- Successful completion converts reserved usage into permanent storage usage.
+- Cancellation or expiry releases the reservation.
+- The same stored object is never double-counted.
+- Users see storage usage and remaining available quota.
+- Reservations must be atomic so concurrent uploads cannot exceed the quota.
+- Completion must not count reserved and permanent usage twice; release must be idempotent.
+- The exact abandoned incomplete-upload expiry was **O-027** at that point; it was later resolved by A-033 as 7 days (168 hours).
+- No quota reservation, enforcement, upload handling, cleanup, UI indicator or backend implementation was created.
+- No storage service was activated; this is not authorization to accept real customer data.
+
+### Reconciled
+
+- Removed O-028 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
+## Unreleased — O-026 10 GB per-account logical quota approved
+
+**Goal:** record the founder-approved logical storage quota without activating or implementing storage.
+
+### Recorded
+
+- **A-031 / O-026:** initial **10 GB per-account logical storage quota**.
+- The quota covers all stored files belonging to the account/workspace: original product photographs, original demonstration videos, optimized editing copies, preview copies and proxies, generated advertisements and exported outputs, and other stored project assets.
+- It is a logical quota, not a claim that 10 GB of physical storage is available.
+- The quota must be configurable and changeable without rebuilding the application.
+- Account quota accounting must avoid double-counting the same object.
+- Whether temporary/incomplete uploads count toward quota was **O-028** at that point; it was later resolved by A-032.
+- **O-027**, the exact abandoned incomplete-upload expiry, was open at that point; it was later resolved by A-033 as 7 days (168 hours).
+- Original source assets remain immutable; no paid storage dependency was introduced.
+- SeaweedFS, Cloudflare R2 and other storage services remain unactivated.
+- This approval is not authorization to accept real customer data.
+
+### Reconciled
+
+- Removed O-026 from the open decision table and A–E classification.
+- Added O-028 for temporary/incomplete-upload quota accounting; later resolved by A-032.
+- Updated the contract, architecture, security, commercial, roadmap, production-engine, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
+## Unreleased — O-016 Phase 1 upload limits and storage requirements approved
+
+**Goal:** record the founder-approved Phase 1 limits and storage requirements without implementing or activating anything.
+
+### Recorded
+
+- **A-030 / O-016:** maximum product photograph 20 MB per file; maximum short demonstration video 500 MB per file; maximum original demonstration-video duration 10 minutes; maximum generated advertisement duration 60 seconds; maximum accepted source resolution 4K; maximum simultaneous upload sessions 2 per user.
+- The 4K limit is an acceptance limit for source uploads, not a requirement to process or export every video at 4K.
+- Storage requirements: resumable uploads, visible progress, automatic file-type and file-size validation, malware and file-integrity checks, immutable original sources, separate optimized editing/preview copies, abandoned-upload cleanup and per-account storage quotas.
+- **O-026** was open at that point; it was later resolved by A-031 as a 10 GB per-account logical quota.
+- **O-027** was open at that point: the exact abandoned incomplete-upload expiry was not approved. It was later resolved by A-033 as 7 days (168 hours).
+- Both values must remain configurable.
+- No upload, storage, validation, malware scanner, quota enforcement, cleanup job or backend implementation was created.
+
+### Reconciled
+
+- Removed O-016 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, production-engine, commercial, roadmap, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No service, account, storage, upload, hosting, API, GPU, subscription, payment or deployment activated.
+
+## Unreleased — O-012 object storage backend approved
+
+**Goal:** record the founder’s approval of the storage boundary without activating or deploying storage.
+
+### Recorded
+
+- **A-029 / O-012:** SeaweedFS is approved for initial local/self-hosted development storage.
+- Cloudflare R2 is approved only as a possible future managed option, subject to separate founder authorisation.
+- The application must use an S3-compatible storage abstraction.
+- Original uploads remain immutable source assets.
+- Storage remains private, with controlled access and time-limited upload/download URLs.
+- Backup, retention, deletion, encryption and recovery requirements remain outstanding where not approved.
+- No SeaweedFS deployment, Cloudflare account, R2 bucket, hosting or storage purchase is approved.
+
+### Reconciled
+
+- Removed O-012 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, roadmap, local-development, external-services, technology, infrastructure, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No storage service, account, bucket, hosting, API, GPU, subscription, payment or deployment activated.
+
+## Unreleased — O-011 Supabase Auth approved
+
+**Goal:** record the founder’s approval of Supabase Auth and document the Free-plan boundary without activating a project.
+
+### Recorded
+
+- **A-028 / O-011:** Supabase Auth is the approved preferred authentication provider.
+- Initial hosted plan: **Supabase Free**, when separately authorised.
+- No Supabase project is activated or configured.
+- Local development uses free/open-source Supabase Auth/GoTrue.
+- Free-plan limits documented: 2 active projects, 50,000 MAU, 500 MB database, 1 GB file storage, 5 GB egress, 5 GB cached egress, 500,000 Edge Function invocations, community support, project pause after one week inactivity, no automatic backups, no PITR and no SSO.
+- Migration considerations documented: stable user mappings, auth export, password/MFA compatibility, non-portable sessions and tokens, BFF abstraction and synthetic migration tests.
+- No paid auth service, project, account, subscription or upgrade is approved.
+
+### Reconciled
+
+- Removed O-011 from the open decision table and A–E classification.
+- Updated the contract, architecture, security, roadmap, local-development plan, external-services, technology, changelog and test-register references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No Supabase project, account, hosting, API, GPU, subscription, email, payment or deployment activated.
+
+## Unreleased — O-010 backend repository boundary approved
+
+**Goal:** record the founder’s approval of Option A without creating a repository, changing visibility or starting implementation.
+
+### Recorded
+
+- **A-027 / O-010:** the public frontend, documentation and existing tests remain in `golden-ai-advertising`; the backend API, workers, migrations, backend tests, deployment configuration and contracts will live in a separate private service repository.
+- The exact backend repository name, owner, access rules and secret-management configuration require separate founder approval.
+- No backend repository was created; no repository visibility was changed.
+- A private repository is not a security guarantee; access control, 2FA, secret management and server-side authorization remain mandatory.
+- GOLDEN DIGITAL integration remains a separate decision; no repository merge or shared secret is approved.
+
+### Reconciled
+
+- Removed O-010 from the open decision table and A–E classification.
+- Updated architecture, security, roadmap, local-development and AGENTS references.
+- Preserved all four production methods, 15 features, 12 departments, the static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No repository, account, hosting, API, GPU, subscription, email, payment or deployment activated.
+
+## Unreleased — founder-approved zero-budget hosting decisions
+
+**Goal:** record the founder’s zero-budget hosting decisions without starting implementation or activating anything.
+
+### Recorded
+
+- **A-024 / O-009:** development begins locally; no production hosting provider or data region is selected; production hosting is deferred until deployment planning; future worldwide deployment and local-to-cloud migration must not require a complete rebuild.
+- **A-025 / O-018:** Oracle Cloud Always Free may be evaluated later as a staging option; it is not approved for activation now; no Oracle account, Oracle service or VPS purchase; local development is the immediate priority.
+- **A-026:** zero-budget development policy — **$0** service budget; free/open-source only; no paid hosting, APIs, GPUs, subscriptions, email or payment services; no borrowing or spending; the proposed **$50/month cap is not approved**; no real customer data during development.
+
+### Reconciled
+
+- Removed the unapproved $50 cap from hosting and infrastructure cost policy.
+- Marked the old A-015 single-VPS recommendation as superseded research, not an activation recommendation.
+- Kept hosting alternatives and future cost estimates as planning references only.
+- Updated the contract, infrastructure, external-services and decision registers to match A-024/A-025/A-026.
+
+### Preserved
+
+- All four production methods.
+- All 15 approved features.
+- All 12 existing departments.
+- The existing static studio and all 68 checks.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No backend, hosting, account, email, API, GPU, subscription, payment or deployment activated.
+- No real customer data used.
+
+## Unreleased — decision preparation and operational plan
+
+**Goal:** prepare Phase 1 for founder review without implementing or activating anything.
+
+### Fixed
+
+- Reconciled six cross-document inconsistencies:
+  - T1 cost estimate is labelled unconstrained; no paid service or spending cap is approved.
+  - Production Engine upload limits now point to O-016 and the contract proposal.
+  - Production Engine loudness target is -14 LUFS.
+  - Production Engine EDL narration now uses the contract narration object; WebM is labelled future-only.
+  - Production Engine 12-point checklist is labelled a milestone summary; the contract's 13 criteria are the formal gate.
+  - O-008 now distinguishes a documentation branch/PR from a public deployment.
+
+### Added
+
+- `docs/CUSTOMER_SUPPORT_AND_INCIDENT_RESPONSE.md`: proposed complaint, failed-processing, upload/download, data-exposure, account-compromise, deletion, outage, restore, investigation, notification and incident-record procedures. Nothing is implemented.
+- `docs/LOCAL_DEVELOPMENT_PLAN.md`: proposed local Docker Compose services, synthetic-fixture rules, testing strategy and recovery procedures. No service is started.
+- A-E dependency classification for every open founder decision in `docs/DECISIONS.md`.
+
+### Preserved
+
+- All four production methods.
+- All 15 approved features.
+- All 12 existing departments.
+- All 68 existing checks and the existing static studio.
+
+### Verification
+
+- No `site/` or `tests/` files changed.
+- No backend, deployment, merge, paid service or production customer data.
+
+## Unreleased — documentation corrections (audit follow-up)
+
+**Goal:** correct issues found in the independent PR #3 review without changing the implementation scope.
+
+### Fixed
+
+- Repaired three broken citation URLs:
+  - Stability `generative-models` licence: `LICENSE` → `LICENSE-CODE`.
+  - Stability `sd3.5` licence: `LICENSE` → `LICENSE-CODE`.
+  - Piper voice catalogue: `master/VOICES.md` → `blob/master/VOICES.md`.
+- Reconciled the 10 GB workspace quota, 160 GB pilot disk and 100–500 GB later shared tier.
+- Replaced “a few hundred uploaded minutes” with a source-minute-equivalent calculation.
+- Added narration modes, natural-narration requirements, male/female coverage rules, multilingual limits, consent/rights, audio-quality checks and fallback.
+- Expanded account, workspace, source-video and render deletion, backup limitations, deletion confirmation and privacy requirements.
+- Made the recorded-video demonstration path and the four production methods explicit so no approved scope is lost.
+
+### Preserved
+
+- Photo-to-video, real video-to-advertisement, AI video generation and hybrid advertising.
+- All 15 approved features and the existing 12 departments.
+- All existing browser functionality and all 68 tests.
+- No `site/` or `tests/` changes; no backend, deployment or paid service.
+
+### Verification
+
+- 68/68 existing automated checks pass.
+- 52/52 external documentation URLs responded successfully in the correction check.
+- No broken relative documentation links.
+
+## Unreleased — Phase 1 technical contract (documentation only)
+
+**Goal:** make the real-video workflow technically achievable without implementing it, deploying it or activating paid infrastructure.
+
+### Added
+
+- `docs/PHASE_1_TECHNICAL_CONTRACT.md`: hosting, storage, accounts, upload, ffprobe, proxy, transcript, rule-based cut proposal, seller approval, versioned EDL, captions, audio, three MP4 exports, signed downloads, errors, retries, quotas, languages and acceptance criteria.
+
+### Changed
+
+- `docs/DECISIONS.md`: added A-015–A-023 and new open decisions for Phase 1 hosting, storage, auth, processing, languages, cost limits, exports, retention and acceptance.
+- `docs/ARCHITECTURE.md`: added the Phase 1 pilot topology, module boundaries and pipeline state.
+- `docs/ROADMAP.md`: marked the Phase 1 contract complete and implementation not started; added limits and the 13-criterion release gate.
+- `docs/INFRASTRUCTURE_AND_COST.md`: added hosting comparison, Phase 1 cost envelope and hard limits.
+- `docs/SECURITY.md`: added Phase 1 account, session, upload, signed-download, retention and release-gate controls.
+- `docs/TEST_REGISTER.md`: added the Phase 1 acceptance matrix, explicitly **not executed**.
+- `docs/FEATURES.md`: marked F-01 contract complete, not built.
+- `docs/README.md`, `README.md` and `AGENTS.md`: linked the Phase 1 contract and updated status.
+
+### Preserved
+
+- All 12 departments, formats, templates, plans and currencies.
+- The browser-only poster, copy, Creative Director, intelligence, video, voice and download engines.
+- All existing test files; no `site/` or `tests/` changes.
+- The original GOLDEN DIGITAL repository remains untouched.
+
+### Not activated
+
+- Backend, accounts, database, queue, object storage or worker.
+- Any paid AI, GPU provider, subscription or payment.
+- AI presenters, virtual models, lip-sync or licensed music.
+- Deployment, Pages activation, merge or public launch.
+- Phase 1 implementation.
+
+### Verification
+
+Documentation checks and all 68 existing automated checks. Phase 1 acceptance is **not executed**. See `docs/TEST_REGISTER.md`.
+
+## Unreleased — master architecture expansion (documentation only)
+
+**Goal:** record the founder-approved advertising-production scope without implementing, deploying or activating a paid service.
+
+### Added
+
+- `docs/README.md`: documentation index and status language.
+- `docs/PRODUCTION_ENGINE.md`: real product-video architecture, non-destructive EDL, video/voice/audio/caption/export blueprint.
+- `docs/AI_PRODUCTION_DIRECTOR.md`: coordinating director, specialist roster, approval gates, provider adapter contract.
+- `docs/TECHNOLOGY_AND_LICENSES.md`: model and technology research, code/weight licence register and commercial-use findings.
+- `docs/INFRASTRUCTURE_AND_COST.md`: CPU, GPU, storage, bandwidth and operating-cost analysis.
+- `docs/QUALITY_AND_TEST_STRATEGY.md`: future test pyramid, media validation, security and release gates.
+
+### Changed
+
+- `docs/ARCHITECTURE.md`: added the target platform architecture, service boundaries, four production methods, data model and migration rules.
+- `docs/FEATURES.md`: added the four production methods, the complete 15-feature register and the AI Production Director.
+- `docs/ROADMAP.md`: replaced the earlier v1.3/v1.4/v2.0 sequence with Phase 0–5 delivery, dependencies and gates.
+- `docs/SECURITY.md`: added future video/voice/upload privacy, consent, storage, sandboxing and synthetic-media controls.
+- `docs/DECISIONS.md`: recorded the approved expanded scope and new open founder decisions.
+- `docs/COMMERCIAL_FOUNDATION.md`: added future production cost classes and free-tier guardrails.
+- `docs/EXTERNAL_SERVICES.md`: added the expanded adapter categories and provider selection rule.
+- `README.md` and `AGENTS.md`: linked the planning documents and corrected the version/test count.
+
+### Preserved
+
+- All 12 departments, formats, templates, plans and currencies.
+- The browser-only poster, copy, Creative Director, intelligence, video, voice and download engines.
+- The 68 automated checks.
+- The original GOLDEN DIGITAL repository remains untouched.
+
+### Not activated
+
+- Backend, accounts, cloud storage, job queue, object storage.
+- Any paid AI, GPU provider, subscription or payment.
+- AI presenters, virtual models, lip-sync or licensed music.
+- Deployment, Pages activation or merge.
+
+### Verification
+
+Documentation review and the existing automated suites. See the final report and `docs/TEST_REGISTER.md`.
+
 ## v1.2.1 — quality improvement update
 
 **Goal:** close the v1.2 product-audit findings without changing the architecture, removing features or activating a paid service.

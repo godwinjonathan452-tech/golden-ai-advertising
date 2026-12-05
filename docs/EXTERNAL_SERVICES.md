@@ -73,3 +73,52 @@ Until all nine are complete, the feature remains **not connected**.
 - No paid dependency is added for tests or static checks.
 - The current application uses only browser APIs and free Google Fonts.
 - Any future paid provider must have a hard budget, a per-user cap and an operator-visible usage record.
+
+## 6. Expanded production categories
+
+The approved expansion adds these adapter categories. They remain unconnected:
+
+| Adapter category | Purpose | Candidate research |
+|---|---|---|
+| Speech-to-text | Real demonstration captions | faster-whisper / Whisper |
+| Text-to-speech | Commercial narration | Kokoro, Piper |
+| Translation | Localized captions and scripts | OPUS-MT, audited Argos packages |
+| Segmentation | Product cut-out | BiRefNet, SAM 2 |
+| Image generation | Product scenes / backgrounds | FLUX.1 schnell, SDXL, SD 3.5 |
+| Video generation | New advertising scenes | Wan2.1, CogVideoX |
+| Presenter / lip-sync | Synthetic spokesperson | MuseTalk, LatentSync (research only) |
+| LLM planning | Advertising director | Not selected |
+| Music | Licensed background track | Not selected |
+
+Code and model-weight licences, commercial restrictions and hardware are recorded in [`TECHNOLOGY_AND_LICENSES.md`](TECHNOLOGY_AND_LICENSES.md). No candidate is approved, purchased or connected by this research.
+
+## 7. Provider selection rule
+
+A provider may be proposed only after:
+
+1. The code licence and weight licence are checked from an official source.
+2. The commercial-use status is recorded.
+3. The hardware and cost are benchmarked.
+4. The data-retention and training-use terms are reviewed.
+5. The founder approves a cap and a provider.
+6. The adapter is tested with a failure path and a cancellation path.
+
+Until then, the category is **not connected**.
+
+## 8. Phase 1 platform services — candidates, not connected
+
+The real-video pilot needs platform services, not only AI providers. None is purchased, activated or connected.
+
+| Category | Candidate | Status | Boundary |
+|---|---|---|---|
+| Hosting | Local-first development | **Founder-approved; no provider selected** | A-024: production hosting and region deferred; no paid hosting approved |
+| Free staging | Oracle Cloud Always Free | **Future evaluation only; not approved** | A-025: do not create an account or activate Oracle; staging may be evaluated later with separate approval |
+| Object storage | SeaweedFS | **Approved for local/self-hosted development; not activated** | A-029: private S3-compatible gateway; presigned upload/download; no deployment yet |
+| Object storage | Cloudflare R2 | **Future managed option; not approved for activation** | A-029: requires separate founder authorisation; no account or bucket; 10 GB-month free, no egress fees, paid beyond |
+| Auth | Supabase Auth (GoTrue) | **Approved provider; Free plan; not activated** | A-028: local self-hosted GoTrue; hosted Free plan not created; no paid auth service |
+| Auth alternative | FastAPI-Users | **Not selected; fallback only** | MIT; only if a future founder decision changes the provider |
+| Queue | Celery + RabbitMQ | **Recommended; not activated** | Durable jobs, retries, dead letters |
+| Reverse proxy | Caddy | **Recommended; not activated** | TLS and routing |
+| Email | Mailpit (local capture) | **Approved for local development only; hosted provider not selected** | A-043: no real emails; hosted email disabled and unconfigured; any hosted provider requires separate founder approval |
+
+The full contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md). Supabase Auth is approved by A-028; the hosted Free plan is not activated. SeaweedFS is approved for local/self-hosted development and R2 is a future option under A-029; neither is activated. Hosting remains subject to founder approval in [`DECISIONS.md`](DECISIONS.md).

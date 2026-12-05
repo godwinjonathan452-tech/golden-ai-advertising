@@ -96,3 +96,102 @@ Status legend:
 - The interface must say “not connected” in that case.
 - No test may claim an external AI result was verified when only a rule-based result was produced.
 - Every advertisement must be reviewed by a human before publishing.
+
+---
+
+## Approved expansion — production methods
+
+The founder approved the following scope for architecture and later implementation. None of these methods is operational beyond the existing local browser tools.
+
+Status legend for this section:
+
+- **Existing, limited** — a related browser capability exists.
+- **Approved, not built** — no production implementation.
+- **Research** — provider research only.
+
+| ID | Production method | Status | Current relationship | Target phase |
+|---|---|---|---|---|
+| M-01 | Photo-to-video | Approved, not built | Current photos become posters and canvas video scenes; no photo-to-video export | 2 |
+| M-02 | Real video-to-advertisement | Approved, not built | Current WebM is a generated canvas recording, not editing of seller footage | 1 |
+| M-03 | AI video generation | Approved, not built | No generative model connected | 4 |
+| M-04 | Hybrid advertisement | Approved, not built | No real-footage + generated-scene timeline | 2–4 |
+
+---
+
+## Complete approved feature register — 15 features
+
+| ID | Feature | Approved scope | Status | Phase | Dependency |
+|---|---|---|---|---|---|
+| F-01 | Real Product Demonstration Editor | Upload or record real product footage; analyse, propose cuts, remove pauses/mistakes, improve audio, caption, narrate, export; preserve original | **Approved; Phase 1 technical contract complete; not built** | 1 | CPU backend, FFmpeg, ASR |
+| F-02 | AI Advertising Director | Analyse the product, recommend audience, style, strategy, concepts, headlines, scripts, CTAs and alternatives | **Rule-based Creative Director exists; advanced AI director approved, not built** | 3 | Planner adapter, evidence rules |
+| F-03 | AI Presenter and Spokesperson Studio | Choose or create a presenter, script, voice, lip-sync and disclosure | **Approved, not built** | 4 | GPU, consent, presenter licence |
+| F-04 | Multiple Advertisement Versions | Generate several distinct approved versions and rank them | **Deterministic variations exist; campaign-grade versions not built** | 3 | Director, EDL, quality |
+| F-05 | Smart Video Combination | Combine clips, shots, transitions, voice and music into a coherent edit | **Five-scene canvas plan exists; real-footage combination not built** | 1–3 | EDL, renderer |
+| F-06 | AI Voice and Language Studio | Male/female voices, commercial narration, multiple languages, sync, subtitles | **Browser preview exists; server voice/translation not built** | 1 and 4 | TTS, ASR, translation, mixing |
+| F-07 | Automatic Advertising Adaptation | Adapt length, ratio, safe areas, captions and CTA per platform | **Static four-format plan exists; automated video adaptation not built** | 3 and 5 | Renderer, platform profiles |
+| F-08 | AI Product Photography Studio | Product cut-out, background replacement, lighting/scene composition, consistency | **Heuristic background removal exists; AI photography not built** | 2 | Segmentation, compositor |
+| F-09 | AI Advertising Campaign Manager | Brief, product, audience, channel plan, asset variants, approvals and exports | **Local draft/autopilot exists; campaign manager not built** | 3 | Accounts, projects, director |
+| F-10 | Advertising Quality Inspector | Technical, caption, claim, brand, rights, consent and policy checks | **Rule-based quality judge exists; media inspector not built** | 3 | Media validation, policy rules |
+| F-11 | AI Customer Psychology Assistant | Audience hypotheses, benefit framing and message testing | **Approved, not built** | 3 | Evidence rules, review |
+| F-12 | One-Click Advertisement Creation | Run a guided campaign flow from product evidence to reviewable outputs | **One-Click Campaign exists for posters; video one-click not built** | 3 | Director, renderer, approvals |
+| F-13 | Real Customer Testimonial Studio | Capture a real customer testimonial with consent, verification and disclosure | **Approved, not built** | 2–3 | Consent, recording, editor |
+| F-14 | Advertisement Performance Learning | Learn from approved, aggregated campaign outcomes | **Local star ratings exist; performance learning not built** | 5 | Analytics import, privacy model |
+| F-15 | Global Advertisement Localization | Language, culture, format, currency display and local review | **Static market/language data exists; validated localization not built** | 5 | ASR/TTS/translation coverage |
+
+### Feature notes
+
+- **F-01** is the first implementation milestone. It must not be described as AI video generation; it is assisted editing of the seller's real footage. Its Phase 1 API, storage, EDL, export and acceptance contract is in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md); implementation has not started.
+- **F-02** keeps the existing rule-based director. The advanced director may use an LLM for planning, but facts and claims still require human review.
+- **F-03** is not approved for production until consent, likeness, disclosure and model-licence review are complete.
+- **F-04** must not flood the seller with near-identical variants. Each variant needs a stated reason.
+- **F-05** must preserve the truthfulness of the original demonstration.
+- **F-06** must distinguish browser device voices from server narration, and must not claim every language works. The Phase 1 narration modes, male/female coverage rules, consent, audio-quality checks and fallback are in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) §9.4.
+- **F-07** must respect platform safe zones and caption lengths.
+- **F-08** must not invent product details or alter the product's appearance deceptively.
+- **F-09** must not schedule or spend on ads automatically.
+- **F-10** is an inspector, not a legal guarantee.
+- **F-11** must not infer protected characteristics or manipulate vulnerable audiences.
+- **F-12** always includes review gates; "one-click" does not mean automatic publishing.
+- **F-13** must use real, consenting customers. Synthetic testimonials are prohibited.
+- **F-14** must use aggregated or seller-supplied data; no covert tracking.
+- **F-15** must not advertise a language until its full pipeline is tested.
+
+---
+
+## AI Production Director
+
+The director is an orchestration capability that coordinates the specialist features above. It is **approved, not built**.
+
+| Director capability | Coordinates | Phase |
+|---|---|---|
+| Production method selection | M-01 to M-04 | 2–4 |
+| Brief and fact extraction | F-02, F-09, F-11 | 3 |
+| Shot and cut planning | F-01, F-05 | 1–3 |
+| Voice and caption plan | F-06, F-07 | 1–5 |
+| Product photography plan | F-08 | 2 |
+| Presenter plan | F-03 | 4 |
+| Variant plan | F-04, F-12 | 3 |
+| Quality plan | F-10 | 3 |
+| Localization plan | F-15 | 5 |
+| Learning plan | F-14 | 5 |
+
+The director may not publish, spend, merge, suspend users or approve its own output. See [`AI_PRODUCTION_DIRECTOR.md`](AI_PRODUCTION_DIRECTOR.md).
+
+---
+
+## Truthfulness rules for real demonstrations
+
+1. Preserve the original uploaded or recorded footage.
+2. Do not invent product actions, demonstrations, results, testimonials, certifications or customer numbers.
+3. Do not hide a material failure or condition with a cut.
+4. Label generated scenes, synthetic voices and synthetic presenters.
+5. Require consent for any real face, voice or testimonial.
+6. Require a human review before an export is treated as publishable.
+7. Keep a provenance record for every source and generated asset.
+8. Do not turn a machine translation into a stronger claim.
+
+---
+
+## Status boundary
+
+The existing v1.2.1 application remains **Working** as documented above. The expanded platform is **architecture and research only**. No backend, GPU model, presenter, translation service, paid provider, account or payment is operational.

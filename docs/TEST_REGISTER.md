@@ -22,6 +22,92 @@ node tests/check_webm.js
 
 **Total automated checks: 68 passed.**
 
+## Architecture expansion — documentation-only verification
+
+The master architecture expansion changed documentation and no runtime file under `site/` or `tests/`. The existing suites were rerun on the documentation branch on 2 Dec 2026:
+
+| Suite | Result |
+|---|---|
+| `tests/check_app.py` | 23/23 PASS |
+| `tests/check_text.js` | 10/10 PASS |
+| `tests/check_image.js` | 3/3 PASS |
+| `tests/check_studio.js` | 27/27 PASS |
+| `tests/check_webm.js` | 5/5 PASS |
+| **Total** | **68/68 PASS** |
+
+Documentation review checked that:
+
+- all four production methods are recorded;
+- all 15 approved features appear in the register;
+- the AI Production Director is mapped to its specialists;
+- code and weight licences are separated;
+- commercial-use findings distinguish cleared, conditional, unverified and rejected components;
+- CPU, GPU and storage requirements are separated;
+- the five delivery phases map to the features;
+- no document claims that an unbuilt feature is operational.
+
+This is a documentation and research result, not evidence that a backend, model, presenter, voice service, GPU job, account, credit or payment exists.
+
+## Phase 1 technical-contract documentation verification
+
+The Phase 1 contract changed documentation only. Documentation review checked that:
+
+- every required workflow step has an API, state, error and retry rule;
+- the original source is immutable and content-addressed;
+- the EDL schema has validation and approval rules;
+- the three export formats have dimensions, codec, audio and loudness targets;
+- quotas, retention and spending limits are explicit;
+- language support is separated by ASR, TTS and translation;
+- claims are marked confirmed, recommended or assumption;
+- no document claims that Phase 1 is implemented.
+
+**No runtime file under `site/` or `tests/` was changed.**
+
+## Documentation correction pass — 3 Dec 2026
+
+The audit-follow-up corrections changed documentation only. Verification results:
+
+| Check | Result |
+|---|---|
+| Relative documentation links | **No missing links** |
+| External documentation URLs | **52/52 HTTP 200** |
+| Broken citation URLs before correction | 3 unique URLs (5 references) |
+| Broken citation URLs after correction | **0** |
+| Storage figures reconciled | Historical pass: 10 GB per workspace, 160 GB host disk, later 100–500 GB tier; 10 GB later approved per account by A-031 |
+| Source-minute calculation added | Yes — 0.5 GB per source-minute equivalent |
+| Voice/TTS contract expanded | Yes — modes, genders, languages, consent, quality, fallback |
+| Deletion/privacy contract expanded | Yes — account, workspace, source, render, backups, receipt |
+| `tests/check_app.py` | **23/23 PASS** |
+| `tests/check_text.js` | **10/10 PASS** |
+| `tests/check_image.js` | **3/3 PASS** |
+| `tests/check_studio.js` | **27/27 PASS** |
+| `tests/check_webm.js` | **5/5 PASS** |
+| **Total existing checks** | **68/68 PASS** |
+
+No file under `site/` or `tests/` was modified. The 13 Phase 1 acceptance criteria remain **not executed**; the results above are documentation and existing-application checks only.
+
+## Phase 1 technical-contract acceptance criteria — not executed
+
+The contract in [`PHASE_1_TECHNICAL_CONTRACT.md`](PHASE_1_TECHNICAL_CONTRACT.md) defines 13 measurable acceptance criteria. **No Phase 1 acceptance run has been performed.** The existing browser suite remains the only executed evidence in this repository.
+
+| ID | Criterion | Planned evidence | Status |
+|---|---|---|---|
+| AC-01 | Seller uploads a valid video | Presigned PUT, asset `ready`, byte size match | Not executed |
+| AC-02 | Original is preserved | Source SHA-256 matches upload; unchanged after renders | Not executed |
+| AC-03 | `ffprobe` validates the file | Technical JSON; corrupt file rejected | Not executed |
+| AC-04 | Proxy is generated | 720p proxy, duration within one frame, browser playback | Not executed |
+| AC-05 | Transcript is produced | Monotonic transcript JSON; valid SRT/VTT | Not executed |
+| AC-06 | Cut proposal is produced | At least one valid suggestion; rule-based label | Not executed |
+| AC-07 | Seller approves cuts | Frozen version with approver/checksum; unauthorised blocked | Not executed |
+| AC-08 | Versioned EDL is saved | Version increment; immutability; stale checksum rejected | Not executed |
+| AC-09 | Captions are generated | Per-format SRT/VTT/burn-in; no overflow | Not executed |
+| AC-10 | Three MP4s are produced | Exact dimensions/fps/codec/duration; `ffprobe` passes | Not executed |
+| AC-11 | Secure downloads work | Authenticated URL; unauthorised/expired fails; audit | Not executed |
+| AC-12 | Errors retry safely | Retry matrix; idempotency; no duplicate export | Not executed |
+| AC-13 | Existing studio remains intact | All 68 checks pass; no `site/` regression | Not executed for Phase 1; current 68 pass |
+
+The acceptance gate is not satisfied until these are executed on a declared test environment and recorded here with real command output, fixture hashes and media metadata.
+
 ## Browser verification
 
 | View | Scope | Result |
@@ -57,3 +143,327 @@ The original GOLDEN DIGITAL site suites `check_site.py`, `check_canvas_text.js` 
 ## Evidence log
 
 Run the commands above and record the final output in the release report. A test is not marked PASS from memory; it must be executed against the current files.
+
+## Documentation preparation pass — 3 Dec 2026
+
+**Scope:** documentation only; no runtime, backend, deployment or paid service.
+
+| Check | Result |
+|---|---|
+| Six cross-document inconsistencies reviewed | 6/6 reconciled in documentation |
+| Customer-support and incident-response document | Added; proposed only |
+| Local-development plan | Added; not started |
+| Open decision A-E classification | Added for O-001–O-025 plus C-01 note |
+| Existing application tests | 68/68 pass |
+| Documentation links | 52/52 external reachable; 0 missing relative |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Deployment or paid activation | None |
+
+**Honesty note:** this pass does not prove a support desk, incident-response capability, backup restore, Docker stack or Phase 1 backend exists.
+
+## Founder zero-budget hosting decision pass
+
+**Scope:** documentation only. No backend, hosting, account, service or spending activation.
+
+| Check | Result |
+|---|---|
+| O-009 recorded as A-024 | Pass |
+| O-018 recorded as A-025 | Pass |
+| Zero-budget policy recorded as A-026 | Pass |
+| Unapproved $50 cap removed or explicitly marked not approved | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Hosting/account/service activation | None |
+| Real customer data | None |
+
+**Honesty note:** this pass records decisions. It does not create a backend, start local containers, test a host, open an Oracle account, buy a VPS or deploy anything.
+
+## O-010 backend repository boundary decision pass
+
+**Scope:** documentation only. No repository was created or changed; no implementation or service activation.
+
+| Check | Result |
+|---|---|
+| O-010 recorded as A-027 | Pass |
+| O-010 removed from open table and A-E classification | Pass |
+| Public frontend remains in `golden-ai-advertising` | Pass |
+| Backend designated for separate private repository | Pass |
+| Exact repository name/access rules left for separate founder approval | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Repository creation or visibility change | None |
+| Accounts/services/spending/deployment | None |
+
+**Honesty note:** this pass records a decision. It does not create the backend repository, configure access, create secrets, start a backend, modify the frontend or deploy anything.
+
+## O-011 Supabase Auth decision pass
+
+**Scope:** documentation only. No Supabase project or account was created; no implementation or service activation.
+
+| Check | Result |
+|---|---|
+| O-011 recorded as A-028 | Pass |
+| Supabase Auth recorded as approved provider | Pass |
+| Supabase Free plan recorded as initial hosted plan | Pass |
+| Free-tier limits documented with official sources | Pass |
+| Migration considerations documented | Pass |
+| O-011 removed from open table and A-E classification | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Supabase project/account/service activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records a provider decision and planning notes. It does not create a Supabase project, configure auth, create keys, start a backend or deploy anything.
+
+## O-012 object storage decision pass
+
+**Scope:** documentation only. No storage service, account or bucket was created; no implementation or activation.
+
+| Check | Result |
+|---|---|
+| O-012 recorded as A-029 | Pass |
+| SeaweedFS approved for local/self-hosted development | Pass |
+| R2 recorded as future option only | Pass |
+| S3-compatible abstraction recorded | Pass |
+| Immutable source requirement recorded | Pass |
+| Private storage and time-limited access recorded | Pass |
+| Historical pass: backup/retention/deletion/encryption/recovery outstanding items recorded; retention/deletion later approved by A-034 and backup/DR later approved by A-035 through A-041 | Pass |
+| O-012 removed from open table and A-E classification | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Storage/service/account/bucket activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records a storage decision and outstanding requirements. It does not deploy SeaweedFS, create an R2 bucket, configure storage, create keys or start a backend.
+
+## O-016 upload limits and storage requirements decision pass
+
+**Scope:** documentation only. No upload, storage, validation, quota, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-016 recorded as A-030 | Pass |
+| 20 MB photograph limit recorded | Pass |
+| 500 MB video limit recorded | Pass |
+| 10-minute source limit recorded | Pass |
+| 60-second generated output limit recorded | Pass |
+| 4K accepted-source limit recorded, with no 4K processing/export requirement | Pass |
+| 2 simultaneous upload sessions recorded | Pass |
+| Resumable uploads and visible progress recorded | Pass |
+| Type/size validation and malware/integrity checks recorded | Pass |
+| Immutable originals and optimized editing/preview copies recorded | Pass |
+| Abandoned-upload cleanup recorded | Pass |
+| Per-account storage quotas recorded | Pass |
+| Historical pass: O-026 was marked OPEN; later resolved by A-031 | Pass |
+| Historical pass: abandoned-upload expiry marked OPEN / O-027; later resolved by A-033 | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+| Service/account/storage activation | None |
+| Paid service, spending or deployment | None |
+
+**Honesty note:** this pass records approved limits and requirements. It does not implement uploads, storage, malware scanning, quota enforcement or cleanup.
+
+## O-026 10 GB per-account logical quota decision pass
+
+**Scope:** documentation only. No upload, storage, quota enforcement, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-026 recorded as A-031 | Pass |
+| 10 GB per-account logical quota recorded | Pass |
+| Quota coverage list recorded | Pass |
+| Logical-not-physical qualification recorded | Pass |
+| Configurable quota recorded | Pass |
+| No-double-counting rule recorded | Pass |
+| Historical pass: temporary/incomplete-upload accounting marked OPEN / O-028; later resolved by A-032 | Pass |
+| Historical pass: O-027 was OPEN; later resolved by A-033 | Pass |
+| Immutable originals preserved | Pass |
+| No paid storage dependency or service activation | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved quota and unresolved accounting details. It does not implement quota enforcement, upload handling or storage.
+
+## O-028 temporary/incomplete-upload quota accounting decision pass
+
+**Scope:** documentation only. No quota reservation, enforcement, upload handling, cleanup or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-028 recorded as A-032 | Pass |
+| Temporary/incomplete data counts toward quota | Pass |
+| Reservation-as-upload-progresses recorded | Pass |
+| Reserved-to-permanent conversion recorded | Pass |
+| Cancellation/expiry release recorded | Pass |
+| No-double-counting rule recorded | Pass |
+| User usage/remaining-quota display recorded | Pass |
+| Concurrent reservation safety recorded | Pass |
+| Idempotent release recorded | Pass |
+| Historical pass: O-027 was OPEN; later resolved by A-033 as 7 days | Pass |
+| No service activation or real-customer-data authorization | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved accounting policy. It does not implement quota reservation, enforcement, upload handling, cleanup or UI.
+
+## O-027 7-day abandoned incomplete-upload expiry decision pass
+
+**Scope:** documentation only. No cleanup job, upload handling, quota enforcement or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-027 recorded as A-033 | Pass |
+| 7 days / 168 hours recorded | Pass |
+| Timer starts from last successful upload activity | Pass |
+| Cleanup eligibility recorded | Pass |
+| Cleanup removes abandoned data | Pass |
+| Reserved quota release recorded | Pass |
+| Idempotent release recorded | Pass |
+| A-031 10 GB quota and A-032 rules preserved | Pass |
+| Resumable uploads preserved before expiry | Pass |
+| 24-hour abandoned-upload figure superseded | Pass |
+| No completed-upload retention policy changed | Pass |
+| No service activation or real-customer-data authorization | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records the approved expiry policy. It does not implement cleanup, upload handling, quota enforcement or storage.
+
+## O-021 retention and deletion policy decision pass
+
+**Scope:** documentation only. No deletion job, archival workflow, account-deletion flow, warning system, backup system or backend implementation was created.
+
+| Check | Result |
+|---|---|
+| O-021 recorded as A-034 | Pass |
+| Original product photographs 90 days | Pass |
+| Original demonstration videos 90 days | Pass |
+| Optimized editing copies 7 days | Pass |
+| Preview files 7 days | Pass |
+| Video proxies 7 days | Pass |
+| Generated advertisements 30 days | Pass |
+| Exported videos 30 days | Pass |
+| Thumbnails 30 days | Pass |
+| Transcripts 90 days | Pass |
+| Captions and subtitles 90 days | Pass |
+| EDL versions 90 days | Pass |
+| Job metadata 90 days | Pass |
+| Last qualifying project activity defined | Pass |
+| Login does not reset retention | Pass |
+| Automatic deletion after expiry recorded | Pass |
+| Archiving does not extend retention | Pass |
+| Archived restore limited by retention | Pass |
+| Early deletion includes original, derived, preview, thumbnail and temporary copies | Pass |
+| Account deletion 30-day grace and cancellation | Pass |
+| Backup retention 30 days and restore re-applies deletion | Pass |
+| Legal holds and audit logging | Pass |
+| Consent withdrawal process | Pass |
+| Deletion receipts and audit logs 2 years | Pass |
+| No deleted media retained as proof | Pass |
+| Equal free/premium protections | Pass |
+| Pre-deletion warnings required | Pass |
+| No warning schedule or channel invented | Pass |
+| A-030, A-031, A-032 and A-033 preserved | Pass |
+| O-021 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not implement retention enforcement, automatic deletion, archiving, account deletion, warnings, backups, legal holds, consent withdrawal or deletion receipts.
+
+## O-020 backup and disaster recovery policy decision pass
+
+**Scope:** documentation only. No backup system, scheduler, encryption job, key manager, monitoring service, restore environment or test record was created.
+
+| Check | Result |
+|---|---|
+| O-020 recorded as A-035 through A-041 | Pass |
+| Local self-hosted backup storage approved | Pass |
+| Backups stored separately from primary data | Pass |
+| No paid cloud storage during initial development | Pass |
+| Off-site backups deferred with separate authorization | Pass |
+| Daily automated backups recorded | Pass |
+| Extra backups before major migrations recorded | Pass |
+| Extra backups before risky changes recorded | Pass |
+| Backup integrity verification recorded | Pass |
+| Failed verification reporting recorded | Pass |
+| Failed backups never silently successful | Pass |
+| Encrypt before storage recorded | Pass |
+| Strong modern encryption recorded | Pass |
+| Keys stored separately from backups | Pass |
+| Key access restricted to authorized administrators | Pass |
+| Keys never exposed in frontend code | Pass |
+| RPO target 24 hours recorded as target | Pass |
+| RTO target 12 hours recorded as target | Pass |
+| 4-hour future RTO recorded as future objective | Pass |
+| Monthly restoration tests recorded | Pass |
+| Post-change restoration tests recorded | Pass |
+| Restored databases and files verified | Pass |
+| Deletions reapplied before serving users | Pass |
+| Restoration tests, failures and corrective actions recorded | Pass |
+| Backup failure alerts recorded | Pass |
+| Integrity failure alerts recorded | Pass |
+| Insufficient storage alerts recorded | Pass |
+| Backup retention 30 days preserved from A-034 | Pass |
+| A-030, A-031, A-032, A-033 and A-034 preserved | Pass |
+| O-020 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not prove a backup, encryption, monitoring or restore capability exists. No RPO or RTO has been measured.
+
+## O-019 local email capture and hosted email deferral decision pass
+
+**Scope:** documentation only. No Mailpit instance, SMTP configuration, credentials, hosted email provider, account or email flow was created.
+
+| Check | Result |
+|---|---|
+| O-019 recorded as A-043 | Pass |
+| Mailpit approved for local capture/testing | Pass |
+| No real emails during local development | Pass |
+| No hosted email provider selected or activated | Pass |
+| Hosted delivery deferred until needed | Pass |
+| Hosted provider selection requires separate founder approval | Pass |
+| No paid email services, subscriptions, accounts or spending | Pass |
+| Local Mailpit distinguished from hosted delivery | Pass |
+| Hosted email disabled and unconfigured | Pass |
+| O-019 removed from open decisions | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass records approved policy. It does not install Mailpit, configure SMTP, send email or implement authentication email delivery.
+
+## Decision-register consistency correction pass
+
+**Scope:** documentation only. No founder decision was resolved by this pass.
+
+| Check | Result |
+|---|---|
+| A-030 stale “Open / pending” heading removed | Pass |
+| O-016 remains resolved by A-030 | Pass |
+| ROADMAP no longer lists upload/storage “limits” as open | Pass |
+| French beta and TTS/voice inventory remain open | Pass |
+| SECURITY no longer claims A-027 approved public visibility | Pass |
+| O-001 remains open | Pass |
+| O-029 created for backend repository details | Pass |
+| A-027 separation approval preserved | Pass |
+| No backend repository name chosen or repository created | Pass |
+| Architecture open list matches DECISIONS.md | Pass |
+| Roadmap open list matches DECISIONS.md | Pass |
+| O-019 resolved status preserved | Pass |
+| Existing application tests | 68/68 pass |
+| `site/` changes | None |
+| `tests/` changes | None |
+
+**Honesty note:** this pass corrects documentation consistency. It does not resolve O-001, O-007, O-029 or any other open decision.
